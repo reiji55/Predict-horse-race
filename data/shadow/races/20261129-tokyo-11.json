@@ -1,0 +1,447 @@
+{
+  "schema": "shadow-race-result-v1",
+  "race_id": "20261129-tokyo-11",
+  "phase": "forward",
+  "evidence": "prerace_record_matched",
+  "post_at": "2026-11-29T15:01:00+09:00",
+  "snapshot": {
+    "sha256": "ba4cdc914c5e1a9bcd4c7b4eda25eaf998ef7bb534a22215cd9856d0c704749e",
+    "frozen_at": "2026-11-29T12:53:25+09:00",
+    "model_id": "win-v1-speed-guard",
+    "config_hash": "097972c4afa00737"
+  },
+  "prerace_record_captured_at": "2026-11-29T12:53:26+09:00",
+  "finish": [
+    6,
+    11,
+    3
+  ],
+  "official_results_untouched": true,
+  "experiments": {
+    "calibration": {
+      "experiment": "calibration",
+      "version": "calibration-monitor-v1",
+      "research_version": "shadow-research-v1",
+      "research_config_hash": "62eec6e8bfab8cf795864ab98d112f29db2485587ac503addd7fe15c6f3422dc",
+      "registered_at": "2026-09-27T00:00:00+09:00",
+      "score_source": "prerace_full_precision",
+      "temperature_current": 10,
+      "temperature_source": "prerace_record",
+      "evaluation_set": {
+        "field_size": 13,
+        "evaluated_horses": 13,
+        "coverage": 1.0,
+        "usable": true
+      },
+      "winner": 6,
+      "models": {
+        "p_current": {
+          "log_loss": 1.340654,
+          "brier": 0.610387,
+          "p_winner": 0.261674,
+          "temperature": 10.0
+        },
+        "q_market": {
+          "log_loss": 1.148994,
+          "brier": 0.526369,
+          "p_winner": 0.316956,
+          "temperature": null
+        },
+        "p_T4": {
+          "log_loss": 0.463804,
+          "brier": 0.165028,
+          "p_winner": 0.628887,
+          "temperature": 4.0
+        },
+        "p_T5": {
+          "log_loss": 0.669416,
+          "brier": 0.27938,
+          "p_winner": 0.512007,
+          "temperature": 5.0
+        },
+        "p_T6": {
+          "log_loss": 0.848671,
+          "brier": 0.378233,
+          "p_winner": 0.427983,
+          "temperature": 6.0
+        },
+        "p_T7": {
+          "log_loss": 1.001733,
+          "brier": 0.457732,
+          "p_winner": 0.367242,
+          "temperature": 7.0
+        },
+        "p_T8": {
+          "log_loss": 1.132242,
+          "brier": 0.520567,
+          "p_winner": 0.32231,
+          "temperature": 8.0
+        },
+        "p_T10": {
+          "log_loss": 1.340654,
+          "brier": 0.610387,
+          "p_winner": 0.261674,
+          "temperature": 10.0
+        },
+        "p_T12": {
+          "log_loss": 1.498275,
+          "brier": 0.669701,
+          "p_winner": 0.223515,
+          "temperature": 12.0
+        },
+        "p_entropy_match": {
+          "log_loss": 1.182939,
+          "brier": 0.543625,
+          "p_winner": 0.306377,
+          "temperature": 8.434659
+        },
+        "p_walk_forward": {
+          "log_loss": 1.498275,
+          "brier": 0.669701,
+          "p_winner": 0.223515,
+          "temperature": 12.0
+        }
+      },
+      "walk_forward": {
+        "history_races": 49,
+        "temperature": 12.0
+      },
+      "status": "evaluated"
+    },
+    "rank_gap": {
+      "experiment": "rank_gap",
+      "version": "rank-gap-v1",
+      "research_version": "shadow-research-v1",
+      "research_config_hash": "62eec6e8bfab8cf795864ab98d112f29db2485587ac503addd7fe15c6f3422dc",
+      "registered_at": "2026-09-27T00:00:00+09:00",
+      "n": 1,
+      "observed_top3": 0,
+      "expected_top3": 0.134354,
+      "observed_minus_expected": -0.134354,
+      "horses": [
+        {
+          "num": 4,
+          "name": "カリーニョ",
+          "base_rank": 2,
+          "market_rank": 8,
+          "win_odds": 20.9,
+          "q": 0.037913,
+          "market_top3_prob": 0.134354,
+          "top3": false
+        }
+      ]
+    },
+    "chappy_shadow": {
+      "experiment": "chappy_shadow",
+      "version": "chappy-shadow-v1",
+      "research_version": "shadow-research-v1",
+      "research_config_hash": "62eec6e8bfab8cf795864ab98d112f29db2485587ac503addd7fe15c6f3422dc",
+      "registered_at": "2026-09-27T00:00:00+09:00",
+      "chappy_version": "chappy-signal-v1",
+      "variants": {
+        "current_auto": {
+          "roles": {
+            "win_anchor": 4,
+            "support": 6,
+            "top3_edge": 3,
+            "long_edge": 8
+          },
+          "horses": [
+            3,
+            4,
+            6,
+            8
+          ],
+          "anchor_stake_share": 0.8,
+          "spent": 1000,
+          "payout": 1100,
+          "hit": true,
+          "hit_bets": 1,
+          "top3_capture": 2,
+          "overlap_with_current": 4,
+          "bets": [
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                3
+              ],
+              "amt": 200,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                6
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                6,
+                3
+              ],
+              "amt": 100,
+              "hit": true,
+              "payout": 1100
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                8
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "馬連",
+              "horses": [
+                4,
+                6
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                6,
+                3
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                3,
+                8
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                6,
+                3,
+                8
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                6,
+                8
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            }
+          ]
+        },
+        "integrated_top4_same_pattern": {
+          "roles": {
+            "win_anchor": 4,
+            "support": 13,
+            "top3_edge": 6,
+            "long_edge": 3
+          },
+          "horses": [
+            3,
+            4,
+            6,
+            13
+          ],
+          "anchor_stake_share": 0.8,
+          "spent": 1000,
+          "payout": 0,
+          "hit": false,
+          "hit_bets": 0,
+          "top3_capture": 2,
+          "overlap_with_current": 3,
+          "bets": [
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                6
+              ],
+              "amt": 200,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                13
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                13,
+                6
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "ワイド",
+              "horses": [
+                4,
+                3
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "馬連",
+              "horses": [
+                4,
+                13
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                13,
+                6
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                6,
+                3
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                13,
+                6,
+                3
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            },
+            {
+              "type": "3連複",
+              "horses": [
+                4,
+                13,
+                3
+              ],
+              "amt": 100,
+              "hit": false,
+              "payout": 0
+            }
+          ]
+        }
+      }
+    },
+    "diversity": {
+      "experiment": "diversity",
+      "version": "diversity-monitor-v1",
+      "research_version": "shadow-research-v1",
+      "research_config_hash": "62eec6e8bfab8cf795864ab98d112f29db2485587ac503addd7fe15c6f3422dc",
+      "registered_at": "2026-09-27T00:00:00+09:00",
+      "sel_orders_available": true,
+      "axes": {
+        "kei": 4,
+        "tetsu": 4,
+        "gen": 4
+      },
+      "horse_sets": {
+        "kei": [
+          4,
+          6,
+          13
+        ],
+        "tetsu": [
+          4,
+          5,
+          8,
+          13
+        ],
+        "gen": [
+          3,
+          4,
+          5,
+          8
+        ]
+      },
+      "pairs": [
+        {
+          "pair": "kei-tetsu",
+          "sel_spearman": 0.763736,
+          "axis": [
+            4,
+            4
+          ],
+          "axis_match": true,
+          "jaccard": 0.4,
+          "redundancy_flag": false
+        },
+        {
+          "pair": "kei-gen",
+          "sel_spearman": 0.368132,
+          "axis": [
+            4,
+            4
+          ],
+          "axis_match": true,
+          "jaccard": 0.166667,
+          "redundancy_flag": false
+        },
+        {
+          "pair": "tetsu-gen",
+          "sel_spearman": 0.78022,
+          "axis": [
+            4,
+            4
+          ],
+          "axis_match": true,
+          "jaccard": 0.6,
+          "redundancy_flag": true
+        }
+      ]
+    },
+    "chat_chappy": []
+  }
+}
