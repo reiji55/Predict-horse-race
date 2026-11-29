@@ -1,7 +1,7 @@
 {
   "race_id": "20261129-kyoto-11",
   "week_id": "2026-W48",
-  "frozen_at": "2026-11-29T11:39:46+09:00",
+  "frozen_at": "2026-11-29T12:53:25+09:00",
   "pre_race": true,
   "source_refs": {
     "netkeiba": "202608050811",
@@ -21,7 +21,7 @@
   },
   "model_id": "speed-base-times-v2-coverage",
   "model_role": "challenger",
-  "git_commit": "27a3d244b21d0858de6b033c27e617b1b3eefea8",
+  "git_commit": "e5fd2343dedf0afb532441bf581d14c954c2d020",
   "config_hash": "097972c4afa00737",
   "base_times_hash": "4174dc69c392cc30",
   "speed_quality": {
@@ -65,8 +65,95 @@
         "turf_state": "正面直線の内柵沿いに軽微な傷みが見られますが、全体的には概ね良好な状態です。"
       },
       "odds_movement": {
-        "n_observations": 1,
-        "horses": []
+        "n_observations": 2,
+        "first_observed_at": "2026-11-29T11:38:56+09:00",
+        "last_observed_at": "2026-11-29T12:52:35+09:00",
+        "horses": [
+          {
+            "num": 1,
+            "first_odds": 10.7,
+            "last_odds": 11.3,
+            "odds_ratio": 1.056075,
+            "support_shift": -0.054559
+          },
+          {
+            "num": 2,
+            "first_odds": 12.0,
+            "last_odds": 11.1,
+            "odds_ratio": 0.925,
+            "support_shift": 0.077962
+          },
+          {
+            "num": 3,
+            "first_odds": 6.1,
+            "last_odds": 6.3,
+            "odds_ratio": 1.032787,
+            "support_shift": -0.032261
+          },
+          {
+            "num": 4,
+            "first_odds": 7.6,
+            "last_odds": 8.1,
+            "odds_ratio": 1.065789,
+            "support_shift": -0.063716
+          },
+          {
+            "num": 5,
+            "first_odds": 24.8,
+            "last_odds": 25.2,
+            "odds_ratio": 1.016129,
+            "support_shift": -0.016
+          },
+          {
+            "num": 6,
+            "first_odds": 10.2,
+            "last_odds": 10.8,
+            "odds_ratio": 1.058824,
+            "support_shift": -0.057158
+          },
+          {
+            "num": 7,
+            "first_odds": 7.6,
+            "last_odds": 7.7,
+            "odds_ratio": 1.013158,
+            "support_shift": -0.013072
+          },
+          {
+            "num": 8,
+            "first_odds": 43.4,
+            "last_odds": 49.9,
+            "odds_ratio": 1.14977,
+            "support_shift": -0.139562
+          },
+          {
+            "num": 9,
+            "first_odds": 17.6,
+            "last_odds": 17.0,
+            "odds_ratio": 0.965909,
+            "support_shift": 0.034686
+          },
+          {
+            "num": 10,
+            "first_odds": 4.9,
+            "last_odds": 4.9,
+            "odds_ratio": 1.0,
+            "support_shift": 0.0
+          },
+          {
+            "num": 11,
+            "first_odds": 5.0,
+            "last_odds": 4.6,
+            "odds_ratio": 0.92,
+            "support_shift": 0.083382
+          },
+          {
+            "num": 12,
+            "first_odds": 29.0,
+            "last_odds": 29.4,
+            "odds_ratio": 1.013793,
+            "support_shift": -0.013699
+          }
+        ]
       },
       "horses": [
         {
@@ -402,14 +489,14 @@
     "field_size": 12,
     "pair_coverage": 1.0,
     "metrics": {
-      "market_top1_share": 0.161884,
-      "market_top3_share": 0.450567,
-      "market_entropy": 0.932151,
-      "model_market_tv": 0.236343,
+      "market_top1_share": 0.172908,
+      "market_top3_share": 0.461479,
+      "market_entropy": 0.927998,
+      "model_market_tv": 0.232207,
       "top3_overlap": 2,
       "market_top3_indices": [
-        9,
         10,
+        9,
         2
       ],
       "model_top3_indices": [
@@ -432,13 +519,13 @@
     "reason": "mixed_signals"
   },
   "race_regime_policy_active": false,
-  "myomi": 80.1,
+  "myomi": 79.8,
   "myomi_parts": {
-    "umami": 0.8363,
+    "umami": 0.8322,
     "conf": 0.9583
   },
   "myomi_source": "model_disagreement_with_ev_veto",
-  "legendary": true,
+  "legendary": false,
   "chappy_decision": {
     "engine": "chappy-signal-v1",
     "source": "signal_engine",
@@ -456,31 +543,31 @@
       "support": {
         "num": 3,
         "name": "ノーブルロジャー",
-        "odds": 6.1
+        "odds": 6.3
       },
       "top3_edge": {
         "num": 4,
         "name": "ハワイアンタイム",
-        "odds": 7.6
+        "odds": 8.1
       },
       "long_edge": {
         "num": 7,
         "name": "アスクアイルビゼア",
-        "odds": 7.6
+        "odds": 7.7
       }
     },
-    "conviction": 0.740079,
+    "conviction": 0.742457,
     "data_quality": 0.970845,
-    "myomi": 80.1,
+    "myomi": 79.8,
     "otori_gate": {
-      "passed": true,
+      "passed": false,
       "checks": {
-        "myomi": true,
+        "myomi": false,
         "conviction": true,
         "data_quality": true,
         "hit_pct_proxy": true,
         "combo_odds": true,
-        "market_roi_veto": true
+        "market_roi_veto": false
       }
     },
     "summary": "勝ち軸は10番ルークススペイ。Top3妙味は4番ハワイアンタイムを最重視。能力側の相手に3番ノーブルロジャーを残す。",
@@ -491,14 +578,14 @@
         {
           "num": 1,
           "name": "エコロアゼル",
-          "odds": 10.7,
+          "odds": 11.3,
           "signals": {
-            "win": 0.301603,
+            "win": 0.30164,
             "top3": 0.403254,
             "condition": 0.0,
             "recent": 0.164062,
-            "market": 0.35806,
-            "value": 0.137967
+            "market": 0.376997,
+            "value": 0.200381
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -525,27 +612,27 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.25171,
+          "integrated": 0.253614,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.286733,
-            "support": 0.246064,
-            "top3_edge": 0.226356,
-            "long_edge": 0.249439,
-            "solid_depth": 0.270005
+            "win_anchor": 0.292998,
+            "support": 0.246079,
+            "top3_edge": 0.232317,
+            "long_edge": 0.259188,
+            "solid_depth": 0.273138
           }
         },
         {
           "num": 2,
           "name": "ヒルノドゴール",
-          "odds": 12.0,
+          "odds": 11.1,
           "signals": {
-            "win": 0.516172,
+            "win": 0.516258,
             "top3": 0.361398,
             "condition": 0.0,
             "recent": 0.185451,
-            "market": 0.410628,
-            "value": 0.334794
+            "market": 0.369506,
+            "value": 0.347552
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -572,27 +659,27 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.314082,
+          "integrated": 0.309995,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.441746,
-            "support": 0.324636,
-            "top3_edge": 0.232641,
-            "long_edge": 0.269354,
-            "solid_depth": 0.342434
+            "win_anchor": 0.443078,
+            "support": 0.32467,
+            "top3_edge": 0.22711,
+            "long_edge": 0.255599,
+            "solid_depth": 0.343102
           }
         },
         {
           "num": 3,
           "name": "ノーブルロジャー",
-          "odds": 6.1,
+          "odds": 6.3,
           "signals": {
-            "win": 0.532653,
+            "win": 0.532654,
             "top3": 1.0,
             "condition": 0.6,
             "recent": 0.759505,
-            "market": 0.100427,
-            "value": 0.070483
+            "market": 0.13192,
+            "value": 0.139336
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -619,27 +706,27 @@
             "runs": 3,
             "top3": 2
           },
-          "integrated": 0.653764,
+          "integrated": 0.656914,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.579223,
-            "support": 0.696987,
-            "top3_edge": 0.662514,
-            "long_edge": 0.514624,
-            "solid_depth": 0.705903
+            "win_anchor": 0.586109,
+            "support": 0.696988,
+            "top3_edge": 0.670681,
+            "long_edge": 0.529089,
+            "solid_depth": 0.709346
           }
         },
         {
           "num": 4,
           "name": "ハワイアンタイム",
-          "odds": 7.6,
+          "odds": 8.1,
           "signals": {
-            "win": 0.72122,
+            "win": 0.690924,
             "top3": 0.76526,
             "condition": 0.598039,
             "recent": 0.370312,
-            "market": 0.201223,
-            "value": 0.451944
+            "market": 0.237339,
+            "value": 0.457119
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -666,27 +753,27 @@
             "runs": 3,
             "top3": 1
           },
-          "integrated": 0.602958,
+          "integrated": 0.597481,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.665808,
-            "support": 0.654958,
-            "top3_edge": 0.55558,
-            "long_edge": 0.470881,
-            "solid_depth": 0.669602
+            "win_anchor": 0.646633,
+            "support": 0.642839,
+            "top3_edge": 0.561256,
+            "long_edge": 0.483781,
+            "solid_depth": 0.659257
           }
         },
         {
           "num": 5,
           "name": "メイクアリープ",
-          "odds": 24.8,
+          "odds": 25.2,
           "signals": {
             "win": 0.0,
             "top3": 0.0,
             "condition": 0.0,
             "recent": 0.071094,
-            "market": 0.74344,
-            "value": 0.215553
+            "market": 0.713428,
+            "value": 0.258026
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -713,27 +800,27 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.085008,
+          "integrated": 0.082007,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.028665,
+            "win_anchor": 0.032912,
             "support": 0.010664,
-            "top3_edge": 0.132958,
-            "long_edge": 0.278091,
-            "solid_depth": 0.017887
+            "top3_edge": 0.13058,
+            "long_edge": 0.269711,
+            "solid_depth": 0.020011
           }
         },
         {
           "num": 6,
           "name": "スリールミニョン",
-          "odds": 10.2,
+          "odds": 10.8,
           "signals": {
-            "win": 0.269883,
+            "win": 0.283038,
             "top3": 0.0,
             "condition": 0.0,
             "recent": 0.0,
-            "market": 0.33612,
-            "value": 0.10562
+            "market": 0.358013,
+            "value": 0.177773
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -760,27 +847,27 @@
             "runs": 0,
             "top3": 0
           },
-          "integrated": 0.114577,
+          "integrated": 0.120713,
           "data_quality": 0.320845,
           "role_scores": {
-            "win_anchor": 0.185986,
-            "support": 0.107953,
-            "top3_edge": 0.055699,
-            "long_edge": 0.122923,
-            "solid_depth": 0.09974
+            "win_anchor": 0.201752,
+            "support": 0.113215,
+            "top3_edge": 0.062591,
+            "long_edge": 0.134193,
+            "solid_depth": 0.107952
           }
         },
         {
           "num": 7,
           "name": "アスクアイルビゼア",
-          "odds": 7.6,
+          "odds": 7.7,
           "signals": {
-            "win": 0.460897,
+            "win": 0.460948,
             "top3": 0.650483,
             "condition": 0.647059,
             "recent": 0.386806,
-            "market": 0.201223,
-            "value": 0.114554
+            "market": 0.216095,
+            "value": 0.168684
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -807,27 +894,27 @@
             "runs": 3,
             "top3": 1
           },
-          "integrated": 0.508445,
+          "integrated": 0.509947,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.447292,
-            "support": 0.534412,
-            "top3_edge": 0.515719,
-            "long_edge": 0.439222,
-            "solid_depth": 0.53045
+            "win_anchor": 0.452738,
+            "support": 0.534433,
+            "top3_edge": 0.520656,
+            "long_edge": 0.447134,
+            "solid_depth": 0.533175
           }
         },
         {
           "num": 8,
           "name": "レアンダー",
-          "odds": 43.4,
+          "odds": 49.9,
           "signals": {
-            "win": 0.02879,
+            "win": 0.028782,
             "top3": 0.026197,
             "condition": 0.0,
             "recent": 0.119097,
             "market": 1.0,
-            "value": 0.282577
+            "value": 0.328514
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -854,27 +941,27 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.133051,
+          "integrated": 0.133048,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.06281,
-            "support": 0.03593,
-            "top3_edge": 0.191162,
-            "long_edge": 0.382588,
-            "solid_depth": 0.045284
+            "win_anchor": 0.067399,
+            "support": 0.035927,
+            "top3_edge": 0.193459,
+            "long_edge": 0.384885,
+            "solid_depth": 0.047578
           }
         },
         {
           "num": 9,
           "name": "シゲルショウグン",
-          "odds": 17.6,
+          "odds": 17.0,
           "signals": {
-            "win": 0.392242,
+            "win": 0.392299,
             "top3": 0.034243,
             "condition": 0.0,
             "recent": 0.110651,
-            "market": 0.586214,
-            "value": 0.321987
+            "market": 0.548312,
+            "value": 0.350263
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -901,14 +988,14 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.201453,
+          "integrated": 0.197679,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.303358,
-            "support": 0.182055,
-            "top3_edge": 0.132614,
-            "long_edge": 0.2409,
-            "solid_depth": 0.176434
+            "win_anchor": 0.306222,
+            "support": 0.182078,
+            "top3_edge": 0.128343,
+            "long_edge": 0.229048,
+            "solid_depth": 0.177868
           }
         },
         {
@@ -920,7 +1007,7 @@
             "top3": 0.655832,
             "condition": 0.235294,
             "recent": 0.245547,
-            "market": 0.0,
+            "market": 0.026502,
             "value": 1.0
           },
           "dynamic_weights": {
@@ -948,26 +1035,26 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.547849,
+          "integrated": 0.550499,
           "data_quality": 0.970845,
           "role_scores": {
             "win_anchor": 0.87293,
             "support": 0.647849,
-            "top3_edge": 0.386961,
-            "long_edge": 0.297336,
+            "top3_edge": 0.390937,
+            "long_edge": 0.306612,
             "solid_depth": 0.68939
           }
         },
         {
           "num": 11,
           "name": "ニシキギミッチー",
-          "odds": 5.0,
+          "odds": 4.6,
           "signals": {
-            "win": 0.581089,
+            "win": 0.581134,
             "top3": 0.514568,
             "condition": 0.607843,
             "recent": 0.221545,
-            "market": 0.009262,
+            "market": 0.0,
             "value": 0.0
           },
           "dynamic_weights": {
@@ -995,27 +1082,27 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.458695,
+          "integrated": 0.457783,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.477048,
-            "support": 0.515878,
-            "top3_edge": 0.397073,
-            "long_edge": 0.305999,
-            "solid_depth": 0.496811
+            "win_anchor": 0.477077,
+            "support": 0.515896,
+            "top3_edge": 0.395683,
+            "long_edge": 0.302757,
+            "solid_depth": 0.496827
           }
         },
         {
           "num": 12,
           "name": "スリーピース",
-          "odds": 29.0,
+          "odds": 29.4,
           "signals": {
-            "win": 0.282137,
+            "win": 0.282176,
             "top3": 0.155023,
             "condition": 0.0,
             "recent": 0.196632,
-            "market": 0.815166,
-            "value": 0.333687
+            "market": 0.77809,
+            "value": 0.368781
           },
           "dynamic_weights": {
             "win": 0.3,
@@ -1042,148 +1129,37 @@
             "runs": 3,
             "top3": 0
           },
-          "integrated": 0.234408,
+          "integrated": 0.230712,
           "data_quality": 0.970845,
           "role_scores": {
-            "win_anchor": 0.259674,
-            "support": 0.181105,
-            "top3_edge": 0.222712,
-            "long_edge": 0.360411,
-            "solid_depth": 0.189353
+            "win_anchor": 0.263209,
+            "support": 0.181121,
+            "top3_edge": 0.218905,
+            "long_edge": 0.349189,
+            "solid_depth": 0.191122
           }
         }
       ]
     }
   },
-  "otori_card_ev": {
-    "complete": true,
-    "coverage": 1.0,
-    "expected_payout": 1069.66,
-    "expected_roi": 1.069659,
-    "edge": 0.069659,
-    "bets": [
-      {
-        "type": "ワイド",
-        "horses": [
-          10,
-          4
-        ],
-        "amt": 200,
-        "prob": 0.29745877,
-        "market_odds": 7.1,
-        "expected_payout": 422.39
-      },
-      {
-        "type": "ワイド",
-        "horses": [
-          10,
-          3
-        ],
-        "amt": 100,
-        "prob": 0.17954798,
-        "market_odds": 3.2,
-        "expected_payout": 57.46
-      },
-      {
-        "type": "ワイド",
-        "horses": [
-          3,
-          4
-        ],
-        "amt": 100,
-        "prob": 0.09061301,
-        "market_odds": 9.2,
-        "expected_payout": 83.36
-      },
-      {
-        "type": "ワイド",
-        "horses": [
-          10,
-          7
-        ],
-        "amt": 100,
-        "prob": 0.14672571,
-        "market_odds": 5.8,
-        "expected_payout": 85.1
-      },
-      {
-        "type": "馬連",
-        "horses": [
-          10,
-          3
-        ],
-        "amt": 100,
-        "prob": 0.06881802,
-        "market_odds": 7.7,
-        "expected_payout": 52.99
-      },
-      {
-        "type": "3連複",
-        "horses": [
-          10,
-          3,
-          4
-        ],
-        "amt": 100,
-        "prob": 0.04692078,
-        "market_odds": 22.5,
-        "expected_payout": 105.57
-      },
-      {
-        "type": "3連複",
-        "horses": [
-          10,
-          4,
-          7
-        ],
-        "amt": 100,
-        "prob": 0.03730177,
-        "market_odds": 49.7,
-        "expected_payout": 185.39
-      },
-      {
-        "type": "3連複",
-        "horses": [
-          3,
-          4,
-          7
-        ],
-        "amt": 100,
-        "prob": 0.00650566,
-        "market_odds": 62.2,
-        "expected_payout": 40.47
-      },
-      {
-        "type": "3連複",
-        "horses": [
-          10,
-          3,
-          7
-        ],
-        "amt": 100,
-        "prob": 0.01974888,
-        "market_odds": 18.7,
-        "expected_payout": 36.93
-      }
-    ]
-  },
+  "otori_card_ev": null,
   "card_ev_myomi": {
-    "myomi": 13.4,
+    "myomi": 0.0,
     "myomi_parts": {
-      "umami": 0.1393,
+      "umami": 0.0,
       "conf": 0.9583
     },
     "legendary": false,
     "myomi_source": "otori_market_card_ev",
-    "expected_roi": 1.069659
+    "expected_roi": 0.99085
   },
   "model_disagreement_myomi": {
-    "myomi": 80.1,
+    "myomi": 79.8,
     "myomi_parts": {
-      "umami": 0.8363,
+      "umami": 0.8322,
       "conf": 0.9583
     },
-    "legendary": true
+    "legendary": false
   },
   "evaluation_scope": null,
   "record_note": null,
@@ -1195,7 +1171,7 @@
       "waku": 7,
       "name": "ルークススペイ",
       "odds": 4.9,
-      "score": 86.8,
+      "score": 86.9,
       "top3_score": 0.4597,
       "top3_rank": 3,
       "top3_same_dist_runs": 5,
@@ -1206,8 +1182,8 @@
       "num": 4,
       "waku": 4,
       "name": "ハワイアンタイム",
-      "odds": 7.6,
-      "score": 78.6,
+      "odds": 8.1,
+      "score": 77.8,
       "top3_score": 0.5255,
       "top3_rank": 2,
       "top3_same_dist_runs": 3,
@@ -1218,8 +1194,8 @@
       "num": 11,
       "waku": 8,
       "name": "ニシキギミッチー",
-      "odds": 5.0,
-      "score": 74.5,
+      "odds": 4.6,
+      "score": 74.6,
       "top3_score": 0.3747,
       "top3_rank": 5,
       "top3_same_dist_runs": 3,
@@ -1230,7 +1206,7 @@
       "num": 3,
       "waku": 3,
       "name": "ノーブルロジャー",
-      "odds": 6.1,
+      "odds": 6.3,
       "score": 73.1,
       "top3_score": 0.6667,
       "top3_rank": 1,
@@ -1242,8 +1218,8 @@
       "num": 2,
       "waku": 2,
       "name": "ヒルノドゴール",
-      "odds": 12.0,
-      "score": 72.6,
+      "odds": 11.1,
+      "score": 72.7,
       "top3_score": 0.2826,
       "top3_rank": 7,
       "top3_same_dist_runs": 1,
@@ -1254,7 +1230,7 @@
       "num": 7,
       "waku": 6,
       "name": "アスクアイルビゼア",
-      "odds": 7.6,
+      "odds": 7.7,
       "score": 71.0,
       "top3_score": 0.4565,
       "top3_rank": 4,
@@ -1266,7 +1242,7 @@
       "num": 9,
       "waku": 7,
       "name": "シゲルショウグン",
-      "odds": 17.6,
+      "odds": 17.0,
       "score": 69.0,
       "top3_score": 0.0858,
       "top3_rank": 9,
@@ -1278,7 +1254,7 @@
       "num": 1,
       "waku": 1,
       "name": "エコロアゼル",
-      "odds": 10.7,
+      "odds": 11.3,
       "score": 66.3,
       "top3_score": 0.3078,
       "top3_rank": 6,
@@ -1287,23 +1263,11 @@
     },
     {
       "mk": "",
-      "num": 12,
-      "waku": 8,
-      "name": "スリーピース",
-      "odds": 29.0,
-      "score": 65.7,
-      "top3_score": 0.1585,
-      "top3_rank": 8,
-      "top3_same_dist_runs": 2,
-      "top3_same_dist_hits": 0
-    },
-    {
-      "mk": "",
       "num": 6,
       "waku": 5,
       "name": "スリールミニョン",
-      "odds": 10.2,
-      "score": 65.4,
+      "odds": 10.8,
+      "score": 65.8,
       "top3_score": null,
       "top3_rank": null,
       "top3_same_dist_runs": 0,
@@ -1311,10 +1275,22 @@
     },
     {
       "mk": "",
+      "num": 12,
+      "waku": 8,
+      "name": "スリーピース",
+      "odds": 29.4,
+      "score": 65.8,
+      "top3_score": 0.1585,
+      "top3_rank": 8,
+      "top3_same_dist_runs": 2,
+      "top3_same_dist_hits": 0
+    },
+    {
+      "mk": "",
       "num": 8,
       "waku": 6,
       "name": "レアンダー",
-      "odds": 43.4,
+      "odds": 49.9,
       "score": 58.3,
       "top3_score": 0.081,
       "top3_rank": 10,
@@ -1326,8 +1302,8 @@
       "num": 5,
       "waku": 5,
       "name": "メイクアリープ",
-      "odds": 24.8,
-      "score": 57.4,
+      "odds": 25.2,
+      "score": 57.5,
       "top3_score": 0.0652,
       "top3_rank": 11,
       "top3_same_dist_runs": 0,
@@ -1336,25 +1312,22 @@
   ],
   "cards": [
     {
-      "char": "otori",
-      "objective": "dynamic_signal_integration",
-      "place_partner_mode": "dynamic",
-      "model_version": "chappy-signal-v1",
+      "char": "kei",
+      "objective": "pq",
+      "place_partner_mode": null,
+      "model_version": "speed-base-times-v2-coverage",
       "model_role": "challenger",
-      "portfolio_style": "high_conviction",
-      "source": "signal_engine",
-      "conviction": 0.740079,
-      "hit_pct": 56,
+      "hit_pct": 48,
       "payout_range": [
         400,
-        13200
+        2400
       ],
       "market_ev": {
         "complete": true,
         "coverage": 1.0,
-        "expected_payout": 1069.66,
-        "expected_roi": 1.069659,
-        "edge": 0.069659,
+        "expected_payout": 894.06,
+        "expected_roi": 1.788123,
+        "edge": 0.788123,
         "bets": [
           {
             "type": "ワイド",
@@ -1363,9 +1336,344 @@
               4
             ],
             "amt": 200,
-            "prob": 0.29745877,
-            "market_odds": 7.1,
-            "expected_payout": 422.39
+            "prob": 0.29460376,
+            "market_odds": 6.5,
+            "expected_payout": 382.98
+          },
+          {
+            "type": "ワイド",
+            "horses": [
+              10,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.18076845,
+            "market_odds": 7.4,
+            "expected_payout": 133.77
+          },
+          {
+            "type": "ワイド",
+            "horses": [
+              4,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.10247619,
+            "market_odds": 12.1,
+            "expected_payout": 124.0
+          },
+          {
+            "type": "馬連",
+            "horses": [
+              10,
+              4
+            ],
+            "amt": 100,
+            "prob": 0.1212018,
+            "market_odds": 20.9,
+            "expected_payout": 253.31
+          }
+        ]
+      },
+      "probability_model": {
+        "temperature": 10,
+        "score_weights": {
+          "speed": 0.55,
+          "aptitude": 0.25,
+          "human": 0.2
+        }
+      },
+      "total": 500,
+      "bets": [
+        {
+          "type": "ワイド",
+          "horses": [
+            10,
+            4
+          ],
+          "amt": 200
+        },
+        {
+          "type": "ワイド",
+          "horses": [
+            10,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "ワイド",
+          "horses": [
+            4,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "馬連",
+          "horses": [
+            10,
+            4
+          ],
+          "amt": 100
+        }
+      ]
+    },
+    {
+      "char": "tetsu",
+      "objective": "pq",
+      "place_partner_mode": null,
+      "model_version": "speed-base-times-v2-coverage",
+      "model_role": "challenger",
+      "hit_pct": 30,
+      "payout_range": [
+        700,
+        3300
+      ],
+      "market_ev": {
+        "complete": true,
+        "coverage": 1.0,
+        "expected_payout": 1128.53,
+        "expected_roi": 2.257062,
+        "edge": 1.257062,
+        "bets": [
+          {
+            "type": "馬連",
+            "horses": [
+              10,
+              4
+            ],
+            "amt": 200,
+            "prob": 0.11504702,
+            "market_odds": 20.9,
+            "expected_payout": 480.9
+          },
+          {
+            "type": "馬連",
+            "horses": [
+              10,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.06709646,
+            "market_odds": 22.2,
+            "expected_payout": 148.95
+          },
+          {
+            "type": "3連複",
+            "horses": [
+              10,
+              4,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.04172967,
+            "market_odds": 72.4,
+            "expected_payout": 302.12
+          },
+          {
+            "type": "ワイド",
+            "horses": [
+              10,
+              9
+            ],
+            "amt": 100,
+            "prob": 0.12284847,
+            "market_odds": 16.0,
+            "expected_payout": 196.56
+          }
+        ]
+      },
+      "probability_model": {
+        "temperature": 10,
+        "score_weights": {
+          "speed": 0.45,
+          "aptitude": 0.3,
+          "human": 0.25
+        }
+      },
+      "total": 500,
+      "bets": [
+        {
+          "type": "馬連",
+          "horses": [
+            10,
+            4
+          ],
+          "amt": 200
+        },
+        {
+          "type": "馬連",
+          "horses": [
+            10,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "3連複",
+          "horses": [
+            10,
+            4,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "ワイド",
+          "horses": [
+            10,
+            9
+          ],
+          "amt": 100
+        }
+      ]
+    },
+    {
+      "char": "gen",
+      "objective": "ev",
+      "place_partner_mode": null,
+      "model_version": "speed-base-times-v2-coverage",
+      "model_role": "challenger",
+      "hit_pct": 25,
+      "payout_range": [
+        700,
+        7600
+      ],
+      "market_ev": {
+        "complete": true,
+        "coverage": 1.0,
+        "expected_payout": 1314.23,
+        "expected_roi": 2.628468,
+        "edge": 1.628468,
+        "bets": [
+          {
+            "type": "3連複",
+            "horses": [
+              10,
+              4,
+              12
+            ],
+            "amt": 100,
+            "prob": 0.01830135,
+            "market_odds": 284.4,
+            "expected_payout": 520.49
+          },
+          {
+            "type": "3連複",
+            "horses": [
+              10,
+              4,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.03098491,
+            "market_odds": 72.4,
+            "expected_payout": 224.33
+          },
+          {
+            "type": "3連複",
+            "horses": [
+              10,
+              12,
+              2
+            ],
+            "amt": 100,
+            "prob": 0.01054339,
+            "market_odds": 242.7,
+            "expected_payout": 255.89
+          },
+          {
+            "type": "ワイド",
+            "horses": [
+              10,
+              4
+            ],
+            "amt": 200,
+            "prob": 0.24117285,
+            "market_odds": 6.5,
+            "expected_payout": 313.52
+          }
+        ]
+      },
+      "probability_model": {
+        "temperature": 10,
+        "score_weights": {
+          "speed": 0.25,
+          "aptitude": 0.55,
+          "human": 0.2
+        }
+      },
+      "total": 500,
+      "bets": [
+        {
+          "type": "3連複",
+          "horses": [
+            10,
+            4,
+            12
+          ],
+          "amt": 100
+        },
+        {
+          "type": "3連複",
+          "horses": [
+            10,
+            4,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "3連複",
+          "horses": [
+            10,
+            12,
+            2
+          ],
+          "amt": 100
+        },
+        {
+          "type": "ワイド",
+          "horses": [
+            10,
+            4
+          ],
+          "amt": 200
+        }
+      ]
+    },
+    {
+      "char": "chappy",
+      "objective": "dynamic_signal_integration",
+      "place_partner_mode": "dynamic",
+      "model_version": "chappy-signal-v1",
+      "model_role": "challenger",
+      "portfolio_style": "balanced_edge_1000",
+      "source": "signal_engine",
+      "conviction": 0.742457,
+      "hit_pct": 55,
+      "payout_range": [
+        400,
+        14100
+      ],
+      "market_ev": {
+        "complete": true,
+        "coverage": 1.0,
+        "expected_payout": 990.85,
+        "expected_roi": 0.99085,
+        "edge": -0.00915,
+        "bets": [
+          {
+            "type": "ワイド",
+            "horses": [
+              10,
+              4
+            ],
+            "amt": 200,
+            "prob": 0.27966986,
+            "market_odds": 6.5,
+            "expected_payout": 363.57
           },
           {
             "type": "ワイド",
@@ -1374,9 +1682,9 @@
               3
             ],
             "amt": 100,
-            "prob": 0.17954798,
+            "prob": 0.18263637,
             "market_odds": 3.2,
-            "expected_payout": 57.46
+            "expected_payout": 58.44
           },
           {
             "type": "ワイド",
@@ -1385,9 +1693,9 @@
               4
             ],
             "amt": 100,
-            "prob": 0.09061301,
+            "prob": 0.08492135,
             "market_odds": 9.2,
-            "expected_payout": 83.36
+            "expected_payout": 78.13
           },
           {
             "type": "ワイド",
@@ -1396,9 +1704,9 @@
               7
             ],
             "amt": 100,
-            "prob": 0.14672571,
+            "prob": 0.14933434,
             "market_odds": 5.8,
-            "expected_payout": 85.1
+            "expected_payout": 86.61
           },
           {
             "type": "馬連",
@@ -1407,9 +1715,9 @@
               3
             ],
             "amt": 100,
-            "prob": 0.06881802,
+            "prob": 0.07053794,
             "market_odds": 7.7,
-            "expected_payout": 52.99
+            "expected_payout": 54.31
           },
           {
             "type": "3連複",
@@ -1419,9 +1727,9 @@
               4
             ],
             "amt": 100,
-            "prob": 0.04692078,
-            "market_odds": 22.5,
-            "expected_payout": 105.57
+            "prob": 0.04399735,
+            "market_odds": 23.0,
+            "expected_payout": 101.19
           },
           {
             "type": "3連複",
@@ -1431,9 +1739,9 @@
               7
             ],
             "amt": 100,
-            "prob": 0.03730177,
-            "market_odds": 49.7,
-            "expected_payout": 185.39
+            "prob": 0.03497201,
+            "market_odds": 48.9,
+            "expected_payout": 171.01
           },
           {
             "type": "3連複",
@@ -1443,9 +1751,9 @@
               7
             ],
             "amt": 100,
-            "prob": 0.00650566,
-            "market_odds": 62.2,
-            "expected_payout": 40.47
+            "prob": 0.00607312,
+            "market_odds": 63.7,
+            "expected_payout": 38.69
           },
           {
             "type": "3連複",
@@ -1455,9 +1763,9 @@
               7
             ],
             "amt": 100,
-            "prob": 0.01974888,
-            "market_odds": 18.7,
-            "expected_payout": 36.93
+            "prob": 0.02057506,
+            "market_odds": 18.9,
+            "expected_payout": 38.89
           }
         ]
       },
@@ -1560,31 +1868,31 @@
           "support": {
             "num": 3,
             "name": "ノーブルロジャー",
-            "odds": 6.1
+            "odds": 6.3
           },
           "top3_edge": {
             "num": 4,
             "name": "ハワイアンタイム",
-            "odds": 7.6
+            "odds": 8.1
           },
           "long_edge": {
             "num": 7,
             "name": "アスクアイルビゼア",
-            "odds": 7.6
+            "odds": 7.7
           }
         },
-        "conviction": 0.740079,
+        "conviction": 0.742457,
         "data_quality": 0.970845,
-        "myomi": 80.1,
+        "myomi": 79.8,
         "otori_gate": {
-          "passed": true,
+          "passed": false,
           "checks": {
-            "myomi": true,
+            "myomi": false,
             "conviction": true,
             "data_quality": true,
             "hit_pct_proxy": true,
             "combo_odds": true,
-            "market_roi_veto": true
+            "market_roi_veto": false
           }
         },
         "summary": "勝ち軸は10番ルークススペイ。Top3妙味は4番ハワイアンタイムを最重視。能力側の相手に3番ノーブルロジャーを残す。",
@@ -1595,14 +1903,14 @@
             {
               "num": 1,
               "name": "エコロアゼル",
-              "odds": 10.7,
+              "odds": 11.3,
               "signals": {
-                "win": 0.301603,
+                "win": 0.30164,
                 "top3": 0.403254,
                 "condition": 0.0,
                 "recent": 0.164062,
-                "market": 0.35806,
-                "value": 0.137967
+                "market": 0.376997,
+                "value": 0.200381
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1629,27 +1937,27 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.25171,
+              "integrated": 0.253614,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.286733,
-                "support": 0.246064,
-                "top3_edge": 0.226356,
-                "long_edge": 0.249439,
-                "solid_depth": 0.270005
+                "win_anchor": 0.292998,
+                "support": 0.246079,
+                "top3_edge": 0.232317,
+                "long_edge": 0.259188,
+                "solid_depth": 0.273138
               }
             },
             {
               "num": 2,
               "name": "ヒルノドゴール",
-              "odds": 12.0,
+              "odds": 11.1,
               "signals": {
-                "win": 0.516172,
+                "win": 0.516258,
                 "top3": 0.361398,
                 "condition": 0.0,
                 "recent": 0.185451,
-                "market": 0.410628,
-                "value": 0.334794
+                "market": 0.369506,
+                "value": 0.347552
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1676,27 +1984,27 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.314082,
+              "integrated": 0.309995,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.441746,
-                "support": 0.324636,
-                "top3_edge": 0.232641,
-                "long_edge": 0.269354,
-                "solid_depth": 0.342434
+                "win_anchor": 0.443078,
+                "support": 0.32467,
+                "top3_edge": 0.22711,
+                "long_edge": 0.255599,
+                "solid_depth": 0.343102
               }
             },
             {
               "num": 3,
               "name": "ノーブルロジャー",
-              "odds": 6.1,
+              "odds": 6.3,
               "signals": {
-                "win": 0.532653,
+                "win": 0.532654,
                 "top3": 1.0,
                 "condition": 0.6,
                 "recent": 0.759505,
-                "market": 0.100427,
-                "value": 0.070483
+                "market": 0.13192,
+                "value": 0.139336
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1723,27 +2031,27 @@
                 "runs": 3,
                 "top3": 2
               },
-              "integrated": 0.653764,
+              "integrated": 0.656914,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.579223,
-                "support": 0.696987,
-                "top3_edge": 0.662514,
-                "long_edge": 0.514624,
-                "solid_depth": 0.705903
+                "win_anchor": 0.586109,
+                "support": 0.696988,
+                "top3_edge": 0.670681,
+                "long_edge": 0.529089,
+                "solid_depth": 0.709346
               }
             },
             {
               "num": 4,
               "name": "ハワイアンタイム",
-              "odds": 7.6,
+              "odds": 8.1,
               "signals": {
-                "win": 0.72122,
+                "win": 0.690924,
                 "top3": 0.76526,
                 "condition": 0.598039,
                 "recent": 0.370312,
-                "market": 0.201223,
-                "value": 0.451944
+                "market": 0.237339,
+                "value": 0.457119
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1770,27 +2078,27 @@
                 "runs": 3,
                 "top3": 1
               },
-              "integrated": 0.602958,
+              "integrated": 0.597481,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.665808,
-                "support": 0.654958,
-                "top3_edge": 0.55558,
-                "long_edge": 0.470881,
-                "solid_depth": 0.669602
+                "win_anchor": 0.646633,
+                "support": 0.642839,
+                "top3_edge": 0.561256,
+                "long_edge": 0.483781,
+                "solid_depth": 0.659257
               }
             },
             {
               "num": 5,
               "name": "メイクアリープ",
-              "odds": 24.8,
+              "odds": 25.2,
               "signals": {
                 "win": 0.0,
                 "top3": 0.0,
                 "condition": 0.0,
                 "recent": 0.071094,
-                "market": 0.74344,
-                "value": 0.215553
+                "market": 0.713428,
+                "value": 0.258026
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1817,27 +2125,27 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.085008,
+              "integrated": 0.082007,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.028665,
+                "win_anchor": 0.032912,
                 "support": 0.010664,
-                "top3_edge": 0.132958,
-                "long_edge": 0.278091,
-                "solid_depth": 0.017887
+                "top3_edge": 0.13058,
+                "long_edge": 0.269711,
+                "solid_depth": 0.020011
               }
             },
             {
               "num": 6,
               "name": "スリールミニョン",
-              "odds": 10.2,
+              "odds": 10.8,
               "signals": {
-                "win": 0.269883,
+                "win": 0.283038,
                 "top3": 0.0,
                 "condition": 0.0,
                 "recent": 0.0,
-                "market": 0.33612,
-                "value": 0.10562
+                "market": 0.358013,
+                "value": 0.177773
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1864,27 +2172,27 @@
                 "runs": 0,
                 "top3": 0
               },
-              "integrated": 0.114577,
+              "integrated": 0.120713,
               "data_quality": 0.320845,
               "role_scores": {
-                "win_anchor": 0.185986,
-                "support": 0.107953,
-                "top3_edge": 0.055699,
-                "long_edge": 0.122923,
-                "solid_depth": 0.09974
+                "win_anchor": 0.201752,
+                "support": 0.113215,
+                "top3_edge": 0.062591,
+                "long_edge": 0.134193,
+                "solid_depth": 0.107952
               }
             },
             {
               "num": 7,
               "name": "アスクアイルビゼア",
-              "odds": 7.6,
+              "odds": 7.7,
               "signals": {
-                "win": 0.460897,
+                "win": 0.460948,
                 "top3": 0.650483,
                 "condition": 0.647059,
                 "recent": 0.386806,
-                "market": 0.201223,
-                "value": 0.114554
+                "market": 0.216095,
+                "value": 0.168684
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1911,27 +2219,27 @@
                 "runs": 3,
                 "top3": 1
               },
-              "integrated": 0.508445,
+              "integrated": 0.509947,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.447292,
-                "support": 0.534412,
-                "top3_edge": 0.515719,
-                "long_edge": 0.439222,
-                "solid_depth": 0.53045
+                "win_anchor": 0.452738,
+                "support": 0.534433,
+                "top3_edge": 0.520656,
+                "long_edge": 0.447134,
+                "solid_depth": 0.533175
               }
             },
             {
               "num": 8,
               "name": "レアンダー",
-              "odds": 43.4,
+              "odds": 49.9,
               "signals": {
-                "win": 0.02879,
+                "win": 0.028782,
                 "top3": 0.026197,
                 "condition": 0.0,
                 "recent": 0.119097,
                 "market": 1.0,
-                "value": 0.282577
+                "value": 0.328514
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1958,27 +2266,27 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.133051,
+              "integrated": 0.133048,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.06281,
-                "support": 0.03593,
-                "top3_edge": 0.191162,
-                "long_edge": 0.382588,
-                "solid_depth": 0.045284
+                "win_anchor": 0.067399,
+                "support": 0.035927,
+                "top3_edge": 0.193459,
+                "long_edge": 0.384885,
+                "solid_depth": 0.047578
               }
             },
             {
               "num": 9,
               "name": "シゲルショウグン",
-              "odds": 17.6,
+              "odds": 17.0,
               "signals": {
-                "win": 0.392242,
+                "win": 0.392299,
                 "top3": 0.034243,
                 "condition": 0.0,
                 "recent": 0.110651,
-                "market": 0.586214,
-                "value": 0.321987
+                "market": 0.548312,
+                "value": 0.350263
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -2005,14 +2313,14 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.201453,
+              "integrated": 0.197679,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.303358,
-                "support": 0.182055,
-                "top3_edge": 0.132614,
-                "long_edge": 0.2409,
-                "solid_depth": 0.176434
+                "win_anchor": 0.306222,
+                "support": 0.182078,
+                "top3_edge": 0.128343,
+                "long_edge": 0.229048,
+                "solid_depth": 0.177868
               }
             },
             {
@@ -2024,7 +2332,7 @@
                 "top3": 0.655832,
                 "condition": 0.235294,
                 "recent": 0.245547,
-                "market": 0.0,
+                "market": 0.026502,
                 "value": 1.0
               },
               "dynamic_weights": {
@@ -2052,26 +2360,26 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.547849,
+              "integrated": 0.550499,
               "data_quality": 0.970845,
               "role_scores": {
                 "win_anchor": 0.87293,
                 "support": 0.647849,
-                "top3_edge": 0.386961,
-                "long_edge": 0.297336,
+                "top3_edge": 0.390937,
+                "long_edge": 0.306612,
                 "solid_depth": 0.68939
               }
             },
             {
               "num": 11,
               "name": "ニシキギミッチー",
-              "odds": 5.0,
+              "odds": 4.6,
               "signals": {
-                "win": 0.581089,
+                "win": 0.581134,
                 "top3": 0.514568,
                 "condition": 0.607843,
                 "recent": 0.221545,
-                "market": 0.009262,
+                "market": 0.0,
                 "value": 0.0
               },
               "dynamic_weights": {
@@ -2099,27 +2407,27 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.458695,
+              "integrated": 0.457783,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.477048,
-                "support": 0.515878,
-                "top3_edge": 0.397073,
-                "long_edge": 0.305999,
-                "solid_depth": 0.496811
+                "win_anchor": 0.477077,
+                "support": 0.515896,
+                "top3_edge": 0.395683,
+                "long_edge": 0.302757,
+                "solid_depth": 0.496827
               }
             },
             {
               "num": 12,
               "name": "スリーピース",
-              "odds": 29.0,
+              "odds": 29.4,
               "signals": {
-                "win": 0.282137,
+                "win": 0.282176,
                 "top3": 0.155023,
                 "condition": 0.0,
                 "recent": 0.196632,
-                "market": 0.815166,
-                "value": 0.333687
+                "market": 0.77809,
+                "value": 0.368781
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -2146,352 +2454,20 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.234408,
+              "integrated": 0.230712,
               "data_quality": 0.970845,
               "role_scores": {
-                "win_anchor": 0.259674,
-                "support": 0.181105,
-                "top3_edge": 0.222712,
-                "long_edge": 0.360411,
-                "solid_depth": 0.189353
+                "win_anchor": 0.263209,
+                "support": 0.181121,
+                "top3_edge": 0.218905,
+                "long_edge": 0.349189,
+                "solid_depth": 0.191122
               }
             }
           ]
         }
       },
-      "say": "鳳モード。複数シグナルが同時に揃ったため、チャッピーの1000円案を高確信配分へ切り替える。"
-    },
-    {
-      "char": "kei",
-      "objective": "pq",
-      "place_partner_mode": null,
-      "model_version": "speed-base-times-v2-coverage",
-      "model_role": "challenger",
-      "hit_pct": 49,
-      "payout_range": [
-        400,
-        2300
-      ],
-      "market_ev": {
-        "complete": true,
-        "coverage": 1.0,
-        "expected_payout": 965.8,
-        "expected_roi": 1.931608,
-        "edge": 0.931608,
-        "bets": [
-          {
-            "type": "ワイド",
-            "horses": [
-              10,
-              4
-            ],
-            "amt": 200,
-            "prob": 0.30870644,
-            "market_odds": 7.1,
-            "expected_payout": 438.36
-          },
-          {
-            "type": "ワイド",
-            "horses": [
-              10,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.17805605,
-            "market_odds": 7.2,
-            "expected_payout": 128.2
-          },
-          {
-            "type": "ワイド",
-            "horses": [
-              4,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.10762471,
-            "market_odds": 12.6,
-            "expected_payout": 135.61
-          },
-          {
-            "type": "馬連",
-            "horses": [
-              10,
-              4
-            ],
-            "amt": 100,
-            "prob": 0.12797737,
-            "market_odds": 20.6,
-            "expected_payout": 263.63
-          }
-        ]
-      },
-      "probability_model": {
-        "temperature": 10,
-        "score_weights": {
-          "speed": 0.55,
-          "aptitude": 0.25,
-          "human": 0.2
-        }
-      },
-      "total": 500,
-      "bets": [
-        {
-          "type": "ワイド",
-          "horses": [
-            10,
-            4
-          ],
-          "amt": 200
-        },
-        {
-          "type": "ワイド",
-          "horses": [
-            10,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "ワイド",
-          "horses": [
-            4,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "馬連",
-          "horses": [
-            10,
-            4
-          ],
-          "amt": 100
-        }
-      ]
-    },
-    {
-      "char": "tetsu",
-      "objective": "pq",
-      "place_partner_mode": null,
-      "model_version": "speed-base-times-v2-coverage",
-      "model_role": "challenger",
-      "hit_pct": 30,
-      "payout_range": [
-        700,
-        3100
-      ],
-      "market_ev": {
-        "complete": true,
-        "coverage": 1.0,
-        "expected_payout": 1175.39,
-        "expected_roi": 2.350784,
-        "edge": 1.350784,
-        "bets": [
-          {
-            "type": "馬連",
-            "horses": [
-              10,
-              4
-            ],
-            "amt": 200,
-            "prob": 0.12344974,
-            "market_odds": 20.6,
-            "expected_payout": 508.61
-          },
-          {
-            "type": "馬連",
-            "horses": [
-              10,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.06544422,
-            "market_odds": 21.9,
-            "expected_payout": 143.32
-          },
-          {
-            "type": "3連複",
-            "horses": [
-              10,
-              4,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.044494,
-            "market_odds": 72.9,
-            "expected_payout": 324.36
-          },
-          {
-            "type": "ワイド",
-            "horses": [
-              10,
-              9
-            ],
-            "amt": 100,
-            "prob": 0.12066372,
-            "market_odds": 16.5,
-            "expected_payout": 199.1
-          }
-        ]
-      },
-      "probability_model": {
-        "temperature": 10,
-        "score_weights": {
-          "speed": 0.45,
-          "aptitude": 0.3,
-          "human": 0.25
-        }
-      },
-      "total": 500,
-      "bets": [
-        {
-          "type": "馬連",
-          "horses": [
-            10,
-            4
-          ],
-          "amt": 200
-        },
-        {
-          "type": "馬連",
-          "horses": [
-            10,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "3連複",
-          "horses": [
-            10,
-            4,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "ワイド",
-          "horses": [
-            10,
-            9
-          ],
-          "amt": 100
-        }
-      ]
-    },
-    {
-      "char": "gen",
-      "objective": "ev",
-      "place_partner_mode": null,
-      "model_version": "speed-base-times-v2-coverage",
-      "model_role": "challenger",
-      "hit_pct": 26,
-      "payout_range": [
-        600,
-        7800
-      ],
-      "market_ev": {
-        "complete": true,
-        "coverage": 1.0,
-        "expected_payout": 1459.13,
-        "expected_roi": 2.918263,
-        "edge": 1.918263,
-        "bets": [
-          {
-            "type": "3連複",
-            "horses": [
-              10,
-              4,
-              12
-            ],
-            "amt": 100,
-            "prob": 0.0193674,
-            "market_odds": 305.6,
-            "expected_payout": 591.87
-          },
-          {
-            "type": "3連複",
-            "horses": [
-              10,
-              4,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.0327759,
-            "market_odds": 72.9,
-            "expected_payout": 238.94
-          },
-          {
-            "type": "3連複",
-            "horses": [
-              10,
-              12,
-              2
-            ],
-            "amt": 100,
-            "prob": 0.01026815,
-            "market_odds": 260.2,
-            "expected_payout": 267.18
-          },
-          {
-            "type": "ワイド",
-            "horses": [
-              10,
-              4
-            ],
-            "amt": 200,
-            "prob": 0.25433124,
-            "market_odds": 7.1,
-            "expected_payout": 361.15
-          }
-        ]
-      },
-      "probability_model": {
-        "temperature": 10,
-        "score_weights": {
-          "speed": 0.25,
-          "aptitude": 0.55,
-          "human": 0.2
-        }
-      },
-      "total": 500,
-      "bets": [
-        {
-          "type": "3連複",
-          "horses": [
-            10,
-            4,
-            12
-          ],
-          "amt": 100
-        },
-        {
-          "type": "3連複",
-          "horses": [
-            10,
-            4,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "3連複",
-          "horses": [
-            10,
-            12,
-            2
-          ],
-          "amt": 100
-        },
-        {
-          "type": "ワイド",
-          "horses": [
-            10,
-            4
-          ],
-          "amt": 200
-        }
-      ]
+      "say": "勝ち軸は10番ルークススペイ。Top3妙味は4番ハワイアンタイムを最重視。能力側の相手に3番ノーブルロジャーを残す。"
     }
   ],
   "base_times_ref": {
