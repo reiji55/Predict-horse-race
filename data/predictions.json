@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-05T12:12:10+09:00",
+  "generated_at": "2026-12-05T12:18:35+09:00",
   "week_id": "2026-W49",
   "model": {
     "model_id": "win-v1-speed-guard",
     "model_role": "champion",
-    "git_commit": "a11e9ff3861ba9a48d78f69e63ed312e8f2d482c",
+    "git_commit": "efea7b97893edee3884876b4f7c273b8f17a0fc6",
     "config_hash": "097972c4afa00737",
     "base_times_hash": "ab7d639c51b21e3a"
   },
@@ -30,7 +30,7 @@
       },
       "model_id": "win-v1-speed-guard",
       "model_role": "champion",
-      "git_commit": "a11e9ff3861ba9a48d78f69e63ed312e8f2d482c",
+      "git_commit": "efea7b97893edee3884876b4f7c273b8f17a0fc6",
       "config_hash": "097972c4afa00737",
       "base_times_hash": "ab7d639c51b21e3a",
       "speed_quality": {
@@ -73,8 +73,95 @@
             "turf_state": "第3回中京競馬終了後、10月上旬にオーバーシードとして洋芝を播種しました。その後、肥料散布・薬剤散布・芝刈り等の管理作業を行い、生育促進に努めました。野芝・洋芝共に生育は順調で全体的に良好な状態です。"
           },
           "odds_movement": {
-            "n_observations": 1,
-            "horses": []
+            "n_observations": 2,
+            "first_observed_at": "2026-12-05T12:03:58+09:00",
+            "last_observed_at": "2026-12-05T12:17:20+09:00",
+            "horses": [
+              {
+                "num": 1,
+                "first_odds": 7.4,
+                "last_odds": 7.4,
+                "odds_ratio": 1.0,
+                "support_shift": 0.0
+              },
+              {
+                "num": 2,
+                "first_odds": 8.3,
+                "last_odds": 9.2,
+                "odds_ratio": 1.108434,
+                "support_shift": -0.102948
+              },
+              {
+                "num": 3,
+                "first_odds": 20.0,
+                "last_odds": 19.7,
+                "odds_ratio": 0.985,
+                "support_shift": 0.015114
+              },
+              {
+                "num": 4,
+                "first_odds": 8.1,
+                "last_odds": 8.2,
+                "odds_ratio": 1.012346,
+                "support_shift": -0.01227
+              },
+              {
+                "num": 5,
+                "first_odds": 8.2,
+                "last_odds": 7.7,
+                "odds_ratio": 0.939024,
+                "support_shift": 0.062914
+              },
+              {
+                "num": 6,
+                "first_odds": 21.8,
+                "last_odds": 21.5,
+                "odds_ratio": 0.986239,
+                "support_shift": 0.013857
+              },
+              {
+                "num": 7,
+                "first_odds": 101.2,
+                "last_odds": 101.2,
+                "odds_ratio": 1.0,
+                "support_shift": 0.0
+              },
+              {
+                "num": 8,
+                "first_odds": 3.8,
+                "last_odds": 3.9,
+                "odds_ratio": 1.026316,
+                "support_shift": -0.025975
+              },
+              {
+                "num": 9,
+                "first_odds": 5.7,
+                "last_odds": 5.8,
+                "odds_ratio": 1.017544,
+                "support_shift": -0.017392
+              },
+              {
+                "num": 10,
+                "first_odds": 8.4,
+                "last_odds": 7.5,
+                "odds_ratio": 0.892857,
+                "support_shift": 0.113329
+              },
+              {
+                "num": 11,
+                "first_odds": 24.3,
+                "last_odds": 24.1,
+                "odds_ratio": 0.99177,
+                "support_shift": 0.008265
+              },
+              {
+                "num": 12,
+                "first_odds": 18.4,
+                "last_odds": 18.4,
+                "odds_ratio": 1.0,
+                "support_shift": 0.0
+              }
+            ]
           },
           "horses": [
             {
@@ -402,15 +489,15 @@
       },
       "race_regime": {
         "version": "race-regime-v1",
-        "label": "neutral",
+        "label": "open",
         "usable_horses": 12,
         "field_size": 12,
         "pair_coverage": 1.0,
         "metrics": {
-          "market_top1_share": 0.208868,
-          "market_top3_share": 0.455371,
-          "market_entropy": 0.915993,
-          "model_market_tv": 0.155067,
+          "market_top1_share": 0.20337,
+          "market_top3_share": 0.447301,
+          "market_entropy": 0.918046,
+          "model_market_tv": 0.142876,
           "top3_overlap": 1,
           "market_top3_indices": [
             7,
@@ -430,16 +517,16 @@
           "top3_overlap": false
         },
         "open_checks": {
-          "market_top3_share": false,
+          "market_top3_share": true,
           "market_entropy": true,
           "model_market_tv": false
         },
-        "reason": "mixed_signals"
+        "reason": "market_or_model_is_open"
       },
       "race_regime_policy_active": false,
-      "myomi": 37.8,
+      "myomi": 37.1,
       "myomi_parts": {
-        "umami": 0.7551,
+        "umami": 0.7429,
         "conf": 0.5
       },
       "myomi_source": "model_disagreement_with_ev_veto",
@@ -456,7 +543,7 @@
           "win_anchor": {
             "num": 8,
             "name": "グローリーリンク",
-            "odds": 3.8
+            "odds": 3.9
           },
           "support": {
             "num": 1,
@@ -466,17 +553,17 @@
           "top3_edge": {
             "num": 2,
             "name": "テラメリタ",
-            "odds": 8.3
+            "odds": 9.2
           },
           "long_edge": {
             "num": 5,
             "name": "ヴォーカライズ",
-            "odds": 8.2
+            "odds": 7.7
           }
         },
-        "conviction": 0.774553,
+        "conviction": 0.775268,
         "data_quality": 0.679155,
-        "myomi": 37.8,
+        "myomi": 37.1,
         "otori_gate": {
           "passed": false,
           "checks": {
@@ -502,8 +589,8 @@
                 "top3": 0.969625,
                 "condition": 1.0,
                 "recent": 0.956667,
-                "market": 0.203065,
-                "value": 0.427117
+                "market": 0.196707,
+                "value": 0.441601
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -530,27 +617,27 @@
                 "runs": 3,
                 "top3": 3
               },
-              "integrated": 0.835442,
+              "integrated": 0.834806,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.780485,
+                "win_anchor": 0.781933,
                 "support": 0.891545,
-                "top3_edge": 0.834684,
-                "long_edge": 0.680502,
-                "solid_depth": 0.873825
+                "top3_edge": 0.834455,
+                "long_edge": 0.679001,
+                "solid_depth": 0.874549
               }
             },
             {
               "num": 2,
               "name": "テラメリタ",
-              "odds": 8.3,
+              "odds": 9.2,
               "signals": {
                 "win": 0.57726,
                 "top3": 1.0,
                 "condition": 0.882353,
                 "recent": 0.942582,
-                "market": 0.238035,
-                "value": 0.200154
+                "market": 0.263573,
+                "value": 0.269839
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -577,27 +664,27 @@
                 "runs": 3,
                 "top3": 3
               },
-              "integrated": 0.76484,
+              "integrated": 0.767393,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.639493,
+                "win_anchor": 0.646461,
                 "support": 0.798762,
-                "top3_edge": 0.801806,
-                "long_edge": 0.658166,
-                "solid_depth": 0.78866
+                "top3_edge": 0.809121,
+                "long_edge": 0.670589,
+                "solid_depth": 0.792144
               }
             },
             {
               "num": 3,
               "name": "キングメーカー",
-              "odds": 20.0,
+              "odds": 19.7,
               "signals": {
                 "win": 0.401777,
                 "top3": 0.226815,
                 "condition": 0.196078,
                 "recent": 0.139785,
-                "market": 0.505997,
-                "value": 0.419845
+                "market": 0.497414,
+                "value": 0.429232
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -624,26 +711,26 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.28802,
+              "integrated": 0.287162,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.35114,
+                "win_anchor": 0.352079,
                 "support": 0.277598,
-                "top3_edge": 0.256068,
-                "long_edge": 0.317793,
-                "solid_depth": 0.28439
+                "top3_edge": 0.25525,
+                "long_edge": 0.315258,
+                "solid_depth": 0.284859
               }
             },
             {
               "num": 4,
               "name": "アンドゥーリル",
-              "odds": 8.1,
+              "odds": 8.2,
               "signals": {
                 "win": 0.371365,
                 "top3": 0.126795,
                 "condition": 0.0,
                 "recent": 0.181597,
-                "market": 0.230603,
+                "market": 0.228234,
                 "value": 0.0
               },
               "dynamic_weights": {
@@ -671,26 +758,26 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.193408,
+              "integrated": 0.193171,
               "data_quality": 0.679155,
               "role_scores": {
                 "win_anchor": 0.278566,
                 "support": 0.207484,
-                "top3_edge": 0.106208,
-                "long_edge": 0.13057,
+                "top3_edge": 0.105853,
+                "long_edge": 0.12974,
                 "solid_depth": 0.192516
               }
             },
             {
               "num": 5,
               "name": "ヴォーカライズ",
-              "odds": 8.2,
+              "odds": 7.7,
               "signals": {
                 "win": 0.938477,
                 "top3": 0.92875,
                 "condition": 0.852941,
                 "recent": 0.670593,
-                "market": 0.234342,
+                "market": 0.208912,
                 "value": 1.0
               },
               "dynamic_weights": {
@@ -718,27 +805,27 @@
                 "runs": 3,
                 "top3": 2
               },
-              "integrated": 0.808342,
+              "integrated": 0.805799,
               "data_quality": 0.679155,
               "role_scores": {
                 "win_anchor": 0.916382,
                 "support": 0.878756,
-                "top3_edge": 0.766685,
-                "long_edge": 0.644502,
+                "top3_edge": 0.762871,
+                "long_edge": 0.635601,
                 "solid_depth": 0.89853
               }
             },
             {
               "num": 6,
               "name": "ネーヴェフレスカ",
-              "odds": 21.8,
+              "odds": 21.5,
               "signals": {
                 "win": 0.373294,
                 "top3": 0.27594,
                 "condition": 0.25,
                 "recent": 0.300417,
-                "market": 0.532254,
-                "value": 0.423192
+                "market": 0.524267,
+                "value": 0.433439
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -765,14 +852,14 @@
                 "runs": 3,
                 "top3": 1
               },
-              "integrated": 0.329261,
+              "integrated": 0.328462,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.356393,
+                "win_anchor": 0.357418,
                 "support": 0.313365,
-                "top3_edge": 0.317639,
-                "long_edge": 0.368975,
-                "solid_depth": 0.315933
+                "top3_edge": 0.316953,
+                "long_edge": 0.366692,
+                "solid_depth": 0.316445
               }
             },
             {
@@ -785,7 +872,7 @@
                 "condition": 0.0,
                 "recent": 0.067448,
                 "market": 1.0,
-                "value": 0.477307
+                "value": 0.493998
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -815,24 +902,24 @@
               "integrated": 0.110117,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.054476,
+                "win_anchor": 0.056145,
                 "support": 0.010117,
-                "top3_edge": 0.183983,
-                "long_edge": 0.38061,
-                "solid_depth": 0.03061
+                "top3_edge": 0.184817,
+                "long_edge": 0.381445,
+                "solid_depth": 0.031445
               }
             },
             {
               "num": 8,
               "name": "グローリーリンク",
-              "odds": 3.8,
+              "odds": 3.9,
               "signals": {
                 "win": 1.0,
                 "top3": 0.982705,
                 "condition": 1.0,
                 "recent": 0.780382,
                 "market": 0.0,
-                "value": 0.484542
+                "value": 0.541293
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -862,24 +949,24 @@
               "integrated": 0.862734,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.923898,
+                "win_anchor": 0.929573,
                 "support": 0.962734,
-                "top3_edge": 0.785231,
-                "long_edge": 0.597942,
-                "solid_depth": 0.946212
+                "top3_edge": 0.788069,
+                "long_edge": 0.600779,
+                "solid_depth": 0.94905
               }
             },
             {
               "num": 9,
               "name": "ビップディラン",
-              "odds": 5.7,
+              "odds": 5.8,
               "signals": {
                 "win": 0.790012,
                 "top3": 0.942861,
                 "condition": 0.852941,
                 "recent": 0.67904,
-                "market": 0.123538,
-                "value": 0.266337
+                "market": 0.121888,
+                "value": 0.289628
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -906,27 +993,27 @@
                 "runs": 3,
                 "top3": 2
               },
-              "integrated": 0.757517,
+              "integrated": 0.757352,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.749475,
+                "win_anchor": 0.751804,
                 "support": 0.824164,
-                "top3_edge": 0.719587,
-                "long_edge": 0.57341,
-                "solid_depth": 0.815668
+                "top3_edge": 0.720504,
+                "long_edge": 0.573997,
+                "solid_depth": 0.816832
               }
             },
             {
               "num": 10,
               "name": "コムユンプリュム",
-              "odds": 8.4,
+              "odds": 7.5,
               "signals": {
                 "win": 0.793105,
                 "top3": 0.447729,
                 "condition": 0.333333,
                 "recent": 0.480461,
-                "market": 0.241684,
-                "value": 0.580318
+                "market": 0.20083,
+                "value": 0.521176
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -953,27 +1040,27 @@
                 "runs": 3,
                 "top3": 1
               },
-              "integrated": 0.512768,
+              "integrated": 0.508682,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.688755,
+                "win_anchor": 0.682841,
                 "support": 0.56791,
-                "top3_edge": 0.394043,
-                "long_edge": 0.356917,
-                "solid_depth": 0.561354
+                "top3_edge": 0.384958,
+                "long_edge": 0.339661,
+                "solid_depth": 0.558397
               }
             },
             {
               "num": 11,
               "name": "リゾートアイランド",
-              "odds": 24.3,
+              "odds": 24.1,
               "signals": {
                 "win": 0.698478,
                 "top3": 0.119246,
                 "condition": 0.0,
                 "recent": 0.198305,
-                "market": 0.565332,
-                "value": 0.809792
+                "market": 0.559326,
+                "value": 0.842603
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1000,14 +1087,14 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.325634,
+              "integrated": 0.325034,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.572708,
+                "win_anchor": 0.575989,
                 "support": 0.338949,
-                "top3_edge": 0.196771,
-                "long_edge": 0.287998,
-                "solid_depth": 0.346524
+                "top3_edge": 0.197511,
+                "long_edge": 0.287537,
+                "solid_depth": 0.348164
               }
             },
             {
@@ -1019,8 +1106,8 @@
                 "top3": 0.12933,
                 "condition": 0.0,
                 "recent": 0.170443,
-                "market": 0.480592,
-                "value": 0.509809
+                "market": 0.476448,
+                "value": 0.528433
               },
               "dynamic_weights": {
                 "win": 0.3,
@@ -1047,14 +1134,14 @@
                 "runs": 3,
                 "top3": 0
               },
-              "integrated": 0.265862,
+              "integrated": 0.265447,
               "data_quality": 0.679155,
               "role_scores": {
-                "win_anchor": 0.433882,
+                "win_anchor": 0.435745,
                 "support": 0.271104,
-                "top3_edge": 0.168411,
-                "long_edge": 0.243074,
-                "solid_depth": 0.274354
+                "top3_edge": 0.168721,
+                "long_edge": 0.242555,
+                "solid_depth": 0.275285
               }
             }
           ]
@@ -1069,12 +1156,12 @@
         },
         "legendary": false,
         "myomi_source": "otori_market_card_ev",
-        "expected_roi": 0.64043
+        "expected_roi": 0.644085
       },
       "model_disagreement_myomi": {
-        "myomi": 37.8,
+        "myomi": 37.1,
         "myomi_parts": {
-          "umami": 0.7551,
+          "umami": 0.7429,
           "conf": 0.5
         },
         "legendary": false
@@ -1086,7 +1173,7 @@
           "num": 8,
           "waku": 6,
           "name": "グローリーリンク",
-          "odds": 3.8,
+          "odds": 3.9,
           "score": 82.3,
           "top3_score": 0.8003,
           "top3_rank": 2,
@@ -1098,7 +1185,7 @@
           "num": 5,
           "waku": 5,
           "name": "ヴォーカライズ",
-          "odds": 8.2,
+          "odds": 7.7,
           "score": 80.4,
           "top3_score": 0.7598,
           "top3_rank": 5,
@@ -1110,7 +1197,7 @@
           "num": 10,
           "waku": 7,
           "name": "コムユンプリュム",
-          "odds": 8.4,
+          "odds": 7.5,
           "score": 75.9,
           "top3_score": 0.3991,
           "top3_rank": 6,
@@ -1122,7 +1209,7 @@
           "num": 9,
           "waku": 7,
           "name": "ビップディラン",
-          "odds": 5.7,
+          "odds": 5.8,
           "score": 75.8,
           "top3_score": 0.7704,
           "top3_rank": 4,
@@ -1146,7 +1233,7 @@
           "num": 11,
           "waku": 8,
           "name": "リゾートアイランド",
-          "odds": 24.3,
+          "odds": 24.1,
           "score": 73.0,
           "top3_score": 0.1527,
           "top3_rank": 11,
@@ -1158,7 +1245,7 @@
           "num": 2,
           "waku": 2,
           "name": "テラメリタ",
-          "odds": 8.3,
+          "odds": 9.2,
           "score": 69.2,
           "top3_score": 0.8132,
           "top3_rank": 1,
@@ -1182,7 +1269,7 @@
           "num": 3,
           "waku": 3,
           "name": "キングメーカー",
-          "odds": 20.0,
+          "odds": 19.7,
           "score": 63.7,
           "top3_score": 0.2334,
           "top3_rank": 8,
@@ -1194,7 +1281,7 @@
           "num": 6,
           "waku": 5,
           "name": "ネーヴェフレスカ",
-          "odds": 21.8,
+          "odds": 21.5,
           "score": 62.8,
           "top3_score": 0.2703,
           "top3_rank": 7,
@@ -1206,7 +1293,7 @@
           "num": 4,
           "waku": 4,
           "name": "アンドゥーリル",
-          "odds": 8.1,
+          "odds": 8.2,
           "score": 62.8,
           "top3_score": 0.1584,
           "top3_rank": 10,
@@ -1236,14 +1323,14 @@
           "hit_pct": 44,
           "payout_range": [
             500,
-            2700
+            2600
           ],
           "market_ev": {
             "complete": true,
             "coverage": 1.0,
-            "expected_payout": 729.58,
-            "expected_roi": 1.459152,
-            "edge": 0.459152,
+            "expected_payout": 573.33,
+            "expected_roi": 1.146655,
+            "edge": 0.146655,
             "bets": [
               {
                 "type": "ワイド",
@@ -1260,23 +1347,23 @@
                 "type": "ワイド",
                 "horses": [
                   8,
-                  10
+                  9
                 ],
                 "amt": 100,
-                "prob": 0.1562409,
-                "market_odds": 8.0,
-                "expected_payout": 124.99
+                "prob": 0.15824598,
+                "market_odds": 4.5,
+                "expected_payout": 71.21
               },
               {
                 "type": "ワイド",
                 "horses": [
                   5,
-                  10
+                  9
                 ],
                 "amt": 100,
-                "prob": 0.13251633,
-                "market_odds": 13.0,
-                "expected_payout": 172.27
+                "prob": 0.1342396,
+                "market_odds": 5.2,
+                "expected_payout": 69.8
               },
               {
                 "type": "馬連",
@@ -1313,7 +1400,7 @@
               "type": "ワイド",
               "horses": [
                 8,
-                10
+                9
               ],
               "amt": 100
             },
@@ -1321,7 +1408,7 @@
               "type": "ワイド",
               "horses": [
                 5,
-                10
+                9
               ],
               "amt": 100
             },
@@ -1349,9 +1436,9 @@
           "market_ev": {
             "complete": true,
             "coverage": 1.0,
-            "expected_payout": 995.14,
-            "expected_roi": 1.990282,
-            "edge": 0.990282,
+            "expected_payout": 842.96,
+            "expected_roi": 1.685929,
+            "edge": 0.685929,
             "bets": [
               {
                 "type": "馬連",
@@ -1372,8 +1459,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.04533401,
-                "market_odds": 33.6,
-                "expected_payout": 152.32
+                "market_odds": 33.3,
+                "expected_payout": 150.96
               },
               {
                 "type": "3連複",
@@ -1384,8 +1471,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.04449726,
-                "market_odds": 51.9,
-                "expected_payout": 230.94
+                "market_odds": 52.3,
+                "expected_payout": 232.72
               },
               {
                 "type": "ワイド",
@@ -1395,8 +1482,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.09973613,
-                "market_odds": 34.9,
-                "expected_payout": 348.08
+                "market_odds": 19.6,
+                "expected_payout": 195.48
               }
             ]
           },
@@ -1451,17 +1538,17 @@
           "place_partner_mode": null,
           "model_version": "win-v1-speed-guard",
           "model_role": "champion",
-          "hit_pct": 8,
+          "hit_pct": 13,
           "payout_range": [
-            2300,
-            22800
+            1300,
+            8000
           ],
           "market_ev": {
             "complete": true,
             "coverage": 1.0,
-            "expected_payout": 1237.28,
-            "expected_roi": 2.474565,
-            "edge": 1.474565,
+            "expected_payout": 1131.76,
+            "expected_roi": 2.263519,
+            "edge": 1.263519,
             "bets": [
               {
                 "type": "3連複",
@@ -1472,32 +1559,32 @@
                 ],
                 "amt": 100,
                 "prob": 0.01409315,
-                "market_odds": 192.0,
-                "expected_payout": 270.59
+                "market_odds": 193.4,
+                "expected_payout": 272.56
               },
               {
                 "type": "3連複",
                 "horses": [
                   5,
                   11,
-                  12
+                  8
                 ],
                 "amt": 100,
-                "prob": 0.00389892,
-                "market_odds": 762.4,
-                "expected_payout": 297.25
+                "prob": 0.02055895,
+                "market_odds": 229.6,
+                "expected_payout": 472.03
               },
               {
                 "type": "3連複",
                 "horses": [
                   5,
                   9,
-                  12
+                  8
                 ],
                 "amt": 100,
-                "prob": 0.01174652,
-                "market_odds": 151.8,
-                "expected_payout": 178.31
+                "prob": 0.06185845,
+                "market_odds": 18.0,
+                "expected_payout": 111.35
               },
               {
                 "type": "ワイド",
@@ -1507,8 +1594,8 @@
                 ],
                 "amt": 200,
                 "prob": 0.07036214,
-                "market_odds": 34.9,
-                "expected_payout": 491.13
+                "market_odds": 19.6,
+                "expected_payout": 275.82
               }
             ]
           },
@@ -1536,7 +1623,7 @@
               "horses": [
                 5,
                 11,
-                12
+                8
               ],
               "amt": 100
             },
@@ -1545,7 +1632,7 @@
               "horses": [
                 5,
                 9,
-                12
+                8
               ],
               "amt": 100
             },
@@ -1567,7 +1654,7 @@
           "model_role": "champion",
           "portfolio_style": "balanced_edge_1000",
           "source": "signal_engine",
-          "conviction": 0.774553,
+          "conviction": 0.775268,
           "hit_pct": 42,
           "payout_range": [
             300,
@@ -1576,9 +1663,9 @@
           "market_ev": {
             "complete": true,
             "coverage": 1.0,
-            "expected_payout": 640.43,
-            "expected_roi": 0.64043,
-            "edge": -0.35957,
+            "expected_payout": 644.09,
+            "expected_roi": 0.644085,
+            "edge": -0.355915,
             "bets": [
               {
                 "type": "ワイド",
@@ -1588,8 +1675,8 @@
                 ],
                 "amt": 200,
                 "prob": 0.08189806,
-                "market_odds": 6.6,
-                "expected_payout": 108.11
+                "market_odds": 6.8,
+                "expected_payout": 111.38
               },
               {
                 "type": "ワイド",
@@ -1610,8 +1697,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.04045842,
-                "market_odds": 6.0,
-                "expected_payout": 24.28
+                "market_odds": 6.1,
+                "expected_payout": 24.68
               },
               {
                 "type": "ワイド",
@@ -1656,8 +1743,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.02133408,
-                "market_odds": 24.6,
-                "expected_payout": 52.48
+                "market_odds": 24.8,
+                "expected_payout": 52.91
               },
               {
                 "type": "3連複",
@@ -1668,8 +1755,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.00880174,
-                "market_odds": 30.6,
-                "expected_payout": 26.93
+                "market_odds": 31.0,
+                "expected_payout": 27.29
               },
               {
                 "type": "3連複",
@@ -1680,8 +1767,8 @@
                 ],
                 "amt": 100,
                 "prob": 0.04018143,
-                "market_odds": 24.7,
-                "expected_payout": 99.25
+                "market_odds": 24.5,
+                "expected_payout": 98.44
               }
             ]
           },
@@ -1779,7 +1866,7 @@
               "win_anchor": {
                 "num": 8,
                 "name": "グローリーリンク",
-                "odds": 3.8
+                "odds": 3.9
               },
               "support": {
                 "num": 1,
@@ -1789,17 +1876,17 @@
               "top3_edge": {
                 "num": 2,
                 "name": "テラメリタ",
-                "odds": 8.3
+                "odds": 9.2
               },
               "long_edge": {
                 "num": 5,
                 "name": "ヴォーカライズ",
-                "odds": 8.2
+                "odds": 7.7
               }
             },
-            "conviction": 0.774553,
+            "conviction": 0.775268,
             "data_quality": 0.679155,
-            "myomi": 37.8,
+            "myomi": 37.1,
             "otori_gate": {
               "passed": false,
               "checks": {
@@ -1825,8 +1912,8 @@
                     "top3": 0.969625,
                     "condition": 1.0,
                     "recent": 0.956667,
-                    "market": 0.203065,
-                    "value": 0.427117
+                    "market": 0.196707,
+                    "value": 0.441601
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -1853,27 +1940,27 @@
                     "runs": 3,
                     "top3": 3
                   },
-                  "integrated": 0.835442,
+                  "integrated": 0.834806,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.780485,
+                    "win_anchor": 0.781933,
                     "support": 0.891545,
-                    "top3_edge": 0.834684,
-                    "long_edge": 0.680502,
-                    "solid_depth": 0.873825
+                    "top3_edge": 0.834455,
+                    "long_edge": 0.679001,
+                    "solid_depth": 0.874549
                   }
                 },
                 {
                   "num": 2,
                   "name": "テラメリタ",
-                  "odds": 8.3,
+                  "odds": 9.2,
                   "signals": {
                     "win": 0.57726,
                     "top3": 1.0,
                     "condition": 0.882353,
                     "recent": 0.942582,
-                    "market": 0.238035,
-                    "value": 0.200154
+                    "market": 0.263573,
+                    "value": 0.269839
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -1900,27 +1987,27 @@
                     "runs": 3,
                     "top3": 3
                   },
-                  "integrated": 0.76484,
+                  "integrated": 0.767393,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.639493,
+                    "win_anchor": 0.646461,
                     "support": 0.798762,
-                    "top3_edge": 0.801806,
-                    "long_edge": 0.658166,
-                    "solid_depth": 0.78866
+                    "top3_edge": 0.809121,
+                    "long_edge": 0.670589,
+                    "solid_depth": 0.792144
                   }
                 },
                 {
                   "num": 3,
                   "name": "キングメーカー",
-                  "odds": 20.0,
+                  "odds": 19.7,
                   "signals": {
                     "win": 0.401777,
                     "top3": 0.226815,
                     "condition": 0.196078,
                     "recent": 0.139785,
-                    "market": 0.505997,
-                    "value": 0.419845
+                    "market": 0.497414,
+                    "value": 0.429232
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -1947,26 +2034,26 @@
                     "runs": 3,
                     "top3": 0
                   },
-                  "integrated": 0.28802,
+                  "integrated": 0.287162,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.35114,
+                    "win_anchor": 0.352079,
                     "support": 0.277598,
-                    "top3_edge": 0.256068,
-                    "long_edge": 0.317793,
-                    "solid_depth": 0.28439
+                    "top3_edge": 0.25525,
+                    "long_edge": 0.315258,
+                    "solid_depth": 0.284859
                   }
                 },
                 {
                   "num": 4,
                   "name": "アンドゥーリル",
-                  "odds": 8.1,
+                  "odds": 8.2,
                   "signals": {
                     "win": 0.371365,
                     "top3": 0.126795,
                     "condition": 0.0,
                     "recent": 0.181597,
-                    "market": 0.230603,
+                    "market": 0.228234,
                     "value": 0.0
                   },
                   "dynamic_weights": {
@@ -1994,26 +2081,26 @@
                     "runs": 3,
                     "top3": 0
                   },
-                  "integrated": 0.193408,
+                  "integrated": 0.193171,
                   "data_quality": 0.679155,
                   "role_scores": {
                     "win_anchor": 0.278566,
                     "support": 0.207484,
-                    "top3_edge": 0.106208,
-                    "long_edge": 0.13057,
+                    "top3_edge": 0.105853,
+                    "long_edge": 0.12974,
                     "solid_depth": 0.192516
                   }
                 },
                 {
                   "num": 5,
                   "name": "ヴォーカライズ",
-                  "odds": 8.2,
+                  "odds": 7.7,
                   "signals": {
                     "win": 0.938477,
                     "top3": 0.92875,
                     "condition": 0.852941,
                     "recent": 0.670593,
-                    "market": 0.234342,
+                    "market": 0.208912,
                     "value": 1.0
                   },
                   "dynamic_weights": {
@@ -2041,27 +2128,27 @@
                     "runs": 3,
                     "top3": 2
                   },
-                  "integrated": 0.808342,
+                  "integrated": 0.805799,
                   "data_quality": 0.679155,
                   "role_scores": {
                     "win_anchor": 0.916382,
                     "support": 0.878756,
-                    "top3_edge": 0.766685,
-                    "long_edge": 0.644502,
+                    "top3_edge": 0.762871,
+                    "long_edge": 0.635601,
                     "solid_depth": 0.89853
                   }
                 },
                 {
                   "num": 6,
                   "name": "ネーヴェフレスカ",
-                  "odds": 21.8,
+                  "odds": 21.5,
                   "signals": {
                     "win": 0.373294,
                     "top3": 0.27594,
                     "condition": 0.25,
                     "recent": 0.300417,
-                    "market": 0.532254,
-                    "value": 0.423192
+                    "market": 0.524267,
+                    "value": 0.433439
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2088,14 +2175,14 @@
                     "runs": 3,
                     "top3": 1
                   },
-                  "integrated": 0.329261,
+                  "integrated": 0.328462,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.356393,
+                    "win_anchor": 0.357418,
                     "support": 0.313365,
-                    "top3_edge": 0.317639,
-                    "long_edge": 0.368975,
-                    "solid_depth": 0.315933
+                    "top3_edge": 0.316953,
+                    "long_edge": 0.366692,
+                    "solid_depth": 0.316445
                   }
                 },
                 {
@@ -2108,7 +2195,7 @@
                     "condition": 0.0,
                     "recent": 0.067448,
                     "market": 1.0,
-                    "value": 0.477307
+                    "value": 0.493998
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2138,24 +2225,24 @@
                   "integrated": 0.110117,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.054476,
+                    "win_anchor": 0.056145,
                     "support": 0.010117,
-                    "top3_edge": 0.183983,
-                    "long_edge": 0.38061,
-                    "solid_depth": 0.03061
+                    "top3_edge": 0.184817,
+                    "long_edge": 0.381445,
+                    "solid_depth": 0.031445
                   }
                 },
                 {
                   "num": 8,
                   "name": "グローリーリンク",
-                  "odds": 3.8,
+                  "odds": 3.9,
                   "signals": {
                     "win": 1.0,
                     "top3": 0.982705,
                     "condition": 1.0,
                     "recent": 0.780382,
                     "market": 0.0,
-                    "value": 0.484542
+                    "value": 0.541293
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2185,24 +2272,24 @@
                   "integrated": 0.862734,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.923898,
+                    "win_anchor": 0.929573,
                     "support": 0.962734,
-                    "top3_edge": 0.785231,
-                    "long_edge": 0.597942,
-                    "solid_depth": 0.946212
+                    "top3_edge": 0.788069,
+                    "long_edge": 0.600779,
+                    "solid_depth": 0.94905
                   }
                 },
                 {
                   "num": 9,
                   "name": "ビップディラン",
-                  "odds": 5.7,
+                  "odds": 5.8,
                   "signals": {
                     "win": 0.790012,
                     "top3": 0.942861,
                     "condition": 0.852941,
                     "recent": 0.67904,
-                    "market": 0.123538,
-                    "value": 0.266337
+                    "market": 0.121888,
+                    "value": 0.289628
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2229,27 +2316,27 @@
                     "runs": 3,
                     "top3": 2
                   },
-                  "integrated": 0.757517,
+                  "integrated": 0.757352,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.749475,
+                    "win_anchor": 0.751804,
                     "support": 0.824164,
-                    "top3_edge": 0.719587,
-                    "long_edge": 0.57341,
-                    "solid_depth": 0.815668
+                    "top3_edge": 0.720504,
+                    "long_edge": 0.573997,
+                    "solid_depth": 0.816832
                   }
                 },
                 {
                   "num": 10,
                   "name": "コムユンプリュム",
-                  "odds": 8.4,
+                  "odds": 7.5,
                   "signals": {
                     "win": 0.793105,
                     "top3": 0.447729,
                     "condition": 0.333333,
                     "recent": 0.480461,
-                    "market": 0.241684,
-                    "value": 0.580318
+                    "market": 0.20083,
+                    "value": 0.521176
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2276,27 +2363,27 @@
                     "runs": 3,
                     "top3": 1
                   },
-                  "integrated": 0.512768,
+                  "integrated": 0.508682,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.688755,
+                    "win_anchor": 0.682841,
                     "support": 0.56791,
-                    "top3_edge": 0.394043,
-                    "long_edge": 0.356917,
-                    "solid_depth": 0.561354
+                    "top3_edge": 0.384958,
+                    "long_edge": 0.339661,
+                    "solid_depth": 0.558397
                   }
                 },
                 {
                   "num": 11,
                   "name": "リゾートアイランド",
-                  "odds": 24.3,
+                  "odds": 24.1,
                   "signals": {
                     "win": 0.698478,
                     "top3": 0.119246,
                     "condition": 0.0,
                     "recent": 0.198305,
-                    "market": 0.565332,
-                    "value": 0.809792
+                    "market": 0.559326,
+                    "value": 0.842603
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2323,14 +2410,14 @@
                     "runs": 3,
                     "top3": 0
                   },
-                  "integrated": 0.325634,
+                  "integrated": 0.325034,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.572708,
+                    "win_anchor": 0.575989,
                     "support": 0.338949,
-                    "top3_edge": 0.196771,
-                    "long_edge": 0.287998,
-                    "solid_depth": 0.346524
+                    "top3_edge": 0.197511,
+                    "long_edge": 0.287537,
+                    "solid_depth": 0.348164
                   }
                 },
                 {
@@ -2342,8 +2429,8 @@
                     "top3": 0.12933,
                     "condition": 0.0,
                     "recent": 0.170443,
-                    "market": 0.480592,
-                    "value": 0.509809
+                    "market": 0.476448,
+                    "value": 0.528433
                   },
                   "dynamic_weights": {
                     "win": 0.3,
@@ -2370,14 +2457,14 @@
                     "runs": 3,
                     "top3": 0
                   },
-                  "integrated": 0.265862,
+                  "integrated": 0.265447,
                   "data_quality": 0.679155,
                   "role_scores": {
-                    "win_anchor": 0.433882,
+                    "win_anchor": 0.435745,
                     "support": 0.271104,
-                    "top3_edge": 0.168411,
-                    "long_edge": 0.243074,
-                    "solid_depth": 0.274354
+                    "top3_edge": 0.168721,
+                    "long_edge": 0.242555,
+                    "solid_depth": 0.275285
                   }
                 }
               ]
@@ -2407,7 +2494,7 @@
       },
       "model_id": "win-v1-speed-guard",
       "model_role": "champion",
-      "git_commit": "a11e9ff3861ba9a48d78f69e63ed312e8f2d482c",
+      "git_commit": "efea7b97893edee3884876b4f7c273b8f17a0fc6",
       "config_hash": "097972c4afa00737",
       "base_times_hash": "ab7d639c51b21e3a",
       "speed_quality": {
@@ -5580,7 +5667,7 @@
       },
       "model_id": "win-v1-speed-guard",
       "model_role": "champion",
-      "git_commit": "a11e9ff3861ba9a48d78f69e63ed312e8f2d482c",
+      "git_commit": "efea7b97893edee3884876b4f7c273b8f17a0fc6",
       "config_hash": "097972c4afa00737",
       "base_times_hash": "ab7d639c51b21e3a",
       "speed_quality": {
