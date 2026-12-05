@@ -1,8 +1,8 @@
 {
   "schema": "market-mix-summary-v1",
   "version": "market-mix-v1",
-  "generated_at": "2026-11-30T03:44:37+09:00",
-  "as_of": "2026-11-30",
+  "generated_at": "2026-12-06T03:48:40+09:00",
+  "as_of": "2026-12-06",
   "as_of_mode": "live",
   "used_for_prediction": false,
   "official_results_untouched": true,
@@ -12,11 +12,11 @@
     "registered_at": "2026-10-19T23:29:43+09:00",
     "config_sha256": "58ea479b5e4a69f3bac6a33d4f17d6e8c0ea6cfab4e20f0d99be88f64d0f0212"
   },
-  "status": "collecting",
+  "status": "checkpoint_30",
   "warnings": [],
-  "races": 55,
-  "training_pool": 37,
-  "evaluated": 26,
+  "races": 58,
+  "training_pool": 40,
+  "evaluated": 29,
   "pending_result": [],
   "eligibility_unverified": [],
   "eligibility_unverified_overdue": [],
@@ -63,59 +63,118 @@
     "20261121",
     "20261122",
     "20261128",
-    "20261129"
+    "20261129",
+    "20261205"
   ],
   "decision": {
-    "counted_races": 27,
-    "reached": {},
-    "checkpoints": {},
-    "resolved_through": "20261129",
+    "counted_races": 30,
+    "reached": {
+      "30": "20261205"
+    },
+    "checkpoints": {
+      "30": {
+        "end_day": "20261205",
+        "report_only": true,
+        "races_in_window": 30,
+        "evaluated": 29,
+        "n_day": 12,
+        "pending_result": [],
+        "excluded_by_result_contract": [
+          "20261025-niigata-11"
+        ],
+        "primary_mean_D": 0.034533,
+        "variants_mean_D": {
+          "payout=0.725|shape=harville|cap=on": 0.044988,
+          "payout=0.725|shape=harville|cap=off": 0.040758,
+          "payout=0.725|shape=discounted_harville|cap=on": 0.044685,
+          "payout=0.725|shape=discounted_harville|cap=off": 0.03985,
+          "payout=0.725|shape=uniform|cap=on": 0.034161,
+          "payout=0.725|shape=uniform|cap=off": 0.030958,
+          "payout=0.75|shape=harville|cap=on": 0.034533,
+          "payout=0.75|shape=harville|cap=off": 0.032448,
+          "payout=0.75|shape=discounted_harville|cap=on": 0.033046,
+          "payout=0.75|shape=discounted_harville|cap=off": 0.032474,
+          "payout=0.75|shape=uniform|cap=on": 0.02453,
+          "payout=0.75|shape=uniform|cap=off": 0.024122,
+          "payout=0.775|shape=harville|cap=on": 0.023561,
+          "payout=0.775|shape=harville|cap=off": 0.025987,
+          "payout=0.775|shape=discounted_harville|cap=on": 0.024641,
+          "payout=0.775|shape=discounted_harville|cap=off": 0.02435,
+          "payout=0.775|shape=uniform|cap=on": 0.01479,
+          "payout=0.775|shape=uniform|cap=off": 0.008078
+        },
+        "secondary": {
+          "win_logloss": -0.017676,
+          "top3_brier": 0.000606,
+          "T1_vs_harville_mkt": 0.200742
+        },
+        "secondary_p_model_mean_D": 0.056354,
+        "secondary_p_model_n": 29,
+        "champion_segments": [
+          {
+            "model_id": "win-v1-speed-guard",
+            "config_hash": "097972c4afa00737",
+            "from_day": "20261024",
+            "n": 29,
+            "mean_D": 0.034533
+          }
+        ],
+        "bootstrap": {
+          "n_day": 12,
+          "replicates": 10000,
+          "seed": 20261019,
+          "lower": -0.017798,
+          "upper": 0.093831
+        }
+      }
+    },
+    "resolved_through": "20261205",
     "unresolved": [],
-    "status": "collecting"
+    "status": "checkpoint_30"
   },
   "decision_fixed": null,
   "decision_check": null,
   "to_date": {
-    "races_in_window": 26,
-    "evaluated": 26,
-    "n_day": 11,
+    "races_in_window": 29,
+    "evaluated": 29,
+    "n_day": 12,
     "pending_result": [],
     "excluded_by_result_contract": [],
-    "primary_mean_D": 0.041448,
+    "primary_mean_D": 0.034533,
     "variants_mean_D": {
-      "payout=0.725|shape=harville|cap=on": 0.053103,
-      "payout=0.725|shape=harville|cap=off": 0.048883,
-      "payout=0.725|shape=discounted_harville|cap=on": 0.053103,
-      "payout=0.725|shape=discounted_harville|cap=off": 0.048181,
-      "payout=0.725|shape=uniform|cap=on": 0.048303,
-      "payout=0.725|shape=uniform|cap=off": 0.044878,
-      "payout=0.75|shape=harville|cap=on": 0.041448,
-      "payout=0.75|shape=harville|cap=off": 0.039411,
-      "payout=0.75|shape=discounted_harville|cap=on": 0.0403,
-      "payout=0.75|shape=discounted_harville|cap=off": 0.039754,
-      "payout=0.75|shape=uniform|cap=on": 0.037591,
-      "payout=0.75|shape=uniform|cap=off": 0.037136,
-      "payout=0.775|shape=harville|cap=on": 0.030198,
-      "payout=0.775|shape=harville|cap=off": 0.032968,
-      "payout=0.775|shape=discounted_harville|cap=on": 0.03205,
-      "payout=0.775|shape=discounted_harville|cap=off": 0.031799,
-      "payout=0.775|shape=uniform|cap=on": 0.030309,
-      "payout=0.775|shape=uniform|cap=off": 0.030973
+      "payout=0.725|shape=harville|cap=on": 0.044988,
+      "payout=0.725|shape=harville|cap=off": 0.040758,
+      "payout=0.725|shape=discounted_harville|cap=on": 0.044685,
+      "payout=0.725|shape=discounted_harville|cap=off": 0.03985,
+      "payout=0.725|shape=uniform|cap=on": 0.034161,
+      "payout=0.725|shape=uniform|cap=off": 0.030958,
+      "payout=0.75|shape=harville|cap=on": 0.034533,
+      "payout=0.75|shape=harville|cap=off": 0.032448,
+      "payout=0.75|shape=discounted_harville|cap=on": 0.033046,
+      "payout=0.75|shape=discounted_harville|cap=off": 0.032474,
+      "payout=0.75|shape=uniform|cap=on": 0.02453,
+      "payout=0.75|shape=uniform|cap=off": 0.024122,
+      "payout=0.775|shape=harville|cap=on": 0.023561,
+      "payout=0.775|shape=harville|cap=off": 0.025987,
+      "payout=0.775|shape=discounted_harville|cap=on": 0.024641,
+      "payout=0.775|shape=discounted_harville|cap=off": 0.02435,
+      "payout=0.775|shape=uniform|cap=on": 0.01479,
+      "payout=0.775|shape=uniform|cap=off": 0.008078
     },
     "secondary": {
-      "win_logloss": -0.005015,
-      "top3_brier": 0.000887,
-      "T1_vs_harville_mkt": 0.178425
+      "win_logloss": -0.017676,
+      "top3_brier": 0.000606,
+      "T1_vs_harville_mkt": 0.200742
     },
-    "secondary_p_model_mean_D": 0.062898,
-    "secondary_p_model_n": 26,
+    "secondary_p_model_mean_D": 0.056354,
+    "secondary_p_model_n": 29,
     "champion_segments": [
       {
         "model_id": "win-v1-speed-guard",
         "config_hash": "097972c4afa00737",
         "from_day": "20261024",
-        "n": 26,
-        "mean_D": 0.041448
+        "n": 29,
+        "mean_D": 0.034533
       }
     ]
   },
