@@ -104,6 +104,16 @@ def test_make_refuses_after_post(repo: Path) -> None:
     assert not (repo / ct.RECORDS_REL).exists()
 
 
+def test_make_refuses_in_a_shallow_clone(repo: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    """浅いクローンでは登録コミットを境目のコミットと取り違えるので、記録を作らない（2026-11-28 京都11R）。"""
+    shallow = tmp_path_factory.mktemp("shallow") / "clone"
+    _git(repo.parent, "clone", "-q", "--depth", "1", f"file://{repo}", str(shallow))
+    assert _git(shallow, "rev-parse", "--is-shallow-repository") == "true"
+    with pytest.raises(RuntimeError, match="浅いクローン"):
+        ct.make(RID, shallow, rev="HEAD", now=_jst("2026-11-07T14:20:00+09:00"), reference=_ref())
+    assert not (shallow / ct.RECORDS_REL).exists()
+
+
 def test_make_passes_when_the_race_is_excluded(repo: Path) -> None:
     raw = json.loads((repo / "raw/W20261107.json").read_text(encoding="utf-8"))
     raw["races"][0]["combo_odds"] = {}
