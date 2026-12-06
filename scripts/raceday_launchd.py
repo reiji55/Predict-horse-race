@@ -24,7 +24,7 @@ PREFIX = "com.weekend3cards.raceday"
 WEEKDAYS = (6, 0)   # launchd の曜日：0 と 7 が日曜、6 が土曜
 JOBS = {
     # 名前: (コマンド, [(時, 分), ...])
-    "odds-live": ("ensure-odds-live", [(8, 30), (9, 20)]),
+    "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
     "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
     "v1": ("v1", [(12, 30)]),
     "results": ("results", [(17, 0)]),
@@ -49,7 +49,8 @@ def _launchctl(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["launchctl", *args], capture_output=True, text=True)
 
 
-def install() -> None:
+def install() -> int:
+    """登録して、launchctl に読み込まれたかを確かめ直す。1つでも失敗したら終了コード 1。"""
     AGENTS.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     for name, (command, times) in JOBS.items():
@@ -59,29 +60,35 @@ def install() -> None:
             plistlib.dump(plist(name, command, times), f)
         out = _launchctl("load", str(path))
         print(f"{name}: {'ok' if out.returncode == 0 else out.stderr.strip()}  {[f'{h:02d}:{m:02d}' for h, m in times]}")
+    missing = [name for name in JOBS if f"{PREFIX}.{name}" not in _launchctl("list").stdout]
+    if missing:
+        print(f"読み込まれていない: {missing}")
+        return 1
+    return 0
 
 
-def uninstall() -> None:
+def uninstall() -> int:
     for name in JOBS:
         path = AGENTS / f"{PREFIX}.{name}.plist"
         if path.exists():
             _launchctl("unload", str(path))
             path.unlink()
             print(f"{name}: removed")
+    return 0
 
 
-def status() -> None:
+def status() -> int:
     listed = _launchctl("list").stdout
     for name in JOBS:
         label = f"{PREFIX}.{name}"
         print(f"{name}: {'loaded' if label in listed else 'not loaded'}  log={LOGS / (name + '.log')}")
+    return 0 if all(f"{PREFIX}.{n}" in listed for n in JOBS) else 1
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("action", choices=("install", "uninstall", "status"))
-    {"install": install, "uninstall": uninstall, "status": status}[p.parse_args(argv).action]()
-    return 0
+    return {"install": install, "uninstall": uninstall, "status": status}[p.parse_args(argv).action]()
 
 
 if __name__ == "__main__":
