@@ -1,0 +1,5466 @@
+{
+  "version": "history-feature-inventory-v1",
+  "mode": "observe_only",
+  "history_inventory_config_sha256": "7bccb5912fa1868b164c4b7ee4b80a370a2101bcb0bad7943517406eb4574a88",
+  "registered_at": "2026-10-06T19:58:00+09:00",
+  "implementation_revision": "79394491d0245d427c0ecaaadc656917875d435d",
+  "race_id": "20261206-chukyo-11",
+  "race_name": "チャンピオンズC",
+  "race_date": "2026-12-06",
+  "post_at": "2026-12-06T15:40:00+09:00",
+  "observed_at": "2026-12-06T10:39:34+09:00",
+  "retrieval_timing": "pre_race",
+  "cutoff_rule": "run.date < race.date",
+  "today": {
+    "surface": "ダ",
+    "dist": 1800,
+    "venue": "中京",
+    "going": null
+  },
+  "source": {
+    "current_history": "raw/{week}.json entries[].past_runs（いまの予想の入力そのまま）",
+    "long_history": null
+  },
+  "source_status": {
+    "long_history_requested": false,
+    "long_history_status_counts": {
+      "not_requested": 16
+    },
+    "long_history_success_rate": null,
+    "long_history_retrieval_counts": {},
+    "blocked_page_summary": null,
+    "ajax_failure_summary": null
+  },
+  "feature_usage": {
+    "finish": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.recent_profile",
+        "chappy.condition_profile",
+        "aptitude",
+        "top3_score"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "heads": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.recent_profile",
+        "aptitude",
+        "top3_score"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "surface": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.recent_profile",
+        "chappy.condition_profile",
+        "aptitude",
+        "top3_score",
+        "speed_index"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "dist": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.condition_profile",
+        "aptitude",
+        "top3_score",
+        "speed_index"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "venue": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.condition_profile",
+        "aptitude",
+        "top3_score",
+        "speed_index"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "going": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "chappy.condition_profile",
+        "aptitude",
+        "top3_score",
+        "speed_index"
+      ],
+      "used_by_form_evaluation": true,
+      "available_but_unused_by_form_evaluation": 0
+    },
+    "class": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "speed_index（class_offset による走破タイム補正だけ。speed が使われたレースのみ）"
+      ],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 74
+    },
+    "margin_sec": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 74
+    },
+    "time_sec": {
+      "available": true,
+      "available_runs": 73,
+      "total_runs": 74,
+      "used_by": [
+        "speed_index"
+      ],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 73,
+      "note": "speed 専用。着順系の評価（recent / condition / aptitude / top3）では使っていない"
+    },
+    "last3f": {
+      "available": true,
+      "available_runs": 73,
+      "total_runs": 74,
+      "used_by": [],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 73
+    },
+    "impost": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [
+        "speed_index"
+      ],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 74
+    },
+    "date": {
+      "available": true,
+      "available_runs": 74,
+      "total_runs": 74,
+      "used_by": [],
+      "used_by_form_evaluation": false,
+      "available_but_unused_by_form_evaluation": 74,
+      "note": "並び順（新しい順）としてだけ使われ、日付の値そのものは読まれていない"
+    }
+  },
+  "horses": [
+    {
+      "num": 1,
+      "name": "ヴァルツァーシャル",
+      "horse_ref": "2019102437",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-08",
+          "2026-09-26",
+          "2026-08-08",
+          "2026-05-23",
+          "2026-03-29"
+        ],
+        "earliest_date": "2026-03-29",
+        "latest_date": "2026-11-08",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 2,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g3",
+          "recent_classes": [
+            "g3",
+            "g3",
+            "g3",
+            "g3",
+            "g3"
+          ],
+          "high_class_runs": 5,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.6,
+          "close_finish_runs": {
+            "0.0": 1,
+            "0.1": 1,
+            "0.2": 1,
+            "0.3": 1
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.495324,
+          "runs": 3,
+          "top3": 1
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 110.2,
+            "last3f": 36.1
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 125.3,
+            "last3f": 36.4
+          },
+          {
+            "date": "2026-08-08",
+            "venue": "札幌",
+            "surface": "ダ",
+            "dist": 1700,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 5,
+            "heads": 11,
+            "margin_sec": 1.1,
+            "time_sec": 104.9,
+            "last3f": 38.0
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 110.2,
+            "last3f": 36.1
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 125.3,
+            "last3f": 36.4
+          },
+          {
+            "date": "2026-08-08",
+            "venue": "札幌",
+            "surface": "ダ",
+            "dist": 1700,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 5,
+            "heads": 11,
+            "margin_sec": 1.1,
+            "time_sec": 104.9,
+            "last3f": 38.0
+          },
+          {
+            "date": "2026-05-23",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 2,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 117.5,
+            "last3f": 37.2
+          },
+          {
+            "date": "2026-03-29",
+            "venue": "中山",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 4,
+            "heads": 15,
+            "margin_sec": 0.9,
+            "time_sec": 112.1,
+            "last3f": 37.3
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-09-26",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 125.3,
+              "last3f": 36.4
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-09-26",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 125.3,
+              "last3f": 36.4
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 2,
+      "name": "ドンインザムード",
+      "horse_ref": "2022106942",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-11-14",
+          "2026-07-26",
+          "2026-05-23",
+          "2026-04-26"
+        ],
+        "earliest_date": "2026-04-26",
+        "latest_date": "2026-11-14",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 0,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g3",
+          "recent_classes": [
+            "g3",
+            "g3",
+            "op",
+            "op"
+          ],
+          "high_class_runs": 2,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.0,
+          "median_margin": 0.25,
+          "close_finish_runs": {
+            "0.0": 2,
+            "0.1": 2,
+            "0.2": 2,
+            "0.3": 2
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.573438,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 15,
+            "heads": 16,
+            "margin_sec": 1.1,
+            "time_sec": 96.4,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-07-26",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "良",
+            "class": "g3",
+            "finish": 3,
+            "heads": 14,
+            "margin_sec": 0.5,
+            "time_sec": 83.3,
+            "last3f": 37.2
+          },
+          {
+            "date": "2026-05-23",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "op",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 82.0,
+            "last3f": 35.8
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 15,
+            "heads": 16,
+            "margin_sec": 1.1,
+            "time_sec": 96.4,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-07-26",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "良",
+            "class": "g3",
+            "finish": 3,
+            "heads": 14,
+            "margin_sec": 0.5,
+            "time_sec": 83.3,
+            "last3f": 37.2
+          },
+          {
+            "date": "2026-05-23",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "op",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 82.0,
+            "last3f": 35.8
+          },
+          {
+            "date": "2026-04-26",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "op",
+            "finish": 1,
+            "heads": 15,
+            "margin_sec": 0.0,
+            "time_sec": 95.6,
+            "last3f": 35.4
+          }
+        ],
+        "notable_runs": [],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 3,
+      "name": "テンカジョウ",
+      "horse_ref": "2021102729",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-03",
+          "2026-10-06",
+          "2026-05-13",
+          "2026-04-08",
+          "2026-02-11"
+        ],
+        "earliest_date": "2026-02-11",
+        "latest_date": "2026-11-03",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 2,
+          "same_distance_top3": 2,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g1",
+            "g2",
+            "g2",
+            "g1",
+            "g3"
+          ],
+          "high_class_runs": 5,
+          "g1_runs": 2,
+          "g2plus_runs": 4,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.5,
+          "close_finish_runs": {
+            "0.0": 1,
+            "0.1": 1,
+            "0.2": 2,
+            "0.3": 2
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.643923,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-03",
+            "venue": "金沢",
+            "surface": "ダ",
+            "dist": 1500,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 4,
+            "heads": 11,
+            "margin_sec": 0.5,
+            "time_sec": 93.2,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-10-06",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 13,
+            "margin_sec": 0.9,
+            "time_sec": 112.5,
+            "last3f": 38.7
+          },
+          {
+            "date": "2026-05-13",
+            "venue": "川崎",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "g2",
+            "finish": 2,
+            "heads": 8,
+            "margin_sec": 0.2,
+            "time_sec": 136.3,
+            "last3f": 37.7
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-03",
+            "venue": "金沢",
+            "surface": "ダ",
+            "dist": 1500,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 4,
+            "heads": 11,
+            "margin_sec": 0.5,
+            "time_sec": 93.2,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-10-06",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 13,
+            "margin_sec": 0.9,
+            "time_sec": 112.5,
+            "last3f": 38.7
+          },
+          {
+            "date": "2026-05-13",
+            "venue": "川崎",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "g2",
+            "finish": 2,
+            "heads": 8,
+            "margin_sec": 0.2,
+            "time_sec": 136.3,
+            "last3f": 37.7
+          },
+          {
+            "date": "2026-04-08",
+            "venue": "川崎",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 7,
+            "heads": 11,
+            "margin_sec": 1.8,
+            "time_sec": 136.4,
+            "last3f": 39.6
+          },
+          {
+            "date": "2026-02-11",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 1,
+            "heads": 13,
+            "margin_sec": 0.0,
+            "time_sec": 114.8,
+            "last3f": 38.7
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-05-13",
+              "venue": "川崎",
+              "surface": "ダ",
+              "dist": 2100,
+              "going": "良",
+              "class": "g2",
+              "finish": 2,
+              "heads": 8,
+              "margin_sec": 0.2,
+              "time_sec": 136.3,
+              "last3f": 37.7
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-02-11",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 114.8,
+              "last3f": 38.7
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-05-13",
+              "venue": "川崎",
+              "surface": "ダ",
+              "dist": 2100,
+              "going": "良",
+              "class": "g2",
+              "finish": 2,
+              "heads": 8,
+              "margin_sec": 0.2,
+              "time_sec": 136.3,
+              "last3f": 37.7
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-02-11",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 114.8,
+              "last3f": 38.7
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-10-06",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g2",
+              "finish": 3,
+              "heads": 13,
+              "margin_sec": 0.9,
+              "time_sec": 112.5,
+              "last3f": 38.7
+            },
+            {
+              "date": "2026-02-11",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 114.8,
+              "last3f": 38.7
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 4,
+      "name": "パイロマンサー",
+      "horse_ref": "2023101134",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-10-07",
+          "2026-08-09",
+          "2026-03-28",
+          "2025-12-17",
+          "2025-11-02"
+        ],
+        "earliest_date": "2025-11-02",
+        "latest_date": "2026-10-07",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 2,
+          "same_distance_top3": 2,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g1",
+            "g3",
+            "g2",
+            "g1",
+            "1win"
+          ],
+          "high_class_runs": 4,
+          "g1_runs": 2,
+          "g2plus_runs": 3,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.0,
+          "close_finish_runs": {
+            "0.0": 4,
+            "0.1": 4,
+            "0.2": 4,
+            "0.3": 4
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 0.8,
+          "last3f_coverage": 0.8
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.655339,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-07",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g1",
+            "finish": 5,
+            "heads": 16,
+            "margin_sec": 0.9,
+            "time_sec": 124.9,
+            "last3f": 39.6
+          },
+          {
+            "date": "2026-08-09",
+            "venue": "新潟",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": 111.2,
+            "last3f": 37.9
+          },
+          {
+            "date": "2026-03-28",
+            "venue": "メイダン",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": null,
+            "last3f": 0.0
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 2
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-07",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g1",
+            "finish": 5,
+            "heads": 16,
+            "margin_sec": 0.9,
+            "time_sec": 124.9,
+            "last3f": 39.6
+          },
+          {
+            "date": "2026-08-09",
+            "venue": "新潟",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": 111.2,
+            "last3f": 37.9
+          },
+          {
+            "date": "2026-03-28",
+            "venue": "メイダン",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": null,
+            "last3f": 0.0
+          },
+          {
+            "date": "2025-12-17",
+            "venue": "川崎",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 1,
+            "heads": 9,
+            "margin_sec": 0.0,
+            "time_sec": 104.2,
+            "last3f": 39.6
+          },
+          {
+            "date": "2025-11-02",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "稍重",
+            "class": "1win",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 111.6,
+            "last3f": 36.9
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-08-09",
+              "venue": "新潟",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": 111.2,
+              "last3f": 37.9
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-03-28",
+              "venue": "メイダン",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "良",
+              "class": "g2",
+              "finish": 3,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": null,
+              "last3f": 0.0
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2025-12-17",
+              "venue": "川崎",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 1,
+              "heads": 9,
+              "margin_sec": 0.0,
+              "time_sec": 104.2,
+              "last3f": 39.6
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-08-09",
+              "venue": "新潟",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": 111.2,
+              "last3f": 37.9
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-03-28",
+              "venue": "メイダン",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "良",
+              "class": "g2",
+              "finish": 3,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": null,
+              "last3f": 0.0
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-17",
+              "venue": "川崎",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 1,
+              "heads": 9,
+              "margin_sec": 0.0,
+              "time_sec": 104.2,
+              "last3f": 39.6
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-08-09",
+              "venue": "新潟",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": 111.2,
+              "last3f": 37.9
+            },
+            {
+              "date": "2025-11-02",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "稍重",
+              "class": "1win",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 111.6,
+              "last3f": 36.9
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 5,
+      "name": "シルバーレシオ",
+      "horse_ref": "2023107043",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-10-07",
+          "2026-06-10",
+          "2026-05-02",
+          "2026-04-05"
+        ],
+        "earliest_date": "2026-04-05",
+        "latest_date": "2026-10-07",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 1,
+          "same_distance_top3": 1,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g1",
+          "recent_classes": [
+            "g1",
+            "g1",
+            "g3",
+            "1win"
+          ],
+          "high_class_runs": 3,
+          "g1_runs": 2,
+          "g2plus_runs": 2,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.0,
+          "median_margin": 0.0,
+          "close_finish_runs": {
+            "0.0": 3,
+            "0.1": 3,
+            "0.2": 4,
+            "0.3": 4
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.980859,
+          "runs": 3,
+          "top3": 3
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-07",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g1",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 124.0,
+            "last3f": 37.6
+          },
+          {
+            "date": "2026-06-10",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 16,
+            "margin_sec": 0.2,
+            "time_sec": 124.6,
+            "last3f": 37.5
+          },
+          {
+            "date": "2026-05-02",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 1,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": 117.5,
+            "last3f": 36.1
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-07",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g1",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 124.0,
+            "last3f": 37.6
+          },
+          {
+            "date": "2026-06-10",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 16,
+            "margin_sec": 0.2,
+            "time_sec": 124.6,
+            "last3f": 37.5
+          },
+          {
+            "date": "2026-05-02",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 1,
+            "heads": 12,
+            "margin_sec": 0.0,
+            "time_sec": 117.5,
+            "last3f": 36.1
+          },
+          {
+            "date": "2026-04-05",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "重",
+            "class": "1win",
+            "finish": 1,
+            "heads": 13,
+            "margin_sec": 0.0,
+            "time_sec": 110.2,
+            "last3f": 35.1
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-10-07",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 124.0,
+              "last3f": 37.6
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-06-10",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 16,
+              "margin_sec": 0.2,
+              "time_sec": 124.6,
+              "last3f": 37.5
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-05-02",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": 117.5,
+              "last3f": 36.1
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-10-07",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 124.0,
+              "last3f": 37.6
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-06-10",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 16,
+              "margin_sec": 0.2,
+              "time_sec": 124.6,
+              "last3f": 37.5
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-05-02",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 12,
+              "margin_sec": 0.0,
+              "time_sec": 117.5,
+              "last3f": 36.1
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-04-05",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "重",
+              "class": "1win",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 110.2,
+              "last3f": 35.1
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 6,
+      "name": "カズタンジャー",
+      "horse_ref": "2021101259",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-10-18",
+          "2026-09-26",
+          "2026-08-29",
+          "2026-07-01",
+          "2026-05-04"
+        ],
+        "earliest_date": "2026-05-04",
+        "latest_date": "2026-10-18",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 1,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "op",
+            "g3",
+            "op",
+            "g1",
+            "g2"
+          ],
+          "high_class_runs": 3,
+          "g1_runs": 1,
+          "g2plus_runs": 2,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.3,
+          "median_margin": 1.1,
+          "close_finish_runs": {
+            "0.0": 0,
+            "0.1": 0,
+            "0.2": 0,
+            "0.3": 1
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.176606,
+          "runs": 3,
+          "top3": 0
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-18",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "op",
+            "finish": 6,
+            "heads": 13,
+            "margin_sec": 0.6,
+            "time_sec": 130.6,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 12,
+            "heads": 16,
+            "margin_sec": 1.6,
+            "time_sec": 126.9,
+            "last3f": 37.5
+          },
+          {
+            "date": "2026-08-29",
+            "venue": "新潟",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "稍重",
+            "class": "op",
+            "finish": 4,
+            "heads": 11,
+            "margin_sec": 0.3,
+            "time_sec": 112.3,
+            "last3f": 37.6
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-18",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "op",
+            "finish": 6,
+            "heads": 13,
+            "margin_sec": 0.6,
+            "time_sec": 130.6,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 12,
+            "heads": 16,
+            "margin_sec": 1.6,
+            "time_sec": 126.9,
+            "last3f": 37.5
+          },
+          {
+            "date": "2026-08-29",
+            "venue": "新潟",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "稍重",
+            "class": "op",
+            "finish": 4,
+            "heads": 11,
+            "margin_sec": 0.3,
+            "time_sec": 112.3,
+            "last3f": 37.6
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 7,
+            "heads": 13,
+            "margin_sec": 1.4,
+            "time_sec": 124.2,
+            "last3f": 37.6
+          },
+          {
+            "date": "2026-05-04",
+            "venue": "名古屋",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "重",
+            "class": "g2",
+            "finish": 5,
+            "heads": 12,
+            "margin_sec": 1.1,
+            "time_sec": 136.8,
+            "last3f": 39.0
+          }
+        ],
+        "notable_runs": [],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 7,
+      "name": "ラムジェット",
+      "horse_ref": "2021106640",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-08",
+          "2026-09-26",
+          "2026-07-01",
+          "2026-02-22",
+          "2025-12-07"
+        ],
+        "earliest_date": "2025-12-07",
+        "latest_date": "2026-11-08",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 2,
+          "same_distance_top3": 1,
+          "same_course_distance_runs": 1,
+          "same_course_distance_top3": 1,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": 3,
+          "best_margin_same_course_distance": 0.4,
+          "best_class_same_course_distance": "g1"
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g3",
+            "g3",
+            "g1",
+            "g1",
+            "g1"
+          ],
+          "high_class_runs": 5,
+          "g1_runs": 3,
+          "g2plus_runs": 3,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.4,
+          "median_margin": 0.8,
+          "close_finish_runs": {
+            "0.0": 0,
+            "0.1": 0,
+            "0.2": 0,
+            "0.3": 0
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.167498,
+          "runs": 3,
+          "top3": 0
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 12,
+            "heads": 16,
+            "margin_sec": 1.9,
+            "time_sec": 111.5,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 7,
+            "heads": 16,
+            "margin_sec": 0.4,
+            "time_sec": 125.7,
+            "last3f": 37.0
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 5,
+            "heads": 13,
+            "margin_sec": 0.8,
+            "time_sec": 123.6,
+            "last3f": 36.8
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 12,
+            "heads": 16,
+            "margin_sec": 1.9,
+            "time_sec": 111.5,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 7,
+            "heads": 16,
+            "margin_sec": 0.4,
+            "time_sec": 125.7,
+            "last3f": 37.0
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 5,
+            "heads": 13,
+            "margin_sec": 0.8,
+            "time_sec": 123.6,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 8,
+            "heads": 16,
+            "margin_sec": 0.9,
+            "time_sec": 96.3,
+            "last3f": 35.7
+          },
+          {
+            "date": "2025-12-07",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g1",
+            "finish": 3,
+            "heads": 16,
+            "margin_sec": 0.4,
+            "time_sec": 110.6,
+            "last3f": 36.9
+          }
+        ],
+        "notable_runs": [],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "course_distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 3,
+              "heads": 16,
+              "margin_sec": 0.4,
+              "time_sec": 110.6,
+              "last3f": 36.9
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 3,
+              "heads": 16,
+              "margin_sec": 0.4,
+              "time_sec": 110.6,
+              "last3f": 36.9
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 8,
+      "name": "ペリエール",
+      "horse_ref": "2020101874",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-10-12",
+          "2026-08-08",
+          "2026-04-26",
+          "2026-02-22",
+          "2025-12-07"
+        ],
+        "earliest_date": "2025-12-07",
+        "latest_date": "2026-10-12",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 1,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 1,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": 10,
+          "best_margin_same_course_distance": 1.2,
+          "best_class_same_course_distance": "g1"
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g1",
+            "g3",
+            "op",
+            "g1",
+            "g1"
+          ],
+          "high_class_runs": 4,
+          "g1_runs": 3,
+          "g2plus_runs": 3,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.2,
+          "median_margin": 1.2,
+          "close_finish_runs": {
+            "0.0": 0,
+            "0.1": 0,
+            "0.2": 1,
+            "0.3": 1
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.470682,
+          "runs": 3,
+          "top3": 1
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-12",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 5,
+            "heads": 11,
+            "margin_sec": 1.7,
+            "time_sec": 96.4,
+            "last3f": 37.0
+          },
+          {
+            "date": "2026-08-08",
+            "venue": "札幌",
+            "surface": "ダ",
+            "dist": 1700,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 2,
+            "heads": 11,
+            "margin_sec": 0.2,
+            "time_sec": 104.0,
+            "last3f": 37.8
+          },
+          {
+            "date": "2026-04-26",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "op",
+            "finish": 4,
+            "heads": 15,
+            "margin_sec": 0.5,
+            "time_sec": 96.1,
+            "last3f": 36.2
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-12",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 5,
+            "heads": 11,
+            "margin_sec": 1.7,
+            "time_sec": 96.4,
+            "last3f": 37.0
+          },
+          {
+            "date": "2026-08-08",
+            "venue": "札幌",
+            "surface": "ダ",
+            "dist": 1700,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 2,
+            "heads": 11,
+            "margin_sec": 0.2,
+            "time_sec": 104.0,
+            "last3f": 37.8
+          },
+          {
+            "date": "2026-04-26",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "op",
+            "finish": 4,
+            "heads": 15,
+            "margin_sec": 0.5,
+            "time_sec": 96.1,
+            "last3f": 36.2
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 10,
+            "heads": 16,
+            "margin_sec": 1.2,
+            "time_sec": 96.6,
+            "last3f": 36.8
+          },
+          {
+            "date": "2025-12-07",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g1",
+            "finish": 10,
+            "heads": 16,
+            "margin_sec": 1.2,
+            "time_sec": 111.4,
+            "last3f": 38.0
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-08-08",
+              "venue": "札幌",
+              "surface": "ダ",
+              "dist": 1700,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 2,
+              "heads": 11,
+              "margin_sec": 0.2,
+              "time_sec": 104.0,
+              "last3f": 37.8
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-08-08",
+              "venue": "札幌",
+              "surface": "ダ",
+              "dist": 1700,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 2,
+              "heads": 11,
+              "margin_sec": 0.2,
+              "time_sec": 104.0,
+              "last3f": 37.8
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 9,
+      "name": "バトルクライ",
+      "horse_ref": "2019103879",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-11-14",
+          "2026-07-26",
+          "2026-04-26",
+          "2026-04-04"
+        ],
+        "earliest_date": "2026-04-04",
+        "latest_date": "2026-11-14",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 0,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g3",
+          "recent_classes": [
+            "g3",
+            "g3",
+            "op",
+            "op"
+          ],
+          "high_class_runs": 2,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.6,
+          "median_margin": 0.6,
+          "close_finish_runs": {
+            "0.0": 0,
+            "0.1": 0,
+            "0.2": 0,
+            "0.3": 0
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.217891,
+          "runs": 3,
+          "top3": 0
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 8,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 95.9,
+            "last3f": 35.5
+          },
+          {
+            "date": "2026-07-26",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "良",
+            "class": "g3",
+            "finish": 5,
+            "heads": 14,
+            "margin_sec": 1.1,
+            "time_sec": 83.9,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-04-26",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "op",
+            "finish": 5,
+            "heads": 15,
+            "margin_sec": 0.6,
+            "time_sec": 96.2,
+            "last3f": 35.4
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 8,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 95.9,
+            "last3f": 35.5
+          },
+          {
+            "date": "2026-07-26",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "良",
+            "class": "g3",
+            "finish": 5,
+            "heads": 14,
+            "margin_sec": 1.1,
+            "time_sec": 83.9,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-04-26",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "op",
+            "finish": 5,
+            "heads": 15,
+            "margin_sec": 0.6,
+            "time_sec": 96.2,
+            "last3f": 35.4
+          },
+          {
+            "date": "2026-04-04",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "op",
+            "finish": 9,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 82.8,
+            "last3f": 36.0
+          }
+        ],
+        "notable_runs": [],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 10,
+      "name": "ロードクロンヌ",
+      "horse_ref": "2021100169",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-08",
+          "2026-09-30",
+          "2026-07-01",
+          "2026-05-23",
+          "2026-02-22"
+        ],
+        "earliest_date": "2026-02-22",
+        "latest_date": "2026-11-08",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 2,
+          "same_distance_top3": 2,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g3",
+            "g2",
+            "g1",
+            "g3",
+            "g1"
+          ],
+          "high_class_runs": 5,
+          "g1_runs": 2,
+          "g2plus_runs": 3,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.8,
+          "close_finish_runs": {
+            "0.0": 2,
+            "0.1": 2,
+            "0.2": 2,
+            "0.3": 2
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.763516,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 109.6,
+            "last3f": 36.2
+          },
+          {
+            "date": "2026-09-30",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "不良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 9,
+            "margin_sec": 0.9,
+            "time_sec": 113.0,
+            "last3f": 37.3
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 6,
+            "heads": 13,
+            "margin_sec": 0.8,
+            "time_sec": 123.6,
+            "last3f": 37.8
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 109.6,
+            "last3f": 36.2
+          },
+          {
+            "date": "2026-09-30",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "不良",
+            "class": "g2",
+            "finish": 3,
+            "heads": 9,
+            "margin_sec": 0.9,
+            "time_sec": 113.0,
+            "last3f": 37.3
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 6,
+            "heads": 13,
+            "margin_sec": 0.8,
+            "time_sec": 123.6,
+            "last3f": 37.8
+          },
+          {
+            "date": "2026-05-23",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1900,
+            "going": "稍重",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 116.9,
+            "last3f": 37.7
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 11,
+            "heads": 16,
+            "margin_sec": 1.3,
+            "time_sec": 96.7,
+            "last3f": 37.5
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-11-08",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 109.6,
+              "last3f": 36.2
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-05-23",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 116.9,
+              "last3f": 37.7
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-11-08",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 109.6,
+              "last3f": 36.2
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-05-23",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1900,
+              "going": "稍重",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 116.9,
+              "last3f": 37.7
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-11-08",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 109.6,
+              "last3f": 36.2
+            },
+            {
+              "date": "2026-09-30",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g2",
+              "finish": 3,
+              "heads": 9,
+              "margin_sec": 0.9,
+              "time_sec": 113.0,
+              "last3f": 37.3
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 11,
+      "name": "ミッキーファイト",
+      "horse_ref": "2021105615",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-09-30",
+          "2026-07-01",
+          "2026-05-05",
+          "2025-12-29"
+        ],
+        "earliest_date": "2025-12-29",
+        "latest_date": "2026-09-30",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 1,
+          "same_distance_top3": 1,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g1",
+          "recent_classes": [
+            "g2",
+            "g1",
+            "g1",
+            "g1"
+          ],
+          "high_class_runs": 4,
+          "g1_runs": 3,
+          "g2plus_runs": 4,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.0,
+          "median_margin": 0.0,
+          "close_finish_runs": {
+            "0.0": 3,
+            "0.1": 4,
+            "0.2": 4,
+            "0.3": 4
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.977315,
+          "runs": 3,
+          "top3": 3
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-09-30",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "不良",
+            "class": "g2",
+            "finish": 1,
+            "heads": 9,
+            "margin_sec": 0.0,
+            "time_sec": 112.1,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 1,
+            "heads": 13,
+            "margin_sec": 0.0,
+            "time_sec": 122.8,
+            "last3f": 37.1
+          },
+          {
+            "date": "2026-05-05",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 2,
+            "heads": 13,
+            "margin_sec": 0.1,
+            "time_sec": 98.7,
+            "last3f": 37.9
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-09-30",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "不良",
+            "class": "g2",
+            "finish": 1,
+            "heads": 9,
+            "margin_sec": 0.0,
+            "time_sec": 112.1,
+            "last3f": 36.8
+          },
+          {
+            "date": "2026-07-01",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 1,
+            "heads": 13,
+            "margin_sec": 0.0,
+            "time_sec": 122.8,
+            "last3f": 37.1
+          },
+          {
+            "date": "2026-05-05",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 2,
+            "heads": 13,
+            "margin_sec": 0.1,
+            "time_sec": 98.7,
+            "last3f": 37.9
+          },
+          {
+            "date": "2025-12-29",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 15,
+            "margin_sec": 0.0,
+            "time_sec": 124.3,
+            "last3f": 38.4
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-09-30",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g2",
+              "finish": 1,
+              "heads": 9,
+              "margin_sec": 0.0,
+              "time_sec": 112.1,
+              "last3f": 36.8
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-07-01",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 122.8,
+              "last3f": 37.1
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-05-05",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 2,
+              "heads": 13,
+              "margin_sec": 0.1,
+              "time_sec": 98.7,
+              "last3f": 37.9
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2025-12-29",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 15,
+              "margin_sec": 0.0,
+              "time_sec": 124.3,
+              "last3f": 38.4
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-09-30",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g2",
+              "finish": 1,
+              "heads": 9,
+              "margin_sec": 0.0,
+              "time_sec": 112.1,
+              "last3f": 36.8
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-07-01",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 122.8,
+              "last3f": 37.1
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-05-05",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 2,
+              "heads": 13,
+              "margin_sec": 0.1,
+              "time_sec": 98.7,
+              "last3f": 37.9
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-29",
+              "venue": "大井",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 15,
+              "margin_sec": 0.0,
+              "time_sec": 124.3,
+              "last3f": 38.4
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-09-30",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g2",
+              "finish": 1,
+              "heads": 9,
+              "margin_sec": 0.0,
+              "time_sec": 112.1,
+              "last3f": 36.8
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 12,
+      "name": "ウィルソンテソーロ",
+      "horse_ref": "2019102383",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-03",
+          "2026-10-12",
+          "2026-06-24",
+          "2026-05-05",
+          "2026-02-22"
+        ],
+        "earliest_date": "2026-02-22",
+        "latest_date": "2026-11-03",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 0,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g1",
+          "recent_classes": [
+            "g1",
+            "g1",
+            "g1",
+            "g1",
+            "g1"
+          ],
+          "high_class_runs": 5,
+          "g1_runs": 5,
+          "g2plus_runs": 5,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.3,
+          "close_finish_runs": {
+            "0.0": 1,
+            "0.1": 2,
+            "0.2": 2,
+            "0.3": 4
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.944318,
+          "runs": 3,
+          "top3": 3
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-03",
+            "venue": "金沢",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.3,
+            "time_sec": 85.8,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-10-12",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 3,
+            "heads": 11,
+            "margin_sec": 0.7,
+            "time_sec": 95.4,
+            "last3f": 35.8
+          },
+          {
+            "date": "2026-06-24",
+            "venue": "浦和",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.3,
+            "time_sec": 85.6,
+            "last3f": 35.9
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-03",
+            "venue": "金沢",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.3,
+            "time_sec": 85.8,
+            "last3f": 36.5
+          },
+          {
+            "date": "2026-10-12",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 3,
+            "heads": 11,
+            "margin_sec": 0.7,
+            "time_sec": 95.4,
+            "last3f": 35.8
+          },
+          {
+            "date": "2026-06-24",
+            "venue": "浦和",
+            "surface": "ダ",
+            "dist": 1400,
+            "going": "稍重",
+            "class": "g1",
+            "finish": 2,
+            "heads": 12,
+            "margin_sec": 0.3,
+            "time_sec": 85.6,
+            "last3f": 35.9
+          },
+          {
+            "date": "2026-05-05",
+            "venue": "船橋",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 1,
+            "heads": 13,
+            "margin_sec": 0.0,
+            "time_sec": 98.6,
+            "last3f": 37.6
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 2,
+            "heads": 16,
+            "margin_sec": 0.1,
+            "time_sec": 95.5,
+            "last3f": 35.7
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-11-03",
+              "venue": "金沢",
+              "surface": "ダ",
+              "dist": 1400,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.3,
+              "time_sec": 85.8,
+              "last3f": 36.5
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-06-24",
+              "venue": "浦和",
+              "surface": "ダ",
+              "dist": 1400,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.3,
+              "time_sec": 85.6,
+              "last3f": 35.9
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-05-05",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 98.6,
+              "last3f": 37.6
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-02-22",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 2,
+              "heads": 16,
+              "margin_sec": 0.1,
+              "time_sec": 95.5,
+              "last3f": 35.7
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-11-03",
+              "venue": "金沢",
+              "surface": "ダ",
+              "dist": 1400,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.3,
+              "time_sec": 85.8,
+              "last3f": 36.5
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-06-24",
+              "venue": "浦和",
+              "surface": "ダ",
+              "dist": 1400,
+              "going": "稍重",
+              "class": "g1",
+              "finish": 2,
+              "heads": 12,
+              "margin_sec": 0.3,
+              "time_sec": 85.6,
+              "last3f": 35.9
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-05-05",
+              "venue": "船橋",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 13,
+              "margin_sec": 0.0,
+              "time_sec": 98.6,
+              "last3f": 37.6
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-02-22",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 2,
+              "heads": 16,
+              "margin_sec": 0.1,
+              "time_sec": 95.5,
+              "last3f": 35.7
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 13,
+      "name": "ダブルハートボンド",
+      "horse_ref": "2021105700",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-10-06",
+          "2026-02-22",
+          "2025-12-07",
+          "2025-11-09"
+        ],
+        "earliest_date": "2025-11-09",
+        "latest_date": "2026-10-06",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 3,
+          "same_distance_top3": 2,
+          "same_course_distance_runs": 1,
+          "same_course_distance_top3": 1,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": 1,
+          "best_margin_same_course_distance": 0.0,
+          "best_class_same_course_distance": "g1"
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g1",
+          "recent_classes": [
+            "g2",
+            "g1",
+            "g1",
+            "g3"
+          ],
+          "high_class_runs": 4,
+          "g1_runs": 2,
+          "g2plus_runs": 3,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.0,
+          "median_margin": 0.1,
+          "close_finish_runs": {
+            "0.0": 2,
+            "0.1": 2,
+            "0.2": 3,
+            "0.3": 3
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.66894,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-06",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g2",
+            "finish": 4,
+            "heads": 13,
+            "margin_sec": 0.9,
+            "time_sec": 112.5,
+            "last3f": 38.7
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 3,
+            "heads": 16,
+            "margin_sec": 0.2,
+            "time_sec": 95.6,
+            "last3f": 36.0
+          },
+          {
+            "date": "2025-12-07",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g1",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 110.2,
+            "last3f": 37.1
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-06",
+            "venue": "大井",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g2",
+            "finish": 4,
+            "heads": 13,
+            "margin_sec": 0.9,
+            "time_sec": 112.5,
+            "last3f": 38.7
+          },
+          {
+            "date": "2026-02-22",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g1",
+            "finish": 3,
+            "heads": 16,
+            "margin_sec": 0.2,
+            "time_sec": 95.6,
+            "last3f": 36.0
+          },
+          {
+            "date": "2025-12-07",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g1",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 110.2,
+            "last3f": 37.1
+          },
+          {
+            "date": "2025-11-09",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "不良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 15,
+            "margin_sec": 0.0,
+            "time_sec": 107.5,
+            "last3f": 36.2
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-02-22",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 3,
+              "heads": 16,
+              "margin_sec": 0.2,
+              "time_sec": 95.6,
+              "last3f": 36.0
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.2,
+              "last3f": 37.1
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2025-11-09",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 15,
+              "margin_sec": 0.0,
+              "time_sec": 107.5,
+              "last3f": 36.2
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-02-22",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g1",
+              "finish": 3,
+              "heads": 16,
+              "margin_sec": 0.2,
+              "time_sec": 95.6,
+              "last3f": 36.0
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.2,
+              "last3f": 37.1
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-11-09",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 15,
+              "margin_sec": 0.0,
+              "time_sec": 107.5,
+              "last3f": 36.2
+            }
+          ]
+        },
+        {
+          "type": "course_distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.2,
+              "last3f": 37.1
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2025-12-07",
+              "venue": "中京",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g1",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.2,
+              "last3f": 37.1
+            },
+            {
+              "date": "2025-11-09",
+              "venue": "京都",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "不良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 15,
+              "margin_sec": 0.0,
+              "time_sec": 107.5,
+              "last3f": 36.2
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 14,
+      "name": "ハピ",
+      "horse_ref": "2019100630",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-10-18",
+          "2026-09-26",
+          "2026-08-23",
+          "2026-06-13",
+          "2026-04-18"
+        ],
+        "earliest_date": "2026-04-18",
+        "latest_date": "2026-10-18",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 3,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 1,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": 4,
+          "best_margin_same_course_distance": 0.4,
+          "best_class_same_course_distance": "op"
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g3",
+          "recent_classes": [
+            "op",
+            "g3",
+            "op",
+            "op",
+            "g3"
+          ],
+          "high_class_runs": 2,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.1,
+          "median_margin": 0.4,
+          "close_finish_runs": {
+            "0.0": 0,
+            "0.1": 1,
+            "0.2": 2,
+            "0.3": 2
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.548127,
+          "runs": 3,
+          "top3": 1
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-10-18",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "op",
+            "finish": 3,
+            "heads": 13,
+            "margin_sec": 0.2,
+            "time_sec": 130.2,
+            "last3f": 36.9
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.1,
+            "time_sec": 125.4,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-08-23",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "op",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.4,
+            "time_sec": 113.0,
+            "last3f": 38.3
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-10-18",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 2100,
+            "going": "良",
+            "class": "op",
+            "finish": 3,
+            "heads": 13,
+            "margin_sec": 0.2,
+            "time_sec": 130.2,
+            "last3f": 36.9
+          },
+          {
+            "date": "2026-09-26",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.1,
+            "time_sec": 125.4,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-08-23",
+            "venue": "中京",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "op",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.4,
+            "time_sec": 113.0,
+            "last3f": 38.3
+          },
+          {
+            "date": "2026-06-13",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "op",
+            "finish": 4,
+            "heads": 16,
+            "margin_sec": 0.5,
+            "time_sec": 112.1,
+            "last3f": 36.4
+          },
+          {
+            "date": "2026-04-18",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 7,
+            "heads": 16,
+            "margin_sec": 1.0,
+            "time_sec": 111.3,
+            "last3f": 35.7
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-09-26",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 4,
+              "heads": 16,
+              "margin_sec": 0.1,
+              "time_sec": 125.4,
+              "last3f": 36.3
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-09-26",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 4,
+              "heads": 16,
+              "margin_sec": 0.1,
+              "time_sec": 125.4,
+              "last3f": 36.3
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 15,
+      "name": "ルヴァレドクール",
+      "horse_ref": "2022100994",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 5,
+        "dates": [
+          "2026-11-14",
+          "2026-10-03",
+          "2026-06-13",
+          "2026-05-02",
+          "2026-02-21"
+        ],
+        "earliest_date": "2026-02-21",
+        "latest_date": "2026-11-14",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 5,
+          "same_distance_runs": 0,
+          "same_distance_top3": 0,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 5,
+          "best_class": "g3",
+          "recent_classes": [
+            "g3",
+            "op",
+            "3win",
+            "2win",
+            "1win"
+          ],
+          "high_class_runs": 1,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 5,
+          "best_margin": 0.0,
+          "median_margin": 0.0,
+          "close_finish_runs": {
+            "0.0": 4,
+            "0.1": 4,
+            "0.2": 4,
+            "0.3": 5
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.973264,
+          "runs": 3,
+          "top3": 3
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 95.3,
+            "last3f": 36.1
+          },
+          {
+            "date": "2026-10-03",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "op",
+            "finish": 3,
+            "heads": 15,
+            "margin_sec": 0.3,
+            "time_sec": 95.4,
+            "last3f": 36.0
+          },
+          {
+            "date": "2026-06-13",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "3win",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 94.6,
+            "last3f": 35.4
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-14",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 95.3,
+            "last3f": 36.1
+          },
+          {
+            "date": "2026-10-03",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "op",
+            "finish": 3,
+            "heads": 15,
+            "margin_sec": 0.3,
+            "time_sec": 95.4,
+            "last3f": 36.0
+          },
+          {
+            "date": "2026-06-13",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "3win",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 94.6,
+            "last3f": 35.4
+          },
+          {
+            "date": "2026-05-02",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "稍重",
+            "class": "2win",
+            "finish": 1,
+            "heads": 14,
+            "margin_sec": 0.0,
+            "time_sec": 96.7,
+            "last3f": 36.0
+          },
+          {
+            "date": "2026-02-21",
+            "venue": "東京",
+            "surface": "ダ",
+            "dist": 1600,
+            "going": "良",
+            "class": "1win",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 97.2,
+            "last3f": 36.3
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-11-14",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 95.3,
+              "last3f": 36.1
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-11-14",
+              "venue": "東京",
+              "surface": "ダ",
+              "dist": 1600,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 95.3,
+              "last3f": 36.1
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    },
+    {
+      "num": 16,
+      "name": "ムルソー",
+      "horse_ref": "2021103020",
+      "current_history": {
+        "requested_runs": 5,
+        "available_runs": 4,
+        "dates": [
+          "2026-11-08",
+          "2026-07-20",
+          "2026-04-18",
+          "2026-02-28"
+        ],
+        "earliest_date": "2026-02-28",
+        "latest_date": "2026-11-08",
+        "excluded_by_cutoff": {
+          "count": 0,
+          "same_day": 0,
+          "future": 0,
+          "undated": 0,
+          "dates": []
+        }
+      },
+      "current": {
+        "conditions": {
+          "same_surface_runs": 4,
+          "same_distance_runs": 2,
+          "same_distance_top3": 1,
+          "same_course_distance_runs": 0,
+          "same_course_distance_top3": 0,
+          "same_going_runs": 0,
+          "same_going_top3": 0,
+          "best_finish_same_course_distance": null,
+          "best_margin_same_course_distance": null,
+          "best_class_same_course_distance": null
+        },
+        "class": {
+          "class_available_runs": 4,
+          "best_class": "g3",
+          "recent_classes": [
+            "g3",
+            "g3",
+            "g3",
+            "op"
+          ],
+          "high_class_runs": 3,
+          "g1_runs": 0,
+          "g2plus_runs": 0,
+          "note": "記録のみ。クラスを点数化しない"
+        },
+        "margin": {
+          "margin_available_runs": 4,
+          "best_margin": 0.0,
+          "median_margin": 0.15,
+          "close_finish_runs": {
+            "0.0": 1,
+            "0.1": 2,
+            "0.2": 3,
+            "0.3": 3
+          }
+        },
+        "coverage": {
+          "time_sec_coverage": 1.0,
+          "last3f_coverage": 1.0
+        }
+      },
+      "current_recent_profile_view": {
+        "profile": {
+          "score": 0.672917,
+          "runs": 3,
+          "top3": 2
+        },
+        "value_fields": [
+          "finish",
+          "heads"
+        ],
+        "selection_fields": [
+          "surface",
+          "recency_order"
+        ],
+        "runs_seen": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 5,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 110.2,
+            "last3f": 37.1
+          },
+          {
+            "date": "2026-07-20",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 2,
+            "heads": 14,
+            "margin_sec": 0.2,
+            "time_sec": 122.5,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-04-18",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 110.3,
+            "last3f": 35.8
+          }
+        ],
+        "present_but_unused": {
+          "class": 3,
+          "margin_sec": 3,
+          "last3f": 3
+        }
+      },
+      "performance_evidence": {
+        "recent_runs": [
+          {
+            "date": "2026-11-08",
+            "venue": "京都",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 5,
+            "heads": 16,
+            "margin_sec": 0.6,
+            "time_sec": 110.2,
+            "last3f": 37.1
+          },
+          {
+            "date": "2026-07-20",
+            "venue": "盛岡",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "g3",
+            "finish": 2,
+            "heads": 14,
+            "margin_sec": 0.2,
+            "time_sec": 122.5,
+            "last3f": 36.3
+          },
+          {
+            "date": "2026-04-18",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 1800,
+            "going": "良",
+            "class": "g3",
+            "finish": 1,
+            "heads": 16,
+            "margin_sec": 0.0,
+            "time_sec": 110.3,
+            "last3f": 35.8
+          },
+          {
+            "date": "2026-02-28",
+            "venue": "阪神",
+            "surface": "ダ",
+            "dist": 2000,
+            "going": "良",
+            "class": "op",
+            "finish": 2,
+            "heads": 16,
+            "margin_sec": 0.1,
+            "time_sec": 124.1,
+            "last3f": 37.9
+          }
+        ],
+        "notable_runs": [
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-07-20",
+              "venue": "盛岡",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 2,
+              "heads": 14,
+              "margin_sec": 0.2,
+              "time_sec": 122.5,
+              "last3f": 36.3
+            },
+            "status": "hypothesis_candidate"
+          },
+          {
+            "reason": "high_class_close_finish",
+            "evidence": {
+              "date": "2026-04-18",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.3,
+              "last3f": 35.8
+            },
+            "status": "hypothesis_candidate"
+          }
+        ],
+        "note": "将来の仮説候補。Champion が使う特徴量ではない"
+      },
+      "long_history": {
+        "status": "not_requested",
+        "requested_runs": 15,
+        "available_runs": 0,
+        "dates": [],
+        "earliest_date": null,
+        "latest_date": null,
+        "source": "db.netkeiba.com/horse（scraper.fetchers.c_horse_history・研究用の取得関数）"
+      },
+      "long": null,
+      "coverage_delta": null,
+      "same_named_race": {
+        "status": "unavailable",
+        "reason": "race_name_not_in_current_past_runs"
+      },
+      "expert_evidence": [
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-07-20",
+              "venue": "盛岡",
+              "surface": "ダ",
+              "dist": 2000,
+              "going": "良",
+              "class": "g3",
+              "finish": 2,
+              "heads": 14,
+              "margin_sec": 0.2,
+              "time_sec": 122.5,
+              "last3f": 36.3
+            }
+          ]
+        },
+        {
+          "type": "high_class_close_finish",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-04-18",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.3,
+              "last3f": 35.8
+            }
+          ]
+        },
+        {
+          "type": "distance_proven",
+          "source": "current",
+          "evidence": [
+            {
+              "date": "2026-04-18",
+              "venue": "阪神",
+              "surface": "ダ",
+              "dist": 1800,
+              "going": "良",
+              "class": "g3",
+              "finish": 1,
+              "heads": 16,
+              "margin_sec": 0.0,
+              "time_sec": 110.3,
+              "last3f": 35.8
+            }
+          ]
+        }
+      ],
+      "expert_evidence_unavailable": [
+        {
+          "type": "trouble_last_run",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "slow_start",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "wide_trip",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "blocked_in_running",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "workout_quality",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "paddock_condition",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "stable_intent",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        },
+        {
+          "type": "pace_disadvantage",
+          "status": "unavailable",
+          "reason": "no_structured_source"
+        }
+      ]
+    }
+  ],
+  "interpretation": "observe_only。ここから『長期履歴を増やせば精度が上がる』とは結論しない"
+}
