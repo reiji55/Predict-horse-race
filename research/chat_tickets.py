@@ -87,8 +87,19 @@ def _worktree(repo: Path, sha: str) -> Iterator[Path]:
         shutil.rmtree(parent, ignore_errors=True)
 
 
+def _is_shallow(repo: Path) -> bool:
+    out = _git(["rev-parse", "--is-shallow-repository"], repo)
+    return out.returncode != 0 or out.stdout.decode().strip() != "false"
+
+
 def compute(race_id: str, rev: str, repo: Path, reference: dict[str, Any] | None = None) -> dict[str, Any]:
-    """rev の時点の main で、本線の券を portfolio-shadow-v1 と同じ engine・契約で計算する。"""
+    """rev の時点の main で、本線の券を portfolio-shadow-v1 と同じ engine・契約で計算する。
+
+    履歴の浅いクローンでは計算しない。登録コミット（main の first-parent で config を最初に入れたコミット）を
+    浅い履歴の境目のコミットと取り違え、audit で engine_commit_differs になる（2026-11-28 京都11R の記録）。
+    """
+    if _is_shallow(repo):
+        raise RuntimeError("履歴の浅いクローンでは登録コミットを確かめられない。git fetch --unshallow origin を先に実行する")
     reg = ps.registration(repo)
     if reg["status"] != "ok":
         raise RuntimeError(f"portfolio-shadow-v1 の登録が使えない: {reg['status']}")

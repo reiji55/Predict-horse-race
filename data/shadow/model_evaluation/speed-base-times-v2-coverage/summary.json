@@ -1,6 +1,6 @@
 {
   "schema": "model-eval-summary-v1",
-  "generated_at": "2026-12-06T03:48:36+09:00",
+  "generated_at": "2026-12-06T17:01:26+09:00",
   "evaluation_version": "speed-v2-forward-eval-v2",
   "evaluation_config_hash": "db464bf7f7b131077240928fec85cfa39ee27f3763bbfcd0049eceea18d5d4af",
   "spec": "docs/audit/SPEED_V2_FORWARD_EVALUATION_SPEC_20261002.md",
@@ -24,9 +24,9 @@
   },
   "note": "Champion と speed-v2 Challenger を同じレース・同じ発走前情報で対にした比較。昇格の判定はしない。Secondary（成績）は判定に使わない。",
   "coverage": {
-    "forward_races_with_result": 49,
-    "evaluated_pairs": 45,
-    "coverage_rate": 0.9184,
+    "forward_races_with_result": 52,
+    "evaluated_pairs": 48,
+    "coverage_rate": 0.9231,
     "not_evaluated": [
       {
         "race_id": "20261012-kyoto-11",
@@ -59,10 +59,10 @@
     "pending_result": []
   },
   "forward": {
-    "races": 45,
+    "races": 48,
     "primary": {
       "probability": {
-        "races": 45,
+        "races": 48,
         "score_sources": [
           "capture_full_precision"
         ],
@@ -71,31 +71,31 @@
         ],
         "not_evaluated": [],
         "log_loss": {
-          "n": 45,
+          "n": 48,
           "direction": "lower_is_better",
-          "champion_mean": 2.393078,
-          "challenger_mean": 2.448381,
-          "mean_delta_challenger_minus_champion": 0.055303,
-          "se_delta": 0.058917,
+          "champion_mean": 2.392693,
+          "challenger_mean": 2.455862,
+          "mean_delta_challenger_minus_champion": 0.063169,
+          "se_delta": 0.055622,
           "ties": 2,
           "challenger_better": 18,
-          "champion_better": 25
+          "champion_better": 28
         },
         "brier": {
-          "n": 45,
+          "n": 48,
           "direction": "lower_is_better",
-          "champion_mean": 0.875512,
-          "challenger_mean": 0.885215,
-          "mean_delta_challenger_minus_champion": 0.009703,
-          "se_delta": 0.01208,
+          "champion_mean": 0.877814,
+          "challenger_mean": 0.888828,
+          "mean_delta_challenger_minus_champion": 0.011014,
+          "se_delta": 0.011401,
           "ties": 2,
-          "challenger_better": 20,
-          "champion_better": 23
+          "challenger_better": 21,
+          "champion_better": 25
         },
         "q_market_reference": {
-          "races": 45,
-          "log_loss": 2.198426,
-          "brier": 0.862123,
+          "races": 48,
+          "log_loss": 2.174372,
+          "brier": 0.854738,
           "note": "参考の基準線。出走馬全員の正の単勝オッズが揃うレースだけ。"
         },
         "calibration_buckets": {
@@ -103,44 +103,44 @@
             {
               "lo": 0.0,
               "hi": 0.02,
-              "n": 106,
-              "mean_p": 0.013185,
-              "observed_win_rate": 0.009434
+              "n": 114,
+              "mean_p": 0.013463,
+              "observed_win_rate": 0.008772
             },
             {
               "lo": 0.02,
               "hi": 0.05,
-              "n": 229,
-              "mean_p": 0.033667,
-              "observed_win_rate": 0.039301
+              "n": 247,
+              "mean_p": 0.0337,
+              "observed_win_rate": 0.036437
             },
             {
               "lo": 0.05,
               "hi": 0.1,
-              "n": 217,
-              "mean_p": 0.070015,
-              "observed_win_rate": 0.064516
+              "n": 230,
+              "mean_p": 0.070279,
+              "observed_win_rate": 0.069565
             },
             {
               "lo": 0.1,
               "hi": 0.15,
-              "n": 70,
-              "mean_p": 0.120304,
-              "observed_win_rate": 0.114286
+              "n": 75,
+              "mean_p": 0.120079,
+              "observed_win_rate": 0.12
             },
             {
               "lo": 0.15,
               "hi": 0.2,
-              "n": 27,
-              "mean_p": 0.168728,
-              "observed_win_rate": 0.111111
+              "n": 30,
+              "mean_p": 0.167433,
+              "observed_win_rate": 0.1
             },
             {
               "lo": 0.2,
               "hi": 0.3,
-              "n": 24,
-              "mean_p": 0.239772,
-              "observed_win_rate": 0.333333
+              "n": 25,
+              "mean_p": 0.239209,
+              "observed_win_rate": 0.32
             },
             {
               "lo": 0.3,
@@ -161,44 +161,44 @@
             {
               "lo": 0.0,
               "hi": 0.02,
-              "n": 99,
-              "mean_p": 0.013898,
-              "observed_win_rate": 0.020202
+              "n": 105,
+              "mean_p": 0.013845,
+              "observed_win_rate": 0.019048
             },
             {
               "lo": 0.02,
               "hi": 0.05,
-              "n": 207,
-              "mean_p": 0.034851,
-              "observed_win_rate": 0.033816
+              "n": 225,
+              "mean_p": 0.034884,
+              "observed_win_rate": 0.031111
             },
             {
               "lo": 0.05,
               "hi": 0.1,
-              "n": 240,
-              "mean_p": 0.069809,
-              "observed_win_rate": 0.066667
+              "n": 258,
+              "mean_p": 0.070029,
+              "observed_win_rate": 0.073643
             },
             {
               "lo": 0.1,
               "hi": 0.15,
-              "n": 78,
-              "mean_p": 0.118963,
-              "observed_win_rate": 0.089744
+              "n": 81,
+              "mean_p": 0.119012,
+              "observed_win_rate": 0.08642
             },
             {
               "lo": 0.15,
               "hi": 0.2,
-              "n": 38,
-              "mean_p": 0.166893,
-              "observed_win_rate": 0.184211
+              "n": 39,
+              "mean_p": 0.167704,
+              "observed_win_rate": 0.179487
             },
             {
               "lo": 0.2,
               "hi": 0.3,
-              "n": 16,
-              "mean_p": 0.231635,
-              "observed_win_rate": 0.3125
+              "n": 18,
+              "mean_p": 0.228935,
+              "observed_win_rate": 0.277778
             },
             {
               "lo": 0.3,
@@ -219,37 +219,37 @@
             {
               "lo": 0.0,
               "hi": 0.02,
-              "n": 162,
-              "mean_p": 0.011842,
-              "observed_win_rate": 0.012346
+              "n": 174,
+              "mean_p": 0.011774,
+              "observed_win_rate": 0.011494
             },
             {
               "lo": 0.02,
               "hi": 0.05,
-              "n": 210,
-              "mean_p": 0.033632,
-              "observed_win_rate": 0.004762
+              "n": 224,
+              "mean_p": 0.033667,
+              "observed_win_rate": 0.004464
             },
             {
               "lo": 0.05,
               "hi": 0.1,
-              "n": 160,
-              "mean_p": 0.07277,
-              "observed_win_rate": 0.1125
+              "n": 171,
+              "mean_p": 0.072551,
+              "observed_win_rate": 0.105263
             },
             {
               "lo": 0.1,
               "hi": 0.15,
-              "n": 78,
-              "mean_p": 0.121802,
-              "observed_win_rate": 0.115385
+              "n": 86,
+              "mean_p": 0.121977,
+              "observed_win_rate": 0.127907
             },
             {
               "lo": 0.15,
               "hi": 0.2,
-              "n": 38,
-              "mean_p": 0.169395,
-              "observed_win_rate": 0.184211
+              "n": 40,
+              "mean_p": 0.168619,
+              "observed_win_rate": 0.175
             },
             {
               "lo": 0.2,
@@ -261,9 +261,9 @@
             {
               "lo": 0.3,
               "hi": 0.5,
-              "n": 8,
-              "mean_p": 0.341314,
-              "observed_win_rate": 0.125
+              "n": 9,
+              "mean_p": 0.340172,
+              "observed_win_rate": 0.222222
             },
             {
               "lo": 0.5,
@@ -277,145 +277,145 @@
       },
       "ranking": {
         "base_recall@4": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.474078,
-          "challenger_mean": 0.45926,
-          "mean_delta_challenger_minus_champion": -0.014818,
-          "se_delta": 0.029884,
-          "ties": 29,
+          "champion_mean": 0.472225,
+          "challenger_mean": 0.451387,
+          "mean_delta_challenger_minus_champion": -0.020837,
+          "se_delta": 0.028778,
+          "ties": 31,
           "challenger_better": 7,
-          "champion_better": 9
+          "champion_better": 10
         },
         "base_recall@6": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.629638,
-          "challenger_mean": 0.600009,
-          "mean_delta_challenger_minus_champion": -0.029629,
-          "se_delta": 0.023264,
+          "champion_mean": 0.638898,
+          "challenger_mean": 0.618065,
+          "mean_delta_challenger_minus_champion": -0.020833,
+          "se_delta": 0.02512,
           "ties": 35,
-          "challenger_better": 3,
-          "champion_better": 7
+          "challenger_better": 5,
+          "champion_better": 8
         },
         "top3_recall@4": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.414811,
-          "challenger_mean": 0.414811,
+          "champion_mean": 0.423608,
+          "challenger_mean": 0.423608,
           "mean_delta_challenger_minus_champion": 0.0,
           "se_delta": 0.0,
-          "ties": 45,
+          "ties": 48,
           "challenger_better": 0,
           "champion_better": 0
         },
         "top3_recall@6": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.600011,
-          "challenger_mean": 0.600011,
+          "champion_mean": 0.604177,
+          "challenger_mean": 0.604177,
           "mean_delta_challenger_minus_champion": 0.0,
           "se_delta": 0.0,
-          "ties": 45,
+          "ties": 48,
           "challenger_better": 0,
           "champion_better": 0
         },
         "kei_sel_recall@4": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.466664,
-          "challenger_mean": 0.437036,
-          "mean_delta_challenger_minus_champion": -0.029629,
-          "se_delta": 0.029631,
-          "ties": 29,
-          "challenger_better": 6,
-          "champion_better": 10
+          "champion_mean": 0.458331,
+          "challenger_mean": 0.430552,
+          "mean_delta_challenger_minus_champion": -0.027779,
+          "se_delta": 0.029499,
+          "ties": 30,
+          "challenger_better": 7,
+          "champion_better": 11
         },
         "kei_sel_recall@6": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.5926,
-          "challenger_mean": 0.555562,
-          "mean_delta_challenger_minus_champion": -0.037038,
-          "se_delta": 0.041334,
-          "ties": 26,
+          "champion_mean": 0.597231,
+          "challenger_mean": 0.562508,
+          "mean_delta_challenger_minus_champion": -0.034723,
+          "se_delta": 0.038745,
+          "ties": 29,
           "challenger_better": 7,
           "champion_better": 12
         },
         "tetsu_sel_recall@4": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.355553,
-          "challenger_mean": 0.355551,
-          "mean_delta_challenger_minus_champion": -2e-06,
-          "se_delta": 0.028029,
-          "ties": 31,
-          "challenger_better": 7,
+          "champion_mean": 0.340275,
+          "challenger_mean": 0.347217,
+          "mean_delta_challenger_minus_champion": 0.006942,
+          "se_delta": 0.027161,
+          "ties": 33,
+          "challenger_better": 8,
           "champion_better": 7
         },
         "tetsu_sel_recall@6": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.53334,
-          "challenger_mean": 0.488891,
-          "mean_delta_challenger_minus_champion": -0.044449,
-          "se_delta": 0.037608,
-          "ties": 22,
-          "challenger_better": 9,
+          "champion_mean": 0.52084,
+          "challenger_mean": 0.486112,
+          "mean_delta_challenger_minus_champion": -0.034727,
+          "se_delta": 0.036115,
+          "ties": 24,
+          "challenger_better": 10,
           "champion_better": 14
         },
         "gen_sel_recall@4": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.222211,
-          "challenger_mean": 0.222209,
+          "champion_mean": 0.215267,
+          "challenger_mean": 0.215265,
           "mean_delta_challenger_minus_champion": -2e-06,
-          "se_delta": 0.028028,
-          "ties": 31,
+          "se_delta": 0.026258,
+          "ties": 34,
           "challenger_better": 7,
           "champion_better": 7
         },
         "gen_sel_recall@6": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.34814,
-          "challenger_mean": 0.34814,
-          "mean_delta_challenger_minus_champion": -0.0,
-          "se_delta": 0.028028,
-          "ties": 34,
-          "challenger_better": 6,
+          "champion_mean": 0.340269,
+          "challenger_mean": 0.347215,
+          "mean_delta_challenger_minus_champion": 0.006946,
+          "se_delta": 0.027161,
+          "ties": 36,
+          "challenger_better": 7,
           "champion_better": 5
         },
         "kei_card_selection_recall": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.370362,
-          "challenger_mean": 0.318516,
-          "mean_delta_challenger_minus_champion": -0.051847,
-          "se_delta": 0.036631,
-          "ties": 23,
-          "challenger_better": 8,
+          "champion_mean": 0.354158,
+          "challenger_mean": 0.312496,
+          "mean_delta_challenger_minus_champion": -0.041662,
+          "se_delta": 0.035265,
+          "ties": 25,
+          "challenger_better": 9,
           "champion_better": 14
         },
         "tetsu_card_selection_recall": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.355553,
-          "challenger_mean": 0.355551,
-          "mean_delta_challenger_minus_champion": -2e-06,
-          "se_delta": 0.028029,
-          "ties": 31,
-          "challenger_better": 7,
+          "champion_mean": 0.340275,
+          "challenger_mean": 0.347217,
+          "mean_delta_challenger_minus_champion": 0.006942,
+          "se_delta": 0.027161,
+          "ties": 33,
+          "challenger_better": 8,
           "champion_better": 7
         },
         "gen_card_selection_recall": {
-          "n": 45,
+          "n": 48,
           "direction": "higher_is_better",
-          "champion_mean": 0.222211,
-          "challenger_mean": 0.222209,
+          "champion_mean": 0.215267,
+          "challenger_mean": 0.215265,
           "mean_delta_challenger_minus_champion": -2e-06,
-          "se_delta": 0.028028,
-          "ties": 31,
+          "se_delta": 0.026258,
+          "ties": 34,
           "challenger_better": 7,
           "champion_better": 7
         }
@@ -423,150 +423,150 @@
       "speed_quality": {
         "champion": {
           "all": {
-            "races": 45,
-            "used_races": 12,
-            "used_rate": 0.2667,
-            "qualified_horses": 190,
-            "total_horses": 679,
-            "qualified_horse_rate": 0.2798,
-            "raw_available_horses": 323,
-            "mean_coverage": 0.281691
+            "races": 48,
+            "used_races": 13,
+            "used_rate": 0.2708,
+            "qualified_horses": 210,
+            "total_horses": 727,
+            "qualified_horse_rate": 0.2889,
+            "raw_available_horses": 356,
+            "mean_coverage": 0.290127
           },
           "by_surface": {
             "ダ": {
-              "races": 14,
-              "used_races": 12,
-              "used_rate": 0.8571,
-              "qualified_horses": 155,
-              "total_horses": 209,
-              "qualified_horse_rate": 0.7416,
-              "raw_available_horses": 182,
-              "mean_coverage": 0.747943
+              "races": 16,
+              "used_races": 13,
+              "used_rate": 0.8125,
+              "qualified_horses": 174,
+              "total_horses": 241,
+              "qualified_horse_rate": 0.722,
+              "raw_available_horses": 208,
+              "mean_coverage": 0.728669
             },
             "芝": {
-              "races": 31,
+              "races": 32,
               "used_races": 0,
               "used_rate": 0.0,
-              "qualified_horses": 35,
-              "total_horses": 470,
-              "qualified_horse_rate": 0.0745,
-              "raw_available_horses": 141,
-              "mean_coverage": 0.071126
+              "qualified_horses": 36,
+              "total_horses": 486,
+              "qualified_horse_rate": 0.0741,
+              "raw_available_horses": 148,
+              "mean_coverage": 0.070856
             }
           }
         },
         "challenger": {
           "all": {
-            "races": 45,
-            "used_races": 43,
-            "used_rate": 0.9556,
-            "qualified_horses": 613,
-            "total_horses": 679,
-            "qualified_horse_rate": 0.9028,
-            "raw_available_horses": 653,
-            "mean_coverage": 0.893569
+            "races": 48,
+            "used_races": 46,
+            "used_rate": 0.9583,
+            "qualified_horses": 656,
+            "total_horses": 727,
+            "qualified_horse_rate": 0.9023,
+            "raw_available_horses": 698,
+            "mean_coverage": 0.89371
           },
           "by_surface": {
             "ダ": {
-              "races": 14,
-              "used_races": 14,
+              "races": 16,
+              "used_races": 16,
               "used_rate": 1.0,
-              "qualified_horses": 183,
-              "total_horses": 209,
-              "qualified_horse_rate": 0.8756,
-              "raw_available_horses": 190,
-              "mean_coverage": 0.880179
+              "qualified_horses": 210,
+              "total_horses": 241,
+              "qualified_horse_rate": 0.8714,
+              "raw_available_horses": 219,
+              "mean_coverage": 0.875625
             },
             "芝": {
-              "races": 31,
-              "used_races": 29,
-              "used_rate": 0.9355,
-              "qualified_horses": 430,
-              "total_horses": 470,
-              "qualified_horse_rate": 0.9149,
-              "raw_available_horses": 463,
-              "mean_coverage": 0.899616
+              "races": 32,
+              "used_races": 30,
+              "used_rate": 0.9375,
+              "qualified_horses": 446,
+              "total_horses": 486,
+              "qualified_horse_rate": 0.9177,
+              "raw_available_horses": 479,
+              "mean_coverage": 0.902753
             }
           }
         }
       },
       "diversity": {
         "champion": {
-          "races": 45,
-          "mean_axis_agreement": 2.222222,
-          "axis_all_same_races": 15,
-          "mean_dominant_axis_exposure_ratio": 0.785167,
+          "races": 48,
+          "mean_axis_agreement": 2.229167,
+          "axis_all_same_races": 16,
+          "mean_dominant_axis_exposure_ratio": 0.783315,
           "pairwise_rank_spearman": {
-            "kei-gen": 0.510748,
-            "kei-tetsu": 0.900163,
-            "tetsu-gen": 0.72702
+            "kei-gen": 0.502478,
+            "kei-tetsu": 0.899417,
+            "tetsu-gen": 0.722758
           },
           "bet_horse_jaccard": {
-            "kei-gen": 0.324074,
-            "kei-tetsu": 0.589259,
-            "tetsu-gen": 0.468783
+            "kei-gen": 0.326389,
+            "kei-tetsu": 0.599306,
+            "tetsu-gen": 0.46627
           }
         },
         "challenger": {
-          "races": 45,
-          "mean_axis_agreement": 1.977778,
+          "races": 48,
+          "mean_axis_agreement": 1.979167,
           "axis_all_same_races": 10,
-          "mean_dominant_axis_exposure_ratio": 0.757024,
+          "mean_dominant_axis_exposure_ratio": 0.752767,
           "pairwise_rank_spearman": {
-            "kei-gen": 0.453116,
-            "kei-tetsu": 0.897386,
-            "tetsu-gen": 0.682942
+            "kei-gen": 0.445324,
+            "kei-tetsu": 0.896631,
+            "tetsu-gen": 0.679719
           },
           "bet_horse_jaccard": {
-            "kei-gen": 0.267778,
-            "kei-tetsu": 0.648889,
-            "tetsu-gen": 0.405714
+            "kei-gen": 0.270139,
+            "kei-tetsu": 0.647917,
+            "tetsu-gen": 0.411111
           }
         },
         "paired": {
           "axis_agreement": {
-            "n": 45,
+            "n": 48,
             "direction": "descriptive_only",
-            "champion_mean": 2.222222,
-            "challenger_mean": 1.977778,
-            "mean_delta_challenger_minus_champion": -0.244444,
-            "se_delta": 0.115275,
-            "ties": 22,
+            "champion_mean": 2.229167,
+            "challenger_mean": 1.979167,
+            "mean_delta_challenger_minus_champion": -0.25,
+            "se_delta": 0.109399,
+            "ties": 24,
             "challenger_higher": 7,
-            "challenger_lower": 16
+            "challenger_lower": 17
           },
           "exposure_ratio": {
-            "n": 45,
+            "n": 48,
             "direction": "descriptive_only",
-            "champion_mean": 0.785167,
-            "challenger_mean": 0.757024,
-            "mean_delta_challenger_minus_champion": -0.028142,
-            "se_delta": 0.026672,
-            "ties": 21,
-            "challenger_higher": 10,
-            "challenger_lower": 14
+            "champion_mean": 0.783315,
+            "challenger_mean": 0.752767,
+            "mean_delta_challenger_minus_champion": -0.030548,
+            "se_delta": 0.026027,
+            "ties": 22,
+            "challenger_higher": 11,
+            "challenger_lower": 15
           },
           "spearman": {
-            "n": 45,
+            "n": 48,
             "direction": "descriptive_only",
-            "champion_mean": 0.712644,
-            "challenger_mean": 0.677815,
-            "mean_delta_challenger_minus_champion": -0.034829,
-            "se_delta": 0.016149,
+            "champion_mean": 0.708218,
+            "challenger_mean": 0.673891,
+            "mean_delta_challenger_minus_champion": -0.034327,
+            "se_delta": 0.015161,
             "ties": 3,
-            "challenger_higher": 22,
-            "challenger_lower": 20
+            "challenger_higher": 23,
+            "challenger_lower": 22
           },
           "jaccard": {
-            "n": 45,
+            "n": 48,
             "direction": "descriptive_only",
-            "champion_mean": 0.460705,
-            "challenger_mean": 0.440794,
-            "mean_delta_challenger_minus_champion": -0.019912,
-            "se_delta": 0.023244,
-            "ties": 10,
+            "champion_mean": 0.463988,
+            "challenger_mean": 0.443056,
+            "mean_delta_challenger_minus_champion": -0.020933,
+            "se_delta": 0.021864,
+            "ties": 12,
             "challenger_higher": 17,
-            "challenger_lower": 18
+            "challenger_lower": 19
           }
         },
         "note": "多様性は高ければ良いとは限らない。speed 復活で本来のキャラ差が自然に戻るかを見る観察値。"
@@ -575,128 +575,128 @@
     "secondary": {
       "champion": {
         "note": "Secondary。少数レースでは分散が大きいので判定には使わない。",
-        "races": 45,
+        "races": 48,
         "not_settled_races": 0,
         "fixed_three": {
-          "cards": 135,
+          "cards": 144,
           "passes": 0,
           "hits": 21,
-          "hit_rate": 0.1556,
-          "spent": 67500,
+          "hit_rate": 0.1458,
+          "spent": 72000,
           "payout": 45440,
-          "roi": 0.6732
+          "roi": 0.6311
         },
         "by_char": {
           "kei": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 13,
-            "hit_rate": 0.2889,
-            "spent": 22500,
+            "hit_rate": 0.2708,
+            "spent": 24000,
             "payout": 20890,
-            "roi": 0.9284
+            "roi": 0.8704
           },
           "tetsu": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 8,
-            "hit_rate": 0.1778,
-            "spent": 22500,
+            "hit_rate": 0.1667,
+            "spent": 24000,
             "payout": 24550,
-            "roi": 1.0911
+            "roi": 1.0229
           },
           "gen": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 0,
             "hit_rate": 0.0,
-            "spent": 22500,
+            "spent": 24000,
             "payout": 0,
             "roi": 0.0
           }
         },
         "auto_chappy": {
-          "cards": 45,
+          "cards": 48,
           "passes": 0,
           "hits": 15,
-          "hit_rate": 0.3333,
-          "spent": 45000,
+          "hit_rate": 0.3125,
+          "spent": 48000,
           "payout": 32360,
-          "roi": 0.7191
+          "roi": 0.6742
         },
         "largest_single_race_payout_share": 0.2854,
         "conversion_loss": {
-          "cards": 135,
+          "cards": 144,
           "winning_pair_present_but_not_ticketed": 13,
           "winning_trio_selected_but_not_ticketed": 2
         },
         "winning_coverage": {
           "wide_pairs_covered": 16,
-          "wide_pairs_total": 135,
+          "wide_pairs_total": 144,
           "umaren_covered_races": 4,
           "trio_covered_races": 0
         }
       },
       "challenger": {
         "note": "Secondary。少数レースでは分散が大きいので判定には使わない。",
-        "races": 45,
+        "races": 48,
         "not_settled_races": 0,
         "fixed_three": {
-          "cards": 135,
+          "cards": 144,
           "passes": 0,
           "hits": 20,
-          "hit_rate": 0.1481,
-          "spent": 67500,
+          "hit_rate": 0.1389,
+          "spent": 72000,
           "payout": 72220,
-          "roi": 1.0699
+          "roi": 1.0031
         },
         "by_char": {
           "kei": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 13,
-            "hit_rate": 0.2889,
-            "spent": 22500,
+            "hit_rate": 0.2708,
+            "spent": 24000,
             "payout": 27700,
-            "roi": 1.2311
+            "roi": 1.1542
           },
           "tetsu": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 7,
-            "hit_rate": 0.1556,
-            "spent": 22500,
+            "hit_rate": 0.1458,
+            "spent": 24000,
             "payout": 44520,
-            "roi": 1.9787
+            "roi": 1.855
           },
           "gen": {
-            "cards": 45,
+            "cards": 48,
             "passes": 0,
             "hits": 0,
             "hit_rate": 0.0,
-            "spent": 22500,
+            "spent": 24000,
             "payout": 0,
             "roi": 0.0
           }
         },
         "auto_chappy": {
-          "cards": 45,
+          "cards": 48,
           "passes": 0,
           "hits": 13,
-          "hit_rate": 0.2889,
-          "spent": 45000,
+          "hit_rate": 0.2708,
+          "spent": 48000,
           "payout": 31450,
-          "roi": 0.6989
+          "roi": 0.6552
         },
         "largest_single_race_payout_share": 0.4053,
         "conversion_loss": {
-          "cards": 135,
+          "cards": 144,
           "winning_pair_present_but_not_ticketed": 11,
           "winning_trio_selected_but_not_ticketed": 0
         },
         "winning_coverage": {
           "wide_pairs_covered": 15,
-          "wide_pairs_total": 135,
+          "wide_pairs_total": 144,
           "umaren_covered_races": 4,
           "trio_covered_races": 0
         }

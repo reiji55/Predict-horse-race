@@ -1,7 +1,7 @@
 {
   "schema": "market-mix-summary-v1",
   "version": "market-mix-v1",
-  "generated_at": "2026-12-06T03:48:40+09:00",
+  "generated_at": "2026-12-06T17:01:29+09:00",
   "as_of": "2026-12-06",
   "as_of_mode": "live",
   "used_for_prediction": false,
@@ -14,9 +14,9 @@
   },
   "status": "checkpoint_30",
   "warnings": [],
-  "races": 58,
-  "training_pool": 40,
-  "evaluated": 29,
+  "races": 61,
+  "training_pool": 43,
+  "evaluated": 32,
   "pending_result": [],
   "eligibility_unverified": [],
   "eligibility_unverified_overdue": [],
@@ -64,10 +64,11 @@
     "20261122",
     "20261128",
     "20261129",
-    "20261205"
+    "20261205",
+    "20261206"
   ],
   "decision": {
-    "counted_races": 30,
+    "counted_races": 33,
     "reached": {
       "30": "20261205"
     },
@@ -128,53 +129,53 @@
         }
       }
     },
-    "resolved_through": "20261205",
+    "resolved_through": "20261206",
     "unresolved": [],
     "status": "checkpoint_30"
   },
   "decision_fixed": null,
   "decision_check": null,
   "to_date": {
-    "races_in_window": 29,
-    "evaluated": 29,
-    "n_day": 12,
+    "races_in_window": 32,
+    "evaluated": 32,
+    "n_day": 13,
     "pending_result": [],
     "excluded_by_result_contract": [],
-    "primary_mean_D": 0.034533,
+    "primary_mean_D": 0.032398,
     "variants_mean_D": {
-      "payout=0.725|shape=harville|cap=on": 0.044988,
-      "payout=0.725|shape=harville|cap=off": 0.040758,
-      "payout=0.725|shape=discounted_harville|cap=on": 0.044685,
-      "payout=0.725|shape=discounted_harville|cap=off": 0.03985,
-      "payout=0.725|shape=uniform|cap=on": 0.034161,
-      "payout=0.725|shape=uniform|cap=off": 0.030958,
-      "payout=0.75|shape=harville|cap=on": 0.034533,
-      "payout=0.75|shape=harville|cap=off": 0.032448,
-      "payout=0.75|shape=discounted_harville|cap=on": 0.033046,
-      "payout=0.75|shape=discounted_harville|cap=off": 0.032474,
-      "payout=0.75|shape=uniform|cap=on": 0.02453,
-      "payout=0.75|shape=uniform|cap=off": 0.024122,
-      "payout=0.775|shape=harville|cap=on": 0.023561,
-      "payout=0.775|shape=harville|cap=off": 0.025987,
-      "payout=0.775|shape=discounted_harville|cap=on": 0.024641,
-      "payout=0.775|shape=discounted_harville|cap=off": 0.02435,
-      "payout=0.775|shape=uniform|cap=on": 0.01479,
-      "payout=0.775|shape=uniform|cap=off": 0.008078
+      "payout=0.725|shape=harville|cap=on": 0.04101,
+      "payout=0.725|shape=harville|cap=off": 0.037176,
+      "payout=0.725|shape=discounted_harville|cap=on": 0.040735,
+      "payout=0.725|shape=discounted_harville|cap=off": 0.036353,
+      "payout=0.725|shape=uniform|cap=on": 0.03128,
+      "payout=0.725|shape=uniform|cap=off": 0.028377,
+      "payout=0.75|shape=harville|cap=on": 0.032398,
+      "payout=0.75|shape=harville|cap=off": 0.030509,
+      "payout=0.75|shape=discounted_harville|cap=on": 0.031051,
+      "payout=0.75|shape=discounted_harville|cap=off": 0.030532,
+      "payout=0.75|shape=uniform|cap=on": 0.023558,
+      "payout=0.75|shape=uniform|cap=off": 0.023189,
+      "payout=0.775|shape=harville|cap=on": 0.022975,
+      "payout=0.775|shape=harville|cap=off": 0.025174,
+      "payout=0.775|shape=discounted_harville|cap=on": 0.023954,
+      "payout=0.775|shape=discounted_harville|cap=off": 0.023691,
+      "payout=0.775|shape=uniform|cap=on": 0.015762,
+      "payout=0.775|shape=uniform|cap=off": 0.010466
     },
     "secondary": {
-      "win_logloss": -0.017676,
-      "top3_brier": 0.000606,
-      "T1_vs_harville_mkt": 0.200742
+      "win_logloss": -0.025196,
+      "top3_brier": 0.000644,
+      "T1_vs_harville_mkt": 0.18275
     },
-    "secondary_p_model_mean_D": 0.056354,
-    "secondary_p_model_n": 29,
+    "secondary_p_model_mean_D": 0.054182,
+    "secondary_p_model_n": 32,
     "champion_segments": [
       {
         "model_id": "win-v1-speed-guard",
         "config_hash": "097972c4afa00737",
         "from_day": "20261024",
-        "n": 29,
-        "mean_D": 0.034533
+        "n": 32,
+        "mean_D": 0.032398
       }
     ]
   },
