@@ -1,7 +1,7 @@
 {
   "schema": "portfolio-shadow-summary-v1",
   "version": "portfolio-shadow-v1",
-  "generated_at": "2026-12-06T03:48:46+09:00",
+  "generated_at": "2026-12-06T17:01:35+09:00",
   "as_of": "2026-12-06",
   "as_of_mode": "live",
   "used_for_prediction": false,
@@ -15,9 +15,9 @@
   "status": "checkpoint_30",
   "warnings": [],
   "errors": [],
-  "races": 58,
-  "eligible": 33,
-  "evaluated": 29,
+  "races": 61,
+  "eligible": 36,
+  "evaluated": 32,
   "pending_result": [],
   "excluded": {
     "dead_heat_top3": [
@@ -30,11 +30,11 @@
     ]
   },
   "decision": {
-    "counted_races": 30,
+    "counted_races": 33,
     "reached": {
       "30": "20261205"
     },
-    "resolved_through": "20261205",
+    "resolved_through": "20261206",
     "unresolved_days": [],
     "checkpoints": {
       "30": {
@@ -283,10 +283,10 @@
   "late_correction": [],
   "live_dependency_changed": [],
   "to_date": {
-    "races_in_window": 33,
-    "evaluated": 29,
-    "primary_races": 29,
-    "n_day": 12,
+    "races_in_window": 36,
+    "evaluated": 32,
+    "primary_races": 32,
+    "n_day": 13,
     "pending_result": [],
     "excluded_by_result_contract": [
       "20261025-niigata-11",
@@ -296,21 +296,21 @@
     ],
     "strategies": {
       "top_prob": {
-        "races": 29,
+        "races": 32,
         "excluded": {
           "not_proven_optimal": [],
           "infeasible": []
         },
-        "C": -0.080692,
-        "C_with_variant_min": -0.065695,
-        "C_with_variant_max": -0.085281,
-        "mean_p_hit": 0.184141,
-        "hit_rate": 0.103448,
+        "C": -0.091417,
+        "C_with_variant_min": -0.077216,
+        "C_with_variant_max": -0.096185,
+        "mean_p_hit": 0.185167,
+        "hit_rate": 0.09375,
         "hits": 3,
-        "mean_variant_width": 0.019586,
+        "mean_variant_width": 0.018969,
         "diagnostics": {
-          "brier": 0.099848,
-          "log_score": 0.354717,
+          "brier": 0.094223,
+          "log_score": 0.341939,
           "reliability_bins": [
             {
               "p_range": [
@@ -326,18 +326,18 @@
                 0.1,
                 0.2
               ],
-              "n": 17,
-              "mean_p": 0.161265,
-              "hit_rate": 0.117647
+              "n": 19,
+              "mean_p": 0.161764,
+              "hit_rate": 0.105263
             },
             {
               "p_range": [
                 0.2,
                 0.3
               ],
-              "n": 9,
-              "mean_p": 0.230423,
-              "hit_rate": 0.111111
+              "n": 10,
+              "mean_p": 0.232704,
+              "hit_rate": 0.1
             },
             {
               "p_range": [
@@ -351,35 +351,35 @@
           ]
         },
         "x_out": {
-          "races": 13,
+          "races": 14,
           "hit_rate": 0.0,
-          "mean_p_hit_given_x_out": 0.012755
+          "mean_p_hit_given_x_out": 0.015528
         },
         "return": {
-          "races_payout_known": 29,
+          "races_payout_known": 32,
           "races_payout_unknown": [],
-          "stake": 14500,
+          "stake": 16000,
           "payout": 7490,
-          "roi": 0.516552,
-          "payout_sd": 763.698212
+          "roi": 0.468125,
+          "payout_sd": 730.90637
         }
       },
       "x_out_2": {
-        "races": 29,
+        "races": 32,
         "excluded": {
           "not_proven_optimal": [],
           "infeasible": []
         },
-        "C": -0.062071,
-        "C_with_variant_min": -0.04834,
-        "C_with_variant_max": -0.066178,
-        "mean_p_hit": 0.165519,
-        "hit_rate": 0.103448,
+        "C": -0.072401,
+        "C_with_variant_min": -0.059419,
+        "C_with_variant_max": -0.076661,
+        "mean_p_hit": 0.166151,
+        "hit_rate": 0.09375,
         "hits": 3,
-        "mean_variant_width": 0.017838,
+        "mean_variant_width": 0.017242,
         "diagnostics": {
-          "brier": 0.097072,
-          "log_score": 0.347201,
+          "brier": 0.090798,
+          "log_score": 0.332407,
           "reliability_bins": [
             {
               "p_range": [
@@ -395,9 +395,9 @@
                 0.1,
                 0.2
               ],
-              "n": 20,
-              "mean_p": 0.1518,
-              "hit_rate": 0.1
+              "n": 23,
+              "mean_p": 0.154468,
+              "hit_rate": 0.086957
             },
             {
               "p_range": [
@@ -420,35 +420,35 @@
           ]
         },
         "x_out": {
-          "races": 13,
-          "hit_rate": 0.153846,
-          "mean_p_hit_given_x_out": 0.089145
+          "races": 14,
+          "hit_rate": 0.142857,
+          "mean_p_hit_given_x_out": 0.088946
         },
         "return": {
-          "races_payout_known": 29,
+          "races_payout_known": 32,
           "races_payout_unknown": [],
-          "stake": 14500,
+          "stake": 16000,
           "payout": 10690,
-          "roi": 0.737241,
-          "payout_sd": 1326.462041
+          "roi": 0.668125,
+          "payout_sd": 1267.317194
         }
       },
       "exposure_cap_3": {
-        "races": 29,
+        "races": 32,
         "excluded": {
           "not_proven_optimal": [],
           "infeasible": []
         },
-        "C": -0.079476,
-        "C_with_variant_min": -0.067137,
-        "C_with_variant_max": -0.083153,
-        "mean_p_hit": 0.148441,
-        "hit_rate": 0.068966,
+        "C": -0.087081,
+        "C_with_variant_min": -0.075397,
+        "C_with_variant_max": -0.090916,
+        "mean_p_hit": 0.149581,
+        "hit_rate": 0.0625,
         "hits": 2,
-        "mean_variant_width": 0.016016,
+        "mean_variant_width": 0.015519,
         "diagnostics": {
-          "brier": 0.073945,
-          "log_score": 0.288949,
+          "brier": 0.069475,
+          "log_score": 0.278305,
           "reliability_bins": [
             {
               "p_range": [
@@ -464,9 +464,9 @@
                 0.1,
                 0.2
               ],
-              "n": 25,
-              "mean_p": 0.146029,
-              "hit_rate": 0.08
+              "n": 28,
+              "mean_p": 0.14759,
+              "hit_rate": 0.071429
             },
             {
               "p_range": [
@@ -489,29 +489,29 @@
           ]
         },
         "x_out": {
-          "races": 13,
+          "races": 14,
           "hit_rate": 0.0,
-          "mean_p_hit_given_x_out": 0.050212
+          "mean_p_hit_given_x_out": 0.050613
         },
         "return": {
-          "races_payout_known": 29,
+          "races_payout_known": 32,
           "races_payout_unknown": [],
-          "stake": 14500,
+          "stake": 16000,
           "payout": 5540,
-          "roi": 0.382069,
-          "payout_sd": 718.241842
+          "roi": 0.34625,
+          "payout_sd": 686.009464
         }
       }
     },
-    "x_calibration": -0.001529,
+    "x_calibration": 0.007507,
     "v1_comparison": {
-      "races": 14,
+      "races": 17,
       "both": 0,
       "top_prob_only": 3,
       "v1_only": 2,
-      "neither": 9
+      "neither": 12
     },
-    "primary_C": -0.080692
+    "primary_C": -0.091417
   },
   "note": "portfolio-shadow-v1 の前向き評価（observe-only）。判定は §5 の判定の時点でだけ決め、途中の数値は報告だけ。engine は市場だけの確率で、期待回収で組み方の優劣は決まらない。的中・払戻は shadow で、正式成績・ROI には入れない。"
 }
