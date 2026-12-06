@@ -1,0 +1,169 @@
+{
+  "schema": "market-mix-race-v1",
+  "race_id": "20261206-hanshin-11",
+  "race_day": "20261206",
+  "used_for_prediction": false,
+  "official_results_untouched": true,
+  "post_at": "2026-12-06T15:11:00+09:00",
+  "pinned": {
+    "commit": "62c66012e832d06056ba8d5f6963ce19fa87624d",
+    "frozen_at": "2026-12-06T12:54:44+09:00"
+  },
+  "odds_timing_status": {
+    "trio": "pre_race_verified",
+    "win": "pre_race_verified"
+  },
+  "runners": {
+    "with_win_odds": 16,
+    "entries": 16,
+    "without_win_odds": []
+  },
+  "market_trio": {
+    "method": "residual_from_payout",
+    "listed": 258,
+    "unlisted": 302,
+    "residual_mass": 0.10577
+  },
+  "p_model": {
+    "source": {
+      "path": "data/shadow/model_evaluation/race-performance-v1/races/20261206-hanshin-11.json",
+      "blob_sha": "fffedcd6e067f7e725e5faf57c178b62f36b95d9",
+      "frozen_at": "2026-12-06T12:54:44+09:00",
+      "model_id": "win-v1-speed-guard",
+      "config_hash": "097972c4afa00737",
+      "evaluation_config_hash": "c72cc7bf042615c6b9ef6907be794573309580aa89c302459a1290ca64d85618",
+      "snapshot_sha256": "344180f3b57742a9537d4e7e188d88a3f886fb7bae9fa4344d0dc2ecb7995c4c",
+      "capture": {
+        "matched": true,
+        "fidelity": true
+      },
+      "horses_with_p_model": 16
+    },
+    "values": {
+      "p_champion": {
+        "1": 0.08909,
+        "2": 0.033878,
+        "3": 0.046241,
+        "4": 0.050263,
+        "5": 0.048947,
+        "6": 0.061363,
+        "7": 0.150122,
+        "8": 0.035626,
+        "9": 0.109284,
+        "10": 0.057256,
+        "11": 0.155815,
+        "12": 0.09047,
+        "13": 0.016378,
+        "14": 0.022537,
+        "15": 0.015307,
+        "16": 0.017425
+      },
+      "p_challenger": {
+        "1": 0.101092,
+        "2": 0.032533,
+        "3": 0.050633,
+        "4": 0.049259,
+        "5": 0.048237,
+        "6": 0.067029,
+        "7": 0.107221,
+        "8": 0.041427,
+        "9": 0.106354,
+        "10": 0.055721,
+        "11": 0.184913,
+        "12": 0.090447,
+        "13": 0.014116,
+        "14": 0.019484,
+        "15": 0.013874,
+        "16": 0.01766
+      }
+    }
+  },
+  "eligibility": "verified",
+  "result_used": {
+    "top3": [
+      6,
+      9,
+      12
+    ],
+    "winner": 9,
+    "trio_dividends": 1
+  },
+  "top3": [
+    6,
+    9,
+    12
+  ],
+  "winner": 9,
+  "status": "evaluated",
+  "role": "evaluation",
+  "evaluation": {
+    "a": 1.02,
+    "b": 0.5,
+    "w": 0.7,
+    "trio_logloss": {
+      "T2": 4.154453,
+      "market_trio": 4.150515,
+      "T1": 4.163703,
+      "harville_mkt": 4.747166
+    },
+    "win_logloss": {
+      "p_mix": 1.994006,
+      "p_mkt": 2.294233
+    },
+    "top3_brier": {
+      "T2": 0.106937,
+      "market_trio": 0.107899
+    },
+    "D": 0.003938,
+    "secondary_diffs": {
+      "win_logloss": -0.300228,
+      "top3_brier": -0.000962,
+      "T1_vs_harville_mkt": -0.583463
+    },
+    "D_variants": {
+      "payout=0.725|shape=harville|cap=on": -0.007299,
+      "payout=0.725|shape=harville|cap=off": -0.007299,
+      "payout=0.725|shape=discounted_harville|cap=on": -0.007299,
+      "payout=0.725|shape=discounted_harville|cap=off": -0.007299,
+      "payout=0.725|shape=uniform|cap=on": -0.008337,
+      "payout=0.725|shape=uniform|cap=off": -0.008337,
+      "payout=0.75|shape=harville|cap=on": 0.003938,
+      "payout=0.75|shape=harville|cap=off": 0.003938,
+      "payout=0.75|shape=discounted_harville|cap=on": 0.003938,
+      "payout=0.75|shape=discounted_harville|cap=off": 0.003938,
+      "payout=0.75|shape=uniform|cap=on": 0.004596,
+      "payout=0.75|shape=uniform|cap=off": 0.004596,
+      "payout=0.775|shape=harville|cap=on": 0.011298,
+      "payout=0.775|shape=harville|cap=off": 0.011298,
+      "payout=0.775|shape=discounted_harville|cap=on": 0.011298,
+      "payout=0.775|shape=discounted_harville|cap=off": 0.011298,
+      "payout=0.775|shape=uniform|cap=on": 0.015853,
+      "payout=0.775|shape=uniform|cap=off": 0.020429
+    }
+  },
+  "secondary_evaluation": {
+    "a": 0.96,
+    "b": 0.58,
+    "w": 0.7,
+    "trio_logloss": {
+      "T2": 4.162441,
+      "market_trio": 4.150515,
+      "T1": 4.190834,
+      "harville_mkt": 4.747166
+    },
+    "win_logloss": {
+      "p_mix": 2.008705,
+      "p_mkt": 2.294233
+    },
+    "top3_brier": {
+      "T2": 0.107299,
+      "market_trio": 0.107899
+    },
+    "D": 0.011926,
+    "secondary_diffs": {
+      "win_logloss": -0.285529,
+      "top3_brier": -0.0006,
+      "T1_vs_harville_mkt": -0.556332
+    }
+  }
+}
