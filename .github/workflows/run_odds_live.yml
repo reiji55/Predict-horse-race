@@ -122,7 +122,7 @@ jobs:
           commit_push() {
             [ -n "$(git -C odds-live status --porcelain)" ] || return 0
             git -C odds-live add -A
-            git -C odds-live commit -q -m "odds-live: $DATE の記録"
+            git -C odds-live commit -q -m "odds-live: $DATE の記録 (run ${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT})"
             for i in 1 2 3 4; do
               git -C odds-live push -q origin odds-live && return 0
               sleep $((i * 5))
@@ -131,6 +131,14 @@ jobs:
             echo "odds-live への push に失敗しました"
             return 1
           }
+          # 実行の始まりの印（手元の Mac の scripts/raceday_auto.py が、今日を対象にした実行が動いているかを
+          # 確かめるため。コミットの (run …) と合わせて、実行ごとの進みを追える）。上書きしない
+          day="${DATE//-/}"
+          mkdir -p "odds-live/$day/runs"
+          printf '{"run_id": "%s", "run_attempt": "%s", "event": "%s", "started_at": "%s"}\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$EVENT" "$started_at" \
+            > "odds-live/$day/runs/${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.started.json"
+          commit_push || exit 1
           while true; do
             python -m scraper.capture_odds_live --date "$DATE" --out odds-live --deadline "$DEADLINE"
             rc=$?

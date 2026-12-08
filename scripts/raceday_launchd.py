@@ -1,0 +1,102 @@
+"""scripts/raceday_auto.py を、手元の Mac の launchd に開催日（土日）の決まった時刻で登録する。
+
+使い方（リポジトリのフォルダで）:
+    .venv/bin/python scripts/raceday_launchd.py install    # 登録（同じ名前があれば入れ替える）
+    .venv/bin/python scripts/raceday_launchd.py status     # 登録の状態
+    .venv/bin/python scripts/raceday_launchd.py uninstall  # 全部外す
+
+登録先は ~/Library/LaunchAgents/com.weekend3cards.raceday.*.plist。ログは ~/Library/Logs/weekend3cards/。
+時刻は Mac の時計（日本時間）で、土曜・日曜だけ動く。月曜の祝日開催は登録しない（その日は手で動かす）。
+"""
+from __future__ import annotations
+
+import argparse
+import plistlib
+import subprocess
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PYTHON = REPO / ".venv" / "bin" / "python"
+AGENTS = Path.home() / "Library" / "LaunchAgents"
+LOGS = Path.home() / "Library" / "Logs" / "weekend3cards"
+PREFIX = "com.weekend3cards.raceday"
+WEEKDAYS = (6, 0)   # launchd の曜日：0 と 7 が日曜、6 が土曜
+JOBS = {
+    # 名前: (コマンド, [(時, 分), ...])
+    "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
+    "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
+    "results": ("results", [(17, 0)]),
+}
+PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+
+def plist(name: str, command: str, times: list[tuple[int, int]]) -> dict:
+    return {
+        "Label": f"{PREFIX}.{name}",
+        "ProgramArguments": [str(PYTHON), str(REPO / "scripts" / "raceday_auto.py"), command],
+        "WorkingDirectory": str(REPO),
+        "EnvironmentVariables": {"PATH": PATH, "LANG": "ja_JP.UTF-8"},
+        "StartCalendarInterval": [{"Weekday": w, "Hour": h, "Minute": m} for w in WEEKDAYS for h, m in times],
+        "StandardOutPath": str(LOGS / f"{name}.log"),
+        "StandardErrorPath": str(LOGS / f"{name}.log"),
+        "RunAtLoad": False,
+    }
+
+
+def _launchctl(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["launchctl", *args], capture_output=True, text=True)
+
+
+def install() -> int:
+    """登録して、launchctl に読み込まれたかを確かめ直す。1つでも失敗したら終了コード 1。"""
+    AGENTS.mkdir(parents=True, exist_ok=True)
+    LOGS.mkdir(parents=True, exist_ok=True)
+    failed = 0
+    for name, (command, times) in JOBS.items():
+        path = AGENTS / f"{PREFIX}.{name}.plist"
+        _launchctl("unload", str(path))
+        with path.open("wb") as f:
+            plistlib.dump(plist(name, command, times), f)
+        out = _launchctl("load", str(path))
+        ok = out.returncode == 0 and not out.stderr.strip()
+        failed += 0 if ok else 1
+        print(f"{name}: {'ok' if ok else 'FAILED ' + out.stderr.strip()}  {[f'{h:02d}:{m:02d}' for h, m in times]}")
+    missing = [name for name in JOBS if f"{PREFIX}.{name}" not in _launchctl("list").stdout]
+    if missing:
+        print(f"読み込まれていない: {missing}")
+    # 以前の版で登録していて、今は使わないジョブ（v1）を外す
+    for stale in AGENTS.glob(f"{PREFIX}.*.plist"):
+        if stale.stem.removeprefix(PREFIX + ".") not in JOBS:
+            _launchctl("unload", str(stale))
+            stale.unlink()
+            print(f"{stale.stem}: removed (no longer used)")
+    return 1 if failed or missing else 0
+
+
+def uninstall() -> int:
+    for name in JOBS:
+        path = AGENTS / f"{PREFIX}.{name}.plist"
+        if path.exists():
+            _launchctl("unload", str(path))
+            path.unlink()
+            print(f"{name}: removed")
+    return 0
+
+
+def status() -> int:
+    listed = _launchctl("list").stdout
+    for name in JOBS:
+        label = f"{PREFIX}.{name}"
+        print(f"{name}: {'loaded' if label in listed else 'not loaded'}  log={LOGS / (name + '.log')}")
+    return 0 if all(f"{PREFIX}.{n}" in listed for n in JOBS) else 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("action", choices=("install", "uninstall", "status"))
+    return {"install": install, "uninstall": uninstall, "status": status}[p.parse_args(argv).action]()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
