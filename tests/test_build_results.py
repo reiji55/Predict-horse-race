@@ -321,3 +321,66 @@ if __name__ == "__main__":
     for test in ALL_TESTS:
         test()
     print(f"\nすべてのテストが通りました（{len(ALL_TESTS)}件）。")
+
+
+# ------------------------------------------------------------------ 取消・除外の返還（2026-11-28 京都11R）
+
+KYOTO_DIVIDENDS = {"ワイド": [{"horses": [6, 8], "pay": 410}, {"horses": [3, 6], "pay": 610},
+                              {"horses": [3, 8], "pay": 290}],
+                   "馬連": [{"horses": [6, 8], "pay": 1100}], "3連複": [{"horses": [3, 6, 8], "pay": 1600}]}
+
+
+def _kei_card():
+    return {"char": "kei", "total": 500, "bets": [
+        {"type": "ワイド", "horses": [9, 2], "amt": 200}, {"type": "ワイド", "horses": [9, 8], "amt": 100},
+        {"type": "ワイド", "horses": [2, 8], "amt": 100}, {"type": "馬連", "horses": [9, 2], "amt": 100}]}
+
+
+def test_bets_with_a_scratched_horse_are_refunded_not_lost():
+    """◎9番が取消。9番を含む買い目は返還（購入に数えない）、残りはふつうに採点する。"""
+    card = _kei_card()
+    settled = build_results.settle_card(card, KYOTO_DIVIDENDS, frozenset({9}))
+    assert [b.get("refunded", False) for b in settled["bets"]] == [True, True, False, True]
+    assert all(b["payout"] == 0 and b["hit"] is False for b in settled["bets"])
+    assert settled["spent"] == 100 and settled["refund"] == 400 and settled["payout"] == 0
+    build_results.validate_result_invariants(settled, card, KYOTO_DIVIDENDS, frozenset({9}))
+
+    hit = build_results.settle_bet({"type": "ワイド", "horses": [3, 8], "amt": 100}, KYOTO_DIVIDENDS, {9})
+    assert hit["hit"] is True and hit["payout"] == 290 and "refunded" not in hit
+
+
+def test_invariants_catch_a_refund_that_does_not_match_the_scratches():
+    card = _kei_card()
+    settled = build_results.settle_card(card, KYOTO_DIVIDENDS)          # 取消を知らずに採点した
+    try:
+        build_results.validate_result_invariants(settled, card, KYOTO_DIVIDENDS, frozenset({9}))
+    except ValueError as exc:
+        assert "返還" in str(exc)
+    else:
+        raise AssertionError("取消を無視した採点を通してしまった")
+
+
+def test_race_result_records_scratches_and_old_results_stay_as_they_were():
+    race = {"id": "20261128-kyoto-11", "cards": [_kei_card()],
+            "marks": [{"num": 9, "odds": 1.5}, {"num": 8, "odds": 2.7}, {"num": 10, "odds": 3.6}]}
+    with_scratch = build_results.build_race_result(
+        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS})
+    assert with_scratch["scratched"] == [9]
+    assert with_scratch["cards"][0]["spent"] == 100 and with_scratch["cards"][0]["refund"] == 400
+    # 市場ベンチマークは発走した馬の1・2番人気（取消の9番を外す）
+    assert with_scratch["benchmark"]["horses"] == [8, 10]
+    # 取消を記録する前に取った結果（scratched が無い）は、これまでどおり採点する
+    old = build_results.build_race_result(race, {"finish": [6, 8, 3], "dividends": KYOTO_DIVIDENDS})
+    assert "scratched" not in old and old["cards"][0]["spent"] == 500 and "refund" not in old["cards"][0]
+
+
+def test_summary_leaves_refunds_out_of_spending_and_hit_rate():
+    all_refunded = {"char": "gen", "total": 200, "bets": [{"type": "ワイド", "horses": [9, 4], "amt": 200}]}
+    race = {"id": "r1", "cards": [_kei_card(), all_refunded], "marks": []}
+    built = {"results": [build_results.build_race_result(
+        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS})]}
+    summary = build_results.summarize(built)
+    assert summary["overall"]["spent"] == 100 and summary["overall"]["balance"] == -100
+    assert summary["by_char"]["kei"]["cards"] == 1 and summary["by_char"]["kei"]["spent"] == 100
+    assert summary["by_char"]["gen"]["cards"] == 0 and summary["by_char"]["gen"]["refunded"] == 1
+    assert summary["by_type"]["ワイド"]["bets"] == 1 and "馬連" not in summary["by_type"]

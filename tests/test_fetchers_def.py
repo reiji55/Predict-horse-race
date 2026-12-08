@@ -225,3 +225,16 @@ if __name__ == "__main__":
     for test in ALL_TESTS:
         test()
     print(f"\nすべてのテストが通りました（{len(ALL_TESTS)}件）。")
+
+
+def test_scratched_horses_are_kept_apart_from_did_not_finish():
+    """取消・除外（発走しなかった＝返還）の馬番は scratched に残す。中止・失格は残さない（2026-11-28 京都11R）。"""
+    def row(rank: str, num: int) -> str:
+        return f"<tr><td>{rank}</td><td>1</td><td>{num}</td><td>馬{num}</td></tr>"
+    html = ("<table id='All_Result_Table'><tr><th>着順</th></tr>"
+            + row("1", 6) + row("2", 8) + row("3", 3) + row("中止", 5) + row("失格", 7)
+            + row("取消", 9) + row("除外", 4) + "</table>")
+    result = f_results.parse_result_html(html)
+    assert result["finish"] == [6, 8, 3]
+    assert result["scratched"] == [4, 9]
+    assert f_results.parse_result_html(_result_fixture())["scratched"] == []   # 中止だけのレース
