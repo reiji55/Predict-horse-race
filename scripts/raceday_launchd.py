@@ -26,7 +26,6 @@ JOBS = {
     # 名前: (コマンド, [(時, 分), ...])
     "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
     "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
-    "v1": ("v1", [(12, 30)]),
     "results": ("results", [(17, 0)]),
 }
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
@@ -53,18 +52,26 @@ def install() -> int:
     """登録して、launchctl に読み込まれたかを確かめ直す。1つでも失敗したら終了コード 1。"""
     AGENTS.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
+    failed = 0
     for name, (command, times) in JOBS.items():
         path = AGENTS / f"{PREFIX}.{name}.plist"
         _launchctl("unload", str(path))
         with path.open("wb") as f:
             plistlib.dump(plist(name, command, times), f)
         out = _launchctl("load", str(path))
-        print(f"{name}: {'ok' if out.returncode == 0 else out.stderr.strip()}  {[f'{h:02d}:{m:02d}' for h, m in times]}")
+        ok = out.returncode == 0 and not out.stderr.strip()
+        failed += 0 if ok else 1
+        print(f"{name}: {'ok' if ok else 'FAILED ' + out.stderr.strip()}  {[f'{h:02d}:{m:02d}' for h, m in times]}")
     missing = [name for name in JOBS if f"{PREFIX}.{name}" not in _launchctl("list").stdout]
     if missing:
         print(f"読み込まれていない: {missing}")
-        return 1
-    return 0
+    # 以前の版で登録していて、今は使わないジョブ（v1）を外す
+    for stale in AGENTS.glob(f"{PREFIX}.*.plist"):
+        if stale.stem.removeprefix(PREFIX + ".") not in JOBS:
+            _launchctl("unload", str(stale))
+            stale.unlink()
+            print(f"{stale.stem}: removed (no longer used)")
+    return 1 if failed or missing else 0
 
 
 def uninstall() -> int:

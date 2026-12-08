@@ -1,8 +1,9 @@
-"""scripts/raceday_auto.py の判断（手元の Mac の launchd から動かす開催日の作業）。ChatGPT レビュー PR #60。"""
+"""scripts/raceday_auto.py（手元の Mac の launchd から動かす開催日の作業）。ChatGPT レビュー PR #60 の2回分。"""
 from __future__ import annotations
 
 import datetime
 import multiprocessing
+import subprocess
 import time
 from pathlib import Path
 
@@ -18,59 +19,91 @@ def _t(hhmm: str, day: int = 6) -> datetime.datetime:
     return datetime.datetime(2026, 12, day, h, m, tzinfo=ra.JST)
 
 
-def _run(created_utc: str, status: str = "in_progress") -> dict:
-    return {"createdAt": created_utc, "status": status}
-
-
 def test_today_main_races_picks_only_todays_11r() -> None:
     names = ["20261206-chukyo-11.json", "20261206-hanshin-11.json", "20261206-hanshin-10.json",
              "20261205-nakayama-11.json", "20261206-nakayama-11.json"]
     assert ra.today_main_races(names, DAY) == ["20261206-chukyo-11", "20261206-hanshin-11", "20261206-nakayama-11"]
 
 
-def test_odds_live_state_needs_a_run_that_targets_today() -> None:
-    now = _t("08:30")
-    lists_today = [_t("08:12")]
-    # 前日の定時実行が今日 02:09 に作られて動いているだけ（今日の一覧はその後に書かれていない）→ 起動する
-    assert ra.odds_live_state([_run("2026-12-05T17:09:24Z")], [], now) == "dispatch"
-    # 今日のレース一覧が、実行中の実行の開始より後に書かれている → 動いている
-    assert ra.odds_live_state([_run("2026-12-05T23:10:00Z")], lists_today, now) == "running"
-    # 今日作られた実行でも、失敗・取消・終了なら起動する
-    for st in ("completed",):
-        assert ra.odds_live_state([_run("2026-12-05T23:10:00Z", st)], lists_today, now) == "dispatch"
-    # 今日作られた実行でも、一覧がその実行より前のもの（古い対象日の続き）なら起動する
-    assert ra.odds_live_state([_run("2026-12-05T23:00:00Z")], [_t("07:40")], now) == "dispatch"
-    # 作られたばかりで一覧がまだ → 重ねて起動しない（次の枠で確かめ直す）
-    assert ra.odds_live_state([_run("2026-12-05T23:25:00Z", "queued")], [], now) == "starting"
-    assert ra.odds_live_state([], [], now) == "dispatch"
+# ------------------------------------------------------------------ odds-live
+
+def test_odds_live_running_needs_todays_start_marker_and_recent_progress() -> None:
+    now = _t("09:20")
+    state, _ = ra.odds_live_state(["7"], {"7": _t("08:10")}, set(), {"7": _t("09:15")}, now)
+    assert state == "running"
+    # 始まったばかりで観測のコミットはまだ（始まりの印だけ）でも、進みの窓の内なら動いている
+    assert ra.odds_live_state(["7"], {"7": _t("08:40")}, set(), {}, now)[0] == "running"
 
 
-def test_ticket_needed() -> None:
+def test_odds_live_is_dispatched_otherwise() -> None:
+    now = _t("10:00")
+    # 前日を対象にした実行が日をまたいで動いているだけ（今日の始まりの印が無い）
+    assert ra.odds_live_state(["5"], {}, set(), {}, now)[0] == "no_healthy_run_for_today"
+    # 今日の実行は失敗して終わり、前日対象の別の実行が待ち→実行中になっている：別の実行の進みを証拠にしない
+    state, detail = ra.odds_live_state(["9"], {"8": _t("08:10")}, {"8"}, {"8": _t("08:12")}, now)
+    assert state == "no_healthy_run_for_today" and detail["9"] == "no_start_marker_for_today"
+    # 今日の実行が 08:12 の進みを最後に止まっている
+    state, detail = ra.odds_live_state(["8"], {"8": _t("08:10")}, set(), {"8": _t("08:12")}, now)
+    assert state == "no_healthy_run_for_today" and detail["8"].startswith("stale_since")
+    # 終わりの印がある実行は動いていない
+    assert ra.odds_live_state(["8"], {"8": _t("08:10")}, {"8"}, {"8": _t("09:55")}, now)[0] \
+        == "no_healthy_run_for_today"
+    assert ra.odds_live_state([], {}, set(), {}, now)[0] == "no_active_run"
+
+
+def test_run_id_is_read_from_the_commit_message() -> None:
+    assert ra.RUN_IN_MESSAGE.search("odds-live: 2026-12-06 の記録 (run 47637405169)").group(1) == "47637405169"
+    assert ra.RUN_IN_MESSAGE.search("odds-live: 2026-12-06 の記録") is None
+
+
+# ------------------------------------------------------------------ 券
+
+def test_ticket_needed_separates_normal_skips_from_anomalies() -> None:
     snap = {"pre_race": True, "frozen_at": "2026-12-06T10:39:33+09:00"}
     post = _t("15:40")
     assert ra.ticket_needed(snap, None, _t("10:45"), post) is None
-    assert ra.ticket_needed(snap, None, _t("10:05"), post) == "frozen_at_inconsistent"   # 凍結が今より後
-    assert ra.ticket_needed({**snap, "frozen_at": "2026-12-06T15:41:00+09:00"}, None, _t("16:00"), post) \
-        == "frozen_at_inconsistent"
     assert ra.ticket_needed(snap, {"pinned": {"frozen_at": "2026-12-06T10:39:33+09:00"}}, _t("13:05"), post) \
         == "same_freeze_already_recorded"
     newer = {**snap, "frozen_at": "2026-12-06T12:54:00+09:00"}
     assert ra.ticket_needed(newer, {"pinned": {"frozen_at": "2026-12-06T10:39:33+09:00"}}, _t("13:05"), post) is None
     assert ra.ticket_needed(snap, None, _t("15:30"), post) == "too_close_to_post"
+    for why in ("same_freeze_already_recorded", "too_close_to_post"):
+        assert why in ra.NORMAL_SKIPS
+    # 異常（終了コード 1 にする）
+    assert ra.ticket_needed(snap, None, _t("10:05"), post) == "frozen_at_inconsistent"     # 凍結が今より後
+    assert ra.ticket_needed({**snap, "frozen_at": "2026-12-06T15:41:00+09:00"}, None, _t("16:00"), post) \
+        == "frozen_at_inconsistent"
     assert ra.ticket_needed({**snap, "pre_race": False}, None, _t("10:45"), post) == "not_pre_race"
     assert ra.ticket_needed(snap, None, _t("10:45"), None) == "post_unknown"
+    for why in ("frozen_at_inconsistent", "not_pre_race", "post_unknown"):
+        assert why not in ra.NORMAL_SKIPS
 
 
-def test_scratched_from_odds_is_fail_closed() -> None:
-    entries = [1, 2, 3]
-    ok = {1: {"win_odds": 2.5, "popularity": 1}, 2: {"win_odds": 8.0, "popularity": 2}, 3: {"win_odds": 12.0}}
-    assert ra.scratched_from_odds(entries, ok, True) == []                                   # 取消なし（確認済み）
-    assert ra.scratched_from_odds(entries, {**ok, 2: {"win_odds": None, "popularity": 9999}}, True) == [2]
-    assert ra.scratched_from_odds(entries, {**ok, 3: {"win_odds": None}}, True) == [3]
-    assert ra.scratched_from_odds(entries, ok, False) is None                                # 表が使えない
-    assert ra.scratched_from_odds(entries, {}, True) is None                                 # 表が空
-    assert ra.scratched_from_odds(entries, {1: ok[1], 2: ok[2]}, True) is None               # 出走馬が表に無い
-    assert ra.scratched_from_odds(entries, {**ok, 4: {"win_odds": 50.0}}, True) is None      # 表に知らない馬番
+def test_can_send_rechecks_the_clock_against_post() -> None:
+    post = _t("15:40")
+    assert ra.can_send(post, _t("15:30"))
+    assert ra.can_send(post, _t("15:35"))
+    assert not ra.can_send(post, _t("15:36"))
+    assert not ra.can_send(post, _t("15:41"))
+
+
+def test_send_race_does_not_push_near_post(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """commit・push の直前に時計を見直し、発走に近ければ送らない（遅れて動いたとき）。"""
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=tmp_path, check=True, capture_output=True, text=True).stdout
+    git("init", "-q", "-b", "main")
+    git("-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "root")
+    (tmp_path / "rec.json").write_text("{}")
+    clock = iter([_t("15:20"), _t("15:37")])          # 1回目（commit の前）は間に合う、push の前に遅れた
+    monkeypatch.setattr(ra, "now_jst", lambda: next(clock))
+    monkeypatch.setenv("GIT_AUTHOR_NAME", "t")
+    monkeypatch.setenv("GIT_AUTHOR_EMAIL", "t@example.invalid")
+    monkeypatch.setenv("GIT_COMMITTER_NAME", "t")
+    monkeypatch.setenv("GIT_COMMITTER_EMAIL", "t@example.invalid")
+    assert ra.send_race(tmp_path, "rec.json", _t("15:40"), "m") is None
+    assert git("log", "--format=%s").split() == ["root"]     # commit は取り消し、push もしていない
+    monkeypatch.setattr(ra, "now_jst", lambda: _t("15:36"))
+    assert ra.send_race(tmp_path, "rec.json", _t("15:40"), "m") is None   # 始めから近ければ commit もしない
 
 
 def test_post_at() -> None:
@@ -78,6 +111,8 @@ def test_post_at() -> None:
     assert ra.post_at("20261206-chukyo-11", None) is None
     assert ra.post_at("20261206-chukyo-11", "") is None
 
+
+# ------------------------------------------------------------------ 排他
 
 def _hold(lock: str, ready, release) -> None:
     ra.LOCK = Path(lock)
@@ -106,3 +141,8 @@ def test_jobs_never_run_at_the_same_time(tmp_path: Path, monkeypatch: pytest.Mon
         other.join(5)
     with ra.locked():   # 先の作業が終われば取れる
         pass
+
+
+def test_v1_is_not_automated() -> None:
+    """取消を公式に確かめる手段が無いので、scenario-frame/v1 は自動では作らない（rule_v1 §2.4–5）。"""
+    assert "v1" not in ra.COMMANDS

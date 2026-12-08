@@ -70,6 +70,7 @@
 - `{YYYYMMDD}/races/{HHMMSS}.json`：レース一覧の版。取った時刻ごとに1ファイルで、上書きしない。中身は対象レース（`race_key`・netkeiba のレースID・場・R・発走時刻・芝ダ・距離・頭数・クラス）と、一覧の検査の結果。レース名などの文字列は残さない。
 - `{YYYYMMDD}/{race_key}/{pre|close|post1|post2}.json.gz`：1観測1ファイル。上書きしない。gzip の時刻は 0 にしてあり、同じ中身なら同じバイト列になる。
 - `{YYYYMMDD}/runs/{run_id}-{attempt}.json`：workflow の実行ごとの記録（起動のされ方、始まった時刻・終わった時刻、終わり方）。
+- `{YYYYMMDD}/runs/{run_id}-{attempt}.started.json`：実行の始まりの印（始まってすぐに書く）。記録のコミットのメッセージにも `(run {run_id})` を付ける。手元の Mac の自動作業（docs/RACEDAY_AUTO.md）が、今日を対象にした実行が進んでいるかを確かめるのに使う。
 - 取得元のレスポンス本文・URL・リクエスト固有の値は残さない（数値と時刻だけ）。
 
 ## レース一覧の取り直し
