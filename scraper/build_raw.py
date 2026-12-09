@@ -51,7 +51,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from scraper.common import constants
+from scraper.common import constants, leading_api
 from scraper.fetchers import (
     a_race_list,
     b_shutuba,
@@ -158,91 +158,174 @@ def merge_races(existing: list[dict[str, Any]], new: list[dict[str, Any]]) -> li
 
 # ------------------------------------------------------------ D・E（任意）
 
-def fetch_leading_stats(venues: list[str], period: str) -> tuple[dict[str, Any], dict[str, Any]]:
+LEADING_SOURCES = ("jockey", "trainer")   # D（騎手）・E（調教師）
+
+
+def fetch_leading_source(kind: str, period: str, deadline: float | None = None
+                         ) -> tuple[dict[str, Any], dict[str, Any]]:
     """
-    D（騎手リーディング）とE（調教師リーディング）を取得する。
+    D（kind="jockey"）か E（kind="trainer"）のリーディングを1回取る。
 
-    **場別リーディングは存在しない**ため、騎手も全国成績を1回取るだけでよい
-    （OPEN_QUESTIONS B-3）。`venues` は呼び出し側の互換のために受け取るが絞り込みには使わない。
-
-    取得に失敗しても例外を投げずに空マップを返す。人的スコア③は jockey_stats /
+    **場別リーディングは存在しない**ため、騎手も全国成績を取る（OPEN_QUESTIONS B-3）。
+    取得に失敗しても例外を投げずに空の表を返す。人的スコア③は jockey_stats /
     trainer_stats が None でも `logic.human_score` 側で欠損として扱われ、合成スコアの重みが
     再正規化されるのでパイプライン全体は止まらない（取得項目仕様§2.0 原則2「取れなかったらnull」）。
 
-    戻り値: ({venue: {jockey_ref: stats}}, {trainer_ref: stats})
-            騎手側は場別に見えるが、全場に同じ全国成績のマップを入れている
-            （attach_stats の呼び出し側を変えずに済ませるため）
+    戻り値: ({ref: stats}, 取得の記録＝leading_api.fetch_leading の report)
     """
-    jockey_stats: dict[str, Any] = {}
-    trainer_stats: dict[str, Any] = {}
-
+    report: dict[str, Any] = {}
+    fetch = d_jockey_leading.fetch_jockey_leading if kind == "jockey" else e_trainer_leading.fetch_trainer_leading
     try:
-        overall_jockeys = d_jockey_leading.fetch_jockey_leading(period=period)
-        jockey_stats = {venue: overall_jockeys for venue in venues}
+        rows = fetch(period=period, deadline=deadline, report=report)
     except (NotImplementedError, RuntimeError):
-        logger.warning("騎手リーディングを取得できませんでした。jockey_stats は null のまま続行します",
-                       exc_info=True)
-
-    try:
-        trainer_stats = e_trainer_leading.fetch_trainer_leading(period)
-    except (NotImplementedError, RuntimeError):
-        logger.warning("調教師リーディングを取得できませんでした。trainer_stats は null のまま続行します",
-                       exc_info=True)
-
-    return jockey_stats, trainer_stats
+        logger.warning("%sリーディングを取得できませんでした。%s_stats は null のまま続行します",
+                       "騎手" if kind == "jockey" else "調教師", kind, exc_info=True)
+        rows = {}
+        report["complete"] = False
+    return rows, report
 
 
 # リーディング表が途中のページで切れることがある（2026-11-07 13:28 の実行で、調教師は 1 ページ目の
-# 勝利数 26 以上だけ、騎手も一部だけが返り、メインの出走馬の大半で成績が抜けた）。行数が足りなければ
-# 少し待って取り直し、取れた行を合わせる。それでも抜ける人は、同じ週の前の実行の成績で補う（§2.6）。
-LEADING_ATTEMPTS = 3
+# 勝利数 26 以上だけ、騎手も一部だけが返り、メインの出走馬の大半で成績が抜けた。原因は取得元が
+# 20件／100件の2つの形で答えることだった＝leading_api 冒頭の注記）。表ごとに「揃ったか」を
+# 取得部品の記録で判断し、揃った表は取り直さない。揃わない表は少し待って取り直し、
+# それでも揃わなければ取れた行を合わせて使い、抜ける人は同じ週の前の実行の成績で補う（§2.6）。
+LEADING_ATTEMPTS = 3                # 1回の実行で1つの表を取る回数の上限（日付をまたいで数える）
 LEADING_RETRY_SLEEP = 20.0          # 秒。取得元に続けて当たらないよう間を空ける
 LEADING_MIN_ROWS = {"jockey": 30, "trainer": 150}
-LEADING_BASELINE_SHARE = 0.9        # 前の実行の行数のこの割合に届けば足りたとみなす
+LEADING_BASELINE_SHARE = 0.9        # 前の実行の行数のこの割合に届けば「行数は足りる」とみなす（記録用）
+# 1回の実行（全日付）で D/E に使う時間の上限。ジョブの上限は30分、普段の実行は3〜5分（2026-11〜12 の実績）。
+# 正常なら騎手 約90秒・調教師 約20秒で揃う。上限が近づいたら、揃っていない表は取れた分のまま出馬表の取得へ進む
+LEADING_TIME_BUDGET_SEC = 300.0
+
+
+def _now() -> float:
+    return time.monotonic()
 
 
 def _leading_enough(rows: dict[str, int], baseline: dict[str, Any] | None) -> bool:
+    """行数が目安に届いたか（記録用）。目安は最低行数と、前の実行の行数の9割の大きいほう。"""
     for kind, minimum in LEADING_MIN_ROWS.items():
         need = minimum
         prev = (baseline or {}).get(f"{kind}_rows")
         if isinstance(prev, int) and prev > 0:
-            need = max(1, int(prev * LEADING_BASELINE_SHARE))
+            need = max(minimum, int(prev * LEADING_BASELINE_SHARE))
         if rows[kind] < need:
             return False
     return True
 
 
-def complete_leading_stats(venues: list[str], period: str, baseline: dict[str, Any] | None = None
-                           ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    """fetch_leading_stats を、行数が足りるまで最大 LEADING_ATTEMPTS 回呼び、取れた行を合わせる。
+def new_leading_state(period: str, baseline: dict[str, Any] | None = None,
+                      budget_sec: float = LEADING_TIME_BUDGET_SEC) -> dict[str, Any]:
+    """1回の実行（全日付）で共有する D/E の取得の状態。揃った表・取れた行・取った回数・時間の締切を持つ。"""
+    now = _now()
+    return {
+        "period": period, "baseline": baseline, "started": now, "deadline": now + budget_sec,
+        "budget_sec": budget_sec,
+        "complete": {kind: None for kind in LEADING_SOURCES},     # 揃った表（1回の取得で揃ったもの）
+        "union": {kind: {} for kind in LEADING_SOURCES},          # 揃わなかったときに使う、取れた行の和
+        "fetches": {kind: 0 for kind in LEADING_SOURCES},
+        "gave_up": {kind: None for kind in LEADING_SOURCES},      # 取り直しても変わらない止まり方
+        "last": {kind: None for kind in LEADING_SOURCES},         # 最後の取得の記録
+        "attempts": [],
+    }
 
-    baseline: 同じ週の前の実行の collection_report["leading"]（行数の目安）。無ければ LEADING_MIN_ROWS。
-    戻り値: (fetch_leading_stats と同じ形の騎手・調教師のマップ, 取得の記録)
+
+def _fetch_summary(rows: dict[str, Any], report: dict[str, Any]) -> dict[str, Any]:
+    keys = ("complete", "stopped", "total", "total_confirmations", "ranked_rows", "missing_ranks",
+            "rank_conflicts", "requests", "failed_requests", "responses")
+    return {"rows": len(rows), **{k: report[k] for k in keys if k in report}}
+
+
+def leading_report(state: dict[str, Any]) -> dict[str, Any]:
+    """collection_report["leading"]：表ごとの「揃ったか」と、行数の目安、取得の経過。stats の型は変えない。"""
+    tables = _leading_tables(state)
+    rows = {kind: len(tables[kind]) for kind in LEADING_SOURCES}
+    baseline = state["baseline"]
+    sources = {}
+    for kind in LEADING_SOURCES:
+        complete = state["complete"][kind] is not None
+        sources[kind] = {
+            "complete": complete,
+            "rows": rows[kind],
+            "from": "one_fetch" if complete or state["fetches"][kind] <= 1 else "union_of_fetches",
+            "fetches": state["fetches"][kind],
+            "gave_up": state["gave_up"][kind],
+            "last_fetch": state["last"][kind],
+        }
+    return {
+        "period": state["period"],
+        "jockey_rows": rows["jockey"], "trainer_rows": rows["trainer"],
+        "complete": all(src["complete"] for src in sources.values()),
+        "rows_enough": _leading_enough(rows, baseline),
+        "sources": sources,
+        "attempts": state["attempts"],
+        "baseline": {k: (baseline or {}).get(f"{k}_rows") for k in LEADING_MIN_ROWS},
+        "time_budget_sec": state["budget_sec"],
+        "elapsed_sec": round(_now() - state["started"], 1),
+    }
+
+
+def _leading_tables(state: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {kind: state["complete"][kind] if state["complete"][kind] is not None else state["union"][kind]
+            for kind in LEADING_SOURCES}
+
+
+def complete_leading_stats(venues: list[str], period: str, baseline: dict[str, Any] | None = None, *,
+                           state: dict[str, Any] | None = None
+                           ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """D/E を、表ごとに揃うまで（1回の実行で最大 LEADING_ATTEMPTS 回・時間の上限まで）取る。
+
+    - 揃った表（取得部品が complete と言ったもの）は取り直さない。日付をまたいでも使い回す（state）
+    - 揃わない表は、時間が残っていれば少し待って取り直す。通信の失敗が続いた・表の作りが変わったときは、
+      その実行では取り直さない（取得元を休ませる／取り直しても変わらない）
+    - 揃わないまま終わった表は、取れた行の和を使い、記録では complete=false のままにする
+
+    baseline: 同じ週の前の実行の collection_report["leading"]（行数の目安。記録用）。
+    state: new_leading_state() で作った、1回の実行で共有する状態。無ければここで作る。
+    戻り値: ({venue: {jockey_ref: stats}}（全場に同じ全国成績）, {trainer_ref: stats}, 取得の記録)
     """
-    jockeys: dict[str, Any] = {}
-    trainers: dict[str, Any] = {}
-    attempts = []
-    for i in range(LEADING_ATTEMPTS):
-        by_venue, trainer = fetch_leading_stats(venues, period)
-        overall = next(iter(by_venue.values()), {}) if by_venue else {}
-        jockeys.update(overall)
-        trainers.update(trainer)
-        attempts.append({"jockey_rows": len(overall), "trainer_rows": len(trainer)})
-        rows = {"jockey": len(jockeys), "trainer": len(trainers)}
-        if _leading_enough(rows, baseline):
+    state = state if state is not None else new_leading_state(period, baseline)
+    deadline = state["deadline"]
+    for _ in range(LEADING_ATTEMPTS):
+        pending = [kind for kind in LEADING_SOURCES
+                   if state["complete"][kind] is None and state["gave_up"][kind] is None
+                   and state["fetches"][kind] < LEADING_ATTEMPTS]
+        if not pending:
             break
-        if i + 1 < LEADING_ATTEMPTS:
-            logger.warning("リーディングの行数が足りません（騎手 %d・調教師 %d）。%.0f 秒後に取り直します（%d/%d）",
-                           rows["jockey"], rows["trainer"], LEADING_RETRY_SLEEP, i + 2, LEADING_ATTEMPTS)
+        if state["attempts"]:
+            if _now() + LEADING_RETRY_SLEEP + leading_api.REQUEST_RESERVE_SEC > deadline:
+                state["attempts"].append({kind: {"skipped": "time_budget"} for kind in pending})
+                logger.warning("リーディングの時間の上限（%.0f 秒）に近いので、取り直さずに進みます（揃っていない表：%s）",
+                               state["budget_sec"], ", ".join(pending))
+                break
+            logger.warning("揃っていないリーディングがあります（%s）。%.0f 秒後に取り直します",
+                           ", ".join(pending), LEADING_RETRY_SLEEP)
             time.sleep(LEADING_RETRY_SLEEP)
-    rows = {"jockey": len(jockeys), "trainer": len(trainers)}
-    report = {"period": period, "jockey_rows": rows["jockey"], "trainer_rows": rows["trainer"],
-              "attempts": attempts, "complete": _leading_enough(rows, baseline),
-              "baseline": {k: (baseline or {}).get(f"{k}_rows") for k in LEADING_MIN_ROWS}}
+        attempt: dict[str, Any] = {}
+        for kind in pending:
+            if _now() + leading_api.REQUEST_RESERVE_SEC > deadline:
+                attempt[kind] = {"skipped": "time_budget"}
+                continue
+            rows, report = fetch_leading_source(kind, period, deadline)
+            state["fetches"][kind] += 1
+            state["union"][kind].update(rows)
+            state["last"][kind] = _fetch_summary(rows, report)
+            attempt[kind] = state["last"][kind]
+            if report.get("complete"):
+                state["complete"][kind] = rows
+            elif report.get("stopped") in ("consecutive_failures", "no_rank"):
+                state["gave_up"][kind] = report["stopped"]
+        state["attempts"].append(attempt)
+        if all(isinstance(a, dict) and a.get("skipped") for a in attempt.values()):
+            break
+
+    report = leading_report(state)
     if not report["complete"]:
-        logger.warning("リーディングの行数が %d 回取っても足りません（騎手 %d・調教師 %d）。前の実行の成績で補います",
-                       LEADING_ATTEMPTS, rows["jockey"], rows["trainer"])
-    return {venue: jockeys for venue in venues}, trainers, report
+        logger.warning("揃わなかったリーディングがあります（騎手 %d 行・調教師 %d 行）。取れた行と前の実行の成績で補います",
+                       report["jockey_rows"], report["trainer_rows"])
+    tables = _leading_tables(state)
+    return {venue: tables["jockey"] for venue in venues}, tables["trainer"], report
 
 
 def previous_stats(existing_races: list[dict[str, Any]], period: str) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -412,6 +495,11 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
         "failed": [],
     }
 
+    # D/E は1回の実行（全日付）で共有する：揃った表は次の日付でも使い回し、時間の上限も全日付で1つ
+    leading_state = new_leading_state(period, previous_report.get("leading"))
+    # 出走者ごとに、成績が今回の表から付いたか・前の実行から補ったか・付かなかったかを数える
+    entry_counts = {kind: {"entries": 0, "from_table": 0, "carried": 0, "missing": 0} for kind in LEADING_SOURCES}
+
     for date_str in dates:
         try:
             list_entries = a_race_list.fetch_race_list(date_str)
@@ -435,10 +523,8 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
                     len(targets), ", ".join(f"{e.venue}{e.race_no}R" for e in targets))
 
         venues = sorted({e.venue for e in targets})
-        jockey_stats, trainer_stats, leading = complete_leading_stats(
-            venues, period, baseline=previous_report.get("leading"))
-        collection_report["leading"] = leading
-        leading["carried_forward"] = {"jockey": 0, "trainer": 0}
+        jockey_stats, trainer_stats, collection_report["leading"] = complete_leading_stats(
+            venues, period, state=leading_state)
 
         for list_entry in targets:
             try:
@@ -455,8 +541,13 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
                 })
                 continue
             attach_stats(race, jockey_stats, trainer_stats)
+            for kind in LEADING_SOURCES:
+                entry_counts[kind]["entries"] += len(race.get("entries", []))
+                entry_counts[kind]["from_table"] += sum(1 for e in race.get("entries", []) if e.get(f"{kind}_stats"))
             for person, n in carry_forward_stats(race, prev_jockeys, prev_trainers, prev_fetched_at).items():
-                leading["carried_forward"][person] += n
+                entry_counts[person]["carried"] += n
+            for kind in LEADING_SOURCES:
+                entry_counts[kind]["missing"] += sum(1 for e in race.get("entries", []) if not e.get(f"{kind}_stats"))
             races.append(race)
             collection_report["built"].append({
                 "date": date_str,
@@ -465,6 +556,10 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
                 "source_ref": list_entry.source_ref,
                 "race_id": race.get("id"),
             })
+
+    if "leading" in collection_report:
+        collection_report["leading"]["entries"] = entry_counts
+        collection_report["leading"]["carried_forward"] = {k: v["carried"] for k, v in entry_counts.items()}
 
     return {
         "fetched_at": datetime.datetime.now(JST).isoformat(timespec="seconds"),

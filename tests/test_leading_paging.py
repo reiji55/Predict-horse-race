@@ -3,7 +3,8 @@ D/E リーディングの取り方（順位で抜けを数えながらページ�
 
 取得元はリクエストごとに「20件の形」か「100件の形」で答え、その形で範囲外のページには
 エラーページを返す（2026-12-09 に確認。scraper/common/leading_api.py 冒頭の注記）。
-ここではその振る舞いをまねる偽の取得元を作り、どんな順で形が来ても全員が揃うことを確かめる。
+ここではその振る舞いをまねる偽の取得元を作り、どんな順で形が来ても全員が揃うこと、
+そして「揃った」と言ってよい根拠が無いときに complete にしないことを確かめる。
 """
 from __future__ import annotations
 
@@ -19,49 +20,77 @@ from scraper.common import leading_api
 
 ERROR_PAGE = ('<!DOCTYPE html><html><head><meta charset="utf-8" />'
               '<title>error - netkeiba.com - </title></head><body>エラー</body></html>')
+MAINTENANCE_PAGE = '<!DOCTYPE html><html><head><title>メンテナンス中</title></head><body>しばらくお待ちください</body></html>'
 
 
-def _row(rank: int, *, with_rank: bool = True) -> str:
+def _row(rank: int | None, ref: int | None = None, *, wins: bool = True) -> str:
     """実際の返事と同じ作り（順位の番号はコメントの中にも写しがある・所属は Barn02）。"""
-    num = f"<span class=\"ContentsBoxRanking_Num{rank:03d}\"><span>{rank}</span></span>"
-    thumb = (f"<!--div class=\"PhotoThumb_01 Square\">{num}</div-->"
-             f"<div class=\"PhotoThumb_01 Square\">{num}</div>") if with_rank else ""
-    wins = max(0, 200 - rank)
-    return (f"<li><a href=\"https://db.sp.netkeiba.com/jockey/{rank:05d}/\" class=\"LinkBox_01\">"
+    ref = rank if ref is None else ref
+    thumb = ""
+    if rank is not None:
+        num = f"<span class=\"ContentsBoxRanking_Num{rank:03d}\"><span>{rank}</span></span>"
+        thumb = (f"<!--div class=\"PhotoThumb_01 Square\">{num}</div-->"
+                 f"<div class=\"PhotoThumb_01 Square\">{num}</div>")
+    win_text = f"<p>{max(0, 200 - ref)}勝</p>" if wins else "<p>-</p>"
+    return (f"<li><a href=\"https://db.sp.netkeiba.com/jockey/{ref:05d}/\" class=\"LinkBox_01\">"
             f"<div class=\"LinkBox_Item01\">{thumb}</div>"
-            f"<div class=\"LinkBox_Item02\"><h2><span class=\"Barn02\">美浦</span>騎手{rank}</h2>"
-            f"<div class=\"List_TextBox\"><p>{wins}勝</p><p>勝率：10.0%&nbsp;連対率：20.0%</p></div>"
+            f"<div class=\"LinkBox_Item02\"><h2><span class=\"Barn02\">美浦</span>騎手{ref}</h2>"
+            f"<div class=\"List_TextBox\">{win_text}<p>勝率：10.0%&nbsp;連対率：20.0%</p></div>"
             f"</div></a></li>")
 
 
 class FakeSource:
-    """page を受けて、modes の順（尽きたら乱数）に20件／100件の形で答える偽の取得元。"""
+    """page を受けて、modes の順（尽きたら乱数）に20件／100件の形で答える偽の取得元。
+
+    order: 順位→人（ref）の並び。取得の途中で順位が動く場合は reorder_after で差し替える。
+    override: n回目（0始まり）の返事を差し替える {n: html}。
+    """
 
     def __init__(self, total: int, modes: list[int] | None = None, seed: int = 0,
-                 with_rank: bool = True) -> None:
-        self.total = total
+                 override: dict[int, str] | None = None,
+                 reorder_after: tuple[int, list[int]] | None = None,
+                 row=_row) -> None:
+        self.order = list(range(1, total + 1))
         self.modes = list(modes or [])
         self.rng = random.Random(seed)
-        self.with_rank = with_rank
+        self.override = dict(override or {})
+        self.reorder_after = reorder_after
+        self.row = row
         self.calls: list[tuple[int, int]] = []
 
-    def __call__(self, category, year, *, bel="", sort_key="win", limit=100, page=1) -> str:
+    def __call__(self, category, year, *, bel="", sort_key="win", limit=100, page=1, deadline=None) -> str:
+        n = len(self.calls)
+        if self.reorder_after and n == self.reorder_after[0]:
+            self.order = self.reorder_after[1]
         size = self.modes.pop(0) if self.modes else self.rng.choice((20, 100))
         self.calls.append((page, size))
+        if n in self.override:
+            return self.override[n]
         first = (page - 1) * size + 1
-        if first > self.total:
+        if first > len(self.order):
             return ERROR_PAGE
-        last = min(self.total, page * size)
-        return "\n".join(_row(r, with_rank=self.with_rank) for r in range(first, last + 1))
+        last = min(len(self.order), page * size)
+        return "\n".join(self.row(r, self.order[r - 1]) for r in range(first, last + 1))
 
 
 @pytest.fixture
 def source(monkeypatch):
-    def install(fake: FakeSource) -> FakeSource:
+    def install(fake):
         monkeypatch.setattr(leading_api, "fetch_leading_html", fake)
         return fake
     return install
 
+
+def _fetch(**kwargs):
+    report: dict = {}
+    try:
+        stats = leading_api.fetch_leading("jockey", "2026", report=report, **kwargs)
+    except RuntimeError:
+        stats = None
+    return stats, report
+
+
+# --- 1つの返事の読み方 ------------------------------------------------------
 
 def test_parse_reads_rank_and_both_barn_markups():
     """順位はコメントの写しではなく本体から読み、所属は Barn02 でも名前から外す。"""
@@ -75,62 +104,230 @@ def test_parse_reads_rank_and_both_barn_markups():
 
 def test_error_page_is_recognized():
     assert leading_api.is_error_page(ERROR_PAGE)
+    assert not leading_api.is_error_page(MAINTENANCE_PAGE)
     assert not leading_api.is_error_page(_row(1))
     assert not leading_api.is_error_page("")
 
 
+@pytest.mark.parametrize("html,page,kind", [
+    ("\n".join(_row(r) for r in range(1, 21)), 1, leading_api.PAGE_OK),
+    ("\n".join(_row(r) for r in range(101, 185)), 2, leading_api.PAGE_OK),       # 100件の形の2ページ目
+    (ERROR_PAGE, 3, leading_api.PAGE_ERROR),
+    ("", 2, leading_api.PAGE_UNKNOWN),                                            # 空の返事
+    (MAINTENANCE_PAGE, 2, leading_api.PAGE_UNKNOWN),                              # 見知らぬHTML
+    ("<li><p>広告</p></li>", 2, leading_api.PAGE_UNKNOWN),                       # 人の行が無い断片
+    ("\n".join(_row(r) for r in range(1, 20)) + _row(20, wins=False), 1, leading_api.PAGE_PARTIAL),
+    ("\n".join(_row(r) for r in range(1, 20)) + "<li><a href='/jockey/'>?</a></li>", 1, leading_api.PAGE_OK),
+    ("\n".join(_row(r) for r in (1, 2, 4, 5)), 1, leading_api.PAGE_INCONSISTENT),   # 順位の飛び
+    ("\n".join(_row(r) for r in (1, 2, 2, 3)), 1, leading_api.PAGE_INCONSISTENT),   # 順位の重複
+    (_row(1) + _row(2, ref=1), 1, leading_api.PAGE_INCONSISTENT),                   # 同じ人が2つの順位
+    ("\n".join(_row(r) for r in range(41, 61)), 2, leading_api.PAGE_INCONSISTENT),  # 頼んだページの範囲と違う
+    ("\n".join(_row(r) for r in range(2, 21)), 1, leading_api.PAGE_INCONSISTENT),   # 範囲の頭が欠けている
+    (_row(1) + _row(None, 2), 1, leading_api.PAGE_NO_RANK),
+])
+def test_read_page_kinds(html, page, kind):
+    assert leading_api._read_page(html, page, "2026")["kind"] == kind
+
+
+def test_short_page_is_judged_only_on_a_clean_table():
+    clean = leading_api._read_page("\n".join(_row(r) for r in range(181, 185)), 10, "2026")
+    assert clean["kind"] == leading_api.PAGE_OK and clean["short"]
+    partial = leading_api._read_page("\n".join(_row(r) for r in range(1, 20)) + _row(20, wins=False), 1, "2026")
+    assert partial["kind"] == leading_api.PAGE_PARTIAL and "short" not in partial
+    full = leading_api._read_page("\n".join(_row(r) for r in range(1, 21)), 1, "2026")
+    assert not full["short"]             # page=1 で20人ちょうどは満杯扱い（どちらの形か決まらない）
+
+
+# --- 揃うこと ---------------------------------------------------------------
+
 def test_error_pages_and_mixed_forms_do_not_cut_the_table(source):
     """1・2ページ目は20件の形、3ページ目に100件の形が来てエラー。以前はここで打ち切って40人だった。"""
     fake = source(FakeSource(184, modes=[20, 20, 100, 20, 100]))
-    report: dict = {}
-    stats = leading_api.fetch_leading("jockey", "2026", report=report)
+    stats, report = _fetch()
     assert len(stats) == 184
     assert report["complete"] and report["total"] == 184 and report["missing_ranks"] == []
+    assert report["total_confirmations"] >= leading_api.CONFIRM_SHORT_PAGES
     assert fake.calls[:3] == [(1, 20), (2, 20), (3, 100)]
-    assert report["error_pages"] >= 1
+    assert report["responses"]["error"] >= 1
     assert len(fake.calls) == report["requests"]
 
 
-@pytest.mark.parametrize("total", [184, 233, 120, 61, 7])
+@pytest.mark.parametrize("total", [184, 233, 220, 120, 61, 7])
 @pytest.mark.parametrize("seed", range(20))
 def test_any_order_of_forms_collects_everyone(source, total, seed):
-    """どちらの形がどの順で来ても、上限の回数の中で全員が揃う。"""
+    """どちらの形がどの順で来ても、上限の回数の中で全員が揃い、人数の根拠も2回そろう。"""
     source(FakeSource(total, seed=seed))
-    report: dict = {}
-    stats = leading_api.fetch_leading("jockey", "2026", report=report)
+    stats, report = _fetch()
     assert len(stats) == total, report
-    assert report["complete"] and report["total"] == total
+    assert report["complete"] and report["total"] == total, report
     assert report["requests"] <= leading_api.MAX_REQUESTS
 
 
-def test_always_large_form_finishes_in_two_requests(source):
-    fake = source(FakeSource(184, modes=[100] * 10))
-    stats = leading_api.fetch_leading("jockey", "2026")
-    assert len(stats) == 184
-    assert fake.calls == [(1, 100), (6, 100), (2, 100)]   # 101位を含む page=6 はエラー、page=2 で残りが揃う
+class StreakySource(FakeSource):
+    """同じ形がしばらく続く取得元（2026-12-09 に見た振る舞い）。形は1〜8回ごとに入れ替わる。"""
 
+    def __init__(self, total: int, seed: int) -> None:
+        rng = random.Random(seed)
+        modes, size = [], rng.choice((20, 100))
+        while len(modes) < 200:
+            modes += [size] * rng.randint(1, 8)
+            size = 120 - size
+        super().__init__(total, modes=modes, seed=seed)
+
+
+@pytest.mark.parametrize("total", [184, 233, 220, 61])
+@pytest.mark.parametrize("seed", range(20))
+def test_streaks_of_the_same_form_still_collect_everyone(source, total, seed):
+    fake = source(StreakySource(total, seed))
+    stats, report = _fetch()
+    assert len(stats) == total and report["complete"], report
+    assert len(fake.calls) <= 25
+
+
+@pytest.mark.parametrize("total", [100, 200])
+@pytest.mark.parametrize("seed", range(5))
+def test_exact_multiple_of_both_forms_stays_unknown(source, total, seed):
+    """人数が20でも100でも割り切れると、満杯でない最終ページが無い＝人数の根拠が無い。全員取れても complete にしない。"""
+    source(FakeSource(total, seed=seed))
+    stats, report = _fetch()
+    assert len(stats) == total
+    assert report["total"] is None and not report["complete"]
+
+
+def test_always_large_form_confirms_the_last_page(source):
+    fake = source(FakeSource(184, modes=[100] * 10))
+    stats, report = _fetch()
+    assert len(stats) == 184 and report["complete"]
+    # 1〜100位が100件の形で来たので、101位は100件の形の番号 page=2 で頼み、もう一度 page=2 で人数を確かめる
+    assert fake.calls == [(1, 100), (2, 100), (2, 100)]
+
+
+# --- 「揃った」と言わないこと（レビュー必須1） -------------------------------------
+
+@pytest.mark.parametrize("broken", ["", MAINTENANCE_PAGE, "<li><p>広告</p></li>"])
+def test_empty_or_unknown_response_is_not_the_end(source, broken):
+    """page1 は20人で正常、page2 が空・見知らぬHTML。以前はここで「20人で全員」と言えた。"""
+    fake = source(FakeSource(184, modes=[20, 20, 20, 20], override={1: broken}))
+    stats, report = _fetch()
+    assert fake.calls[1][0] == 2
+    assert len(stats) == 184 and report["complete"] and report["total"] == 184
+    assert report["responses"]["unknown"] == 1
+
+
+def test_unparseable_last_row_is_not_a_short_page(source):
+    """page1 の最後の1人が解析できず1〜19位だけ読めた。以前は「19人で全員」と言えた。"""
+    def row(rank, ref):
+        return _row(rank, ref, wins=rank != 20)
+    source(FakeSource(184, seed=3, row=row))
+    stats, report = _fetch()
+    assert not report["complete"]
+    assert report["total"] == 184 and report["missing_ranks"] == [[20, 20]]
+    assert len(stats) == 183 and report["responses"]["partial"] >= 1
+
+
+def test_one_bad_response_then_clean_ones_still_completes(source):
+    broken = "\n".join(_row(r) for r in range(1, 20)) + _row(20, wins=False)
+    source(FakeSource(184, seed=4, override={0: broken}))
+    stats, report = _fetch()
+    assert report["complete"] and len(stats) == 184
+
+
+def test_inconsistent_ranks_are_not_used(source):
+    """順位が飛んだ返事（41位が抜けた 21〜41位）は使わず、取り直す。"""
+    gap = "\n".join(_row(r) for r in [*range(21, 41), 42])
+    source(FakeSource(184, modes=[20, 20], seed=5, override={1: gap}))
+    stats, report = _fetch()
+    assert report["responses"]["inconsistent"] == 1
+    assert report["complete"] and len(stats) == 184
+
+
+def test_short_pages_that_disagree_reset_the_confirmation(source):
+    """取得の途中で人数が変わった（184→185）。食い違いとして記録し、complete にしない。"""
+    fake = FakeSource(184, modes=[100, 100, 100, 100, 100, 100], seed=6)
+    original = fake.__call__
+
+    def grow(*args, **kwargs):
+        if len(fake.calls) == 2:              # 1〜100位・101〜184位のあと、確かめに行ったら185人に
+            fake.order = list(range(1, 186))
+        return original(*args, **kwargs)
+    source(grow)
+    stats, report = _fetch()
+    assert report["rank_conflicts"] >= 1 and not report["complete"]
+    assert report["total"] == 185 and len(stats) == 185
+
+
+# --- 順位と人の対応（レビュー必須2） -------------------------------------------
+
+def test_rank_move_during_fetch_is_not_complete(source):
+    """page1=1〜100位のあとで順位が動き、101位に（前の）100位の人が来た。別の人が取れていない。"""
+    moved = list(range(1, 185))
+    moved[99], moved[100] = 101, 100          # 100位と101位が入れ替わった
+    fake = source(FakeSource(184, modes=[100] * 10, reorder_after=(1, moved)))
+    stats, report = _fetch()
+    assert report["rank_conflicts"] >= 1
+    assert not report["complete"]
+    assert len(stats) == 184                  # 入れ替わった2人とも成績は取れている（新しい順位で取り直した）
+    assert report["ranked_rows"] == 184 and report["missing_ranks"] == []
+    assert len(fake.calls) >= 3
+
+
+def test_same_rank_different_person_is_a_conflict(source):
+    """1〜20位を取ったあとで5位が別の人に替わり、100件の形の page=1 でそれが見えた。"""
+    other = list(range(1, 185))
+    other[4] = 999                            # 999 は前の表に居ない人
+    source(FakeSource(184, modes=[20] + [100] * 30, reorder_after=(1, other)))
+    stats, report = _fetch()
+    assert report["rank_conflicts"] >= 1 and not report["complete"]
+    assert len(stats) == 185                  # 5位から外れた人の成績も残る（順位は分からないので complete にしない）
+    # 取得の途中で順位が動いても、どのページも二度と見なければ食い違いは見えない（時点の同期はこのPRの外）
+
+
+# --- 止まり方（上限・時間・通信の失敗・表の作りの変化） ------------------------------
 
 def test_request_budget_is_respected_and_reported(source):
     fake = source(FakeSource(184, seed=1))
-    report: dict = {}
-    stats = leading_api.fetch_leading("jockey", "2026", max_requests=3, report=report)
+    stats, report = _fetch(max_requests=3)
     assert len(fake.calls) == 3
-    assert not report["complete"]
+    assert not report["complete"] and report["stopped"] == "request_limit"
     assert len(stats) == report["rows"] > 0
 
 
+def test_deadline_stops_before_a_request_that_could_overrun(source, monkeypatch):
+    clock = {"t": 0.0}
+    fake = FakeSource(184, modes=[20] * 30)
+
+    def slow(*args, **kwargs):
+        clock["t"] += 10.0                    # 1回10秒かかる取得元
+        return fake(*args, **kwargs)
+    source(slow)
+    monkeypatch.setattr(leading_api, "_now", lambda: clock["t"])
+    stats, report = _fetch(deadline=60.0)
+    assert report["stopped"] == "time_budget" and not report["complete"]
+    # 頼む前に「1回の最長（20秒）が締切までに収まるか」を見るので、締切を越えて頼まない
+    assert clock["t"] <= 60.0 and len(fake.calls) == 5
+
+
+def test_consecutive_failures_stop_early(source):
+    calls = []
+
+    def down(*args, **kwargs):
+        calls.append(1)
+        raise RuntimeError("通信断")
+    source(down)
+    stats, report = _fetch()
+    assert stats is None                      # 1行も取れなければ RuntimeError（呼び出し側が欠損として続ける）
+    assert report["stopped"] == "consecutive_failures" and len(calls) == leading_api.MAX_CONSECUTIVE_FAILURES
+
+
 def test_nothing_but_errors_raises(source):
-    def always_error(*args, **kwargs):
-        return ERROR_PAGE
-    source(always_error)
-    with pytest.raises(RuntimeError):
-        leading_api.fetch_leading("jockey", "2026")
+    source(lambda *args, **kwargs: ERROR_PAGE)
+    stats, report = _fetch()
+    assert stats is None and report["stopped"] == "pages_exhausted" and not report["complete"]
 
 
 def test_rows_without_rank_stop_and_keep_what_was_read(source):
-    """順位の番号が無い＝表の作りが変わった。抜けを数えられないので、取れた分で止める（頼み続けない）。"""
-    fake = source(FakeSource(184, modes=[20] * 10, with_rank=False))
-    report: dict = {}
-    stats = leading_api.fetch_leading("jockey", "2026", report=report)
+    """順位の番号が無い＝表の作りが変わった。抜けを数えられないので、取れた分で止め、complete にしない。"""
+    fake = source(FakeSource(184, modes=[20] * 10, row=lambda rank, ref: _row(None, ref)))
+    stats, report = _fetch()
     assert len(stats) == 20 and len(fake.calls) == 1
-    assert not report["complete"]
+    assert not report["complete"] and report["stopped"] == "no_rank"
