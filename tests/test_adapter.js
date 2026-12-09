@@ -386,6 +386,62 @@ tests.test_manual_chappy_appears_in_character_stats_but_not_overall = () => {
   assert.strictEqual(stats.races, 1);
 };
 
+// ------------------------------------------------------------------ 取消・除外の返還（PR #62）
+const refundResults = read("tests/fixtures/refund_results.json");
+
+tests.test_refunds_match_the_python_summary = () => {
+  // tests/test_build_results.py の test_ui_fixture_summary_matches_adapter と同じ数（同じ fixture）
+  const stats = adapter.toStats(refundResults, { races: [] });
+  const byId = Object.fromEntries(stats.chars.map((c) => [c.id, c]));
+  assert.strictEqual(byId.kei.rec, "0/2的中・返還1");      // 部分返還は通常のカード、全額返還は分母に入れない
+  assert.strictEqual(byId.tetsu.rec, "0/0的中・見送り1・返還1");
+  assert.strictEqual(byId.tetsu.hit, 0);
+  assert.strictEqual(byId.gen.rec, "1/2的中");               // 旧データ（refund 無し）の外れはそのまま
+  assert.strictEqual(byId.kei.stake, "300円");               // 返還後の実質の購入額 (100 + 500) / 2
+  assert.strictEqual(stats.bought, "1,600円");               // 100 + 500 + 500 + 500
+  assert.strictEqual(stats.paid, "1,600円");
+  assert.strictEqual(stats.races, 3);
+};
+
+tests.test_refunds_are_not_shown_as_misses = () => {
+  const races = adapter.toRaces({ races: [] }, {}, refundResults);
+  const partial = races.find((r) => r.id === "20261128-kyoto-11");
+  assert.strictEqual(partial.result_status, "hit");
+  assert.strictEqual(partial.result_refund, 900);
+  const kei = partial.cards.find((c) => c.char === "kei");
+  assert.deepStrictEqual(kei.bets.map((b) => !!b.refunded), [true, true, false, true]);
+  assert.deepStrictEqual(kei.settled, { hit: false, spent: 100, payout: 0, refund: 400, balance: -100 });
+  const tetsu = partial.cards.find((c) => c.char === "tetsu");
+  assert.deepStrictEqual(tetsu.settled, { hit: false, spent: 0, payout: 0, refund: 500, balance: 0 });
+
+  const allRefunded = races.find((r) => r.id === "20261130-kyoto-11");
+  assert.strictEqual(allRefunded.result_status, "refunded");    // 不的中（miss）と区別する
+  assert.strictEqual(allRefunded.result_balance, 0);
+
+  const old = races.find((r) => r.id === "20261129-kyoto-11");
+  assert.strictEqual(old.result_status, "miss");
+  assert.ok(old.cards.every((c) => c.bets.every((b) => !("refunded" in b))));
+
+  const history = adapter.toStats(refundResults, { races: [] }).history;
+  assert.strictEqual(history[0].meta, "月曜・取消で全額返還");
+  assert.strictEqual(history[2].meta, "土曜・源さん が的中（返還 900円）");
+  assert.strictEqual(history[2].pay, "+1,000円");
+};
+
+tests.test_race_list_from_predictions_marks_refunded_bets = () => {
+  const pred = JSON.parse(JSON.stringify(predictions));
+  const race = pred.races[0];
+  const settledResults = JSON.parse(JSON.stringify(results));
+  const target = settledResults.results.find((r) => r.race_id === race.id);
+  const card = target.cards[0];
+  card.bets[0].refunded = true;
+  card.refund = card.bets[0].amt;
+  const view = adapter.toRaces(pred, comments, settledResults).find((r) => r.id === race.id);
+  const viewCard = view.cards.find((c) => c.char === card.char);
+  assert.strictEqual(viewCard.bets.filter((b) => b.refunded === true).length, 1);
+  assert.strictEqual(viewCard.settled.refund, card.bets[0].amt);
+};
+
 let passed = 0;
 for (const [name, fn] of Object.entries(tests)) {
   fn();

@@ -400,3 +400,16 @@ def test_summary_leaves_refunds_out_of_spending_and_hit_rate():
     assert summary["by_type"]["ワイド"]["bets"] == 1 and "馬連" not in summary["by_type"]
     # 凍結時の人気馬が取消になったベンチマークは、購入にも的中率にも入れない
     assert summary["market"]["races"] == 0 and summary["market"]["refunded"] == 1
+
+
+def test_ui_fixture_summary_matches_adapter():
+    """UI（docs/ui/adapter.js の toStats）と同じ fixture で同じ分母・収支になる（tests/test_adapter.js と対）。"""
+    fixture = json.loads((ROOT / "tests" / "fixtures" / "refund_results.json").read_text(encoding="utf-8"))
+    summary = build_results.summarize(fixture)
+    kei, tetsu, gen = (summary["by_char"][c] for c in ("kei", "tetsu", "gen"))
+    assert (kei["hits"], kei["cards"], kei.get("refunded")) == (0, 2, 1)
+    assert (tetsu["hits"], tetsu["cards"], tetsu["passes"], tetsu.get("refunded")) == (0, 0, 1, 1)
+    assert (gen["hits"], gen["cards"]) == (1, 2)
+    assert kei["spent"] == 600
+    assert summary["overall"]["spent"] == 1600 and summary["overall"]["payout"] == 1600
+    assert summary["overall"]["races"] == 3

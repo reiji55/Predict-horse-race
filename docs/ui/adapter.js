@@ -130,27 +130,45 @@
           bets[betKey(bet)] = bet;
         });
         byChar[card.char] = {
-          hit: !!card.hit, spent: card.spent, payout: card.payout, bets: bets,
+          hit: !!card.hit, spent: card.spent, payout: card.payout, refund: Number(card.refund || 0), bets: bets,
         };
       });
     });
     return index;
   }
 
+  /**
+   * 取消・除外で全額返還になったカード（results.json の spent が 0 で refund がある）。
+   * 買っていないのと同じなので、外れとして数えず、的中率の分母にも入れない（build_results.summarize と同じ）。
+   */
+  function isFullyRefunded(card) {
+    return !Number(card.spent || 0) && Number(card.refund || 0) > 0;
+  }
+
+  /** レースの結果の状態：的中あり / 全部返還（買ったカードが全部返還）/ 不的中。 */
+  function raceResultStatus(payout, spent, refund) {
+    if (payout > 0) return "hit";
+    if (spent === 0 && refund > 0) return "refunded";
+    return "miss";
+  }
+
   /** レース一覧用の確定結果サマリ。結果未取得レースは index に存在しない。 */
   function resultSummaryIndex(results) {
     var index = {};
     ((results || {}).results || []).forEach(function (race) {
-      var spent = 0, payout = 0, hitChars = [];
+      var spent = 0, payout = 0, refund = 0, hitChars = [];
       (race.cards || []).forEach(function (card) {
         if (card.action === "pass") return;
         spent += Number(card.spent || 0);
         payout += Number(card.payout || 0);
+        refund += Number(card.refund || 0);
         if (card.hit) hitChars.push(CHAR_LABEL[card.char] || card.char);
       });
       index[race.race_id] = {
         settled: true,
         hit: payout > 0,
+        status: raceResultStatus(payout, spent, refund),
+        refund: refund,
         spent: spent,
         payout: payout,
         balance: payout - spent,
@@ -165,11 +183,12 @@
     var meta = result.meta || {};
     var marks = meta.marks || [];
     var waku = wakuByNum(marks);
-    var spent = 0, payout = 0, hitChars = [];
+    var spent = 0, payout = 0, refund = 0, hitChars = [];
     (result.cards || []).forEach(function (card) {
       if (card.action === "pass") return;
       spent += Number(card.spent || 0);
       payout += Number(card.payout || 0);
+      refund += Number(card.refund || 0);
       if (card.hit) hitChars.push(CHAR_LABEL[card.char] || card.char);
     });
 
@@ -188,9 +207,10 @@
       legendary: !!meta.legendary,
       status: meta.status || (result.evaluation_scope === "manual_chat" ? "manual_record" : "settled"),
       status_note: meta.status_note || result.record_note || "",
-      result_status: payout > 0 ? "hit" : "miss",
+      result_status: raceResultStatus(payout, spent, refund),
       result_payout: payout,
       result_spent: spent,
+      result_refund: refund,
       result_balance: payout - spent,
       result_hit_chars: hitChars,
       result_finish: (result.finish || []).slice(0, 3).map(function (num) {
@@ -208,18 +228,21 @@
           range: "—",
           total: Number(card.spent || 0),
           bets: (card.bets || []).map(function (bet) {
-            return {
+            var row = {
               type: bet.type,
               h: (bet.horses || []).map(function (num) { return [waku[num] || 0, num]; }),
               amt: bet.amt,
               won: !!bet.hit,
               payout: Number(bet.payout || 0),
             };
+            if (bet.refunded) row.refunded = true;
+            return row;
           }),
           settled: card.action === "pass" ? null : {
             hit: !!card.hit,
             spent: Number(card.spent || 0),
             payout: Number(card.payout || 0),
+            refund: Number(card.refund || 0),
             balance: Number(card.payout || 0) - Number(card.spent || 0),
           },
           say: card.say || "",
@@ -264,9 +287,10 @@
         legendary: !!race.legendary,
         status: race.status || null,
         status_note: race.status_note || "",
-        result_status: resultSummary ? (resultSummary.hit ? "hit" : "miss") : null,
+        result_status: resultSummary ? resultSummary.status : null,
         result_payout: resultSummary ? resultSummary.payout : null,
         result_spent: resultSummary ? resultSummary.spent : null,
+        result_refund: resultSummary ? resultSummary.refund : null,
         result_balance: resultSummary ? resultSummary.balance : null,
         result_hit_chars: resultSummary ? resultSummary.hit_chars : [],
         result_finish: resultSummary ? resultSummary.finish.map(function (num) {
@@ -289,7 +313,7 @@
             total: card.total,
             bets: (card.bets || []).map(function (bet) {
               var done = cardSettled ? cardSettled.bets[betKey(bet)] : null;
-              return {
+              var row = {
                 type: bet.type,
                 h: bet.horses.map(function (num) { return [waku[num] || 0, num]; }),
                 amt: bet.amt,
@@ -297,10 +321,14 @@
                 won: done ? !!done.hit : null,
                 payout: done ? done.payout : null,
               };
+              // 取消・除外の馬を含む買い目（返還）。外れとは別に表示する（返還のときだけ付ける）
+              if (done && done.refunded) row.refunded = true;
+              return row;
             }),
-            // カード単位の確定収支。レースが終わっていなければ null
+            // カード単位の確定収支。レースが終わっていなければ null。spent は返還後の実質の購入額
             settled: cardSettled ? {
               hit: cardSettled.hit, spent: cardSettled.spent, payout: cardSettled.payout,
+              refund: cardSettled.refund,
               balance: cardSettled.payout - cardSettled.spent,
             } : null,
             say: say[card.char] || card.say || "",
@@ -356,6 +384,7 @@
       if (!isManualChat) overall.races += 1;
       var raceSpent = 0;
       var racePayout = 0;
+      var raceRefund = 0;
       var hitChars = [];
 
       (race.cards || []).forEach(function (card) {
@@ -370,6 +399,7 @@
         }
         raceSpent += card.spent;
         racePayout += card.payout;
+        raceRefund += Number(card.refund || 0);
         if (card.hit) hitChars.push(CHAR_LABEL[card.char] || card.char);
 
         // ChatGPT会話で作った本線カード(manual_chat)は、累計収支（自動パイプラインの
@@ -386,6 +416,11 @@
           cards: 0, hits: 0, spent: 0, payout: 0, hitPayout: 0, passes: 0,
         });
         if (isManualChat) stats.manual = (stats.manual || 0) + 1;
+        // 取消・除外で全額返還：買っていないのと同じ。的中率の分母に入れない（部分返還は通常のカード）
+        if (isFullyRefunded(card)) {
+          stats.refunded = (stats.refunded || 0) + 1;
+          return;
+        }
         stats.cards += 1;
         stats.spent += card.spent;
         stats.payout += card.payout;
@@ -409,7 +444,9 @@
           });
         })(),
         meta: (meta.day ? meta.day + "曜・" : "") +
-              (hitChars.length ? hitChars.join("・") + " が的中" : "全カード不的中"),
+              (hitChars.length ? hitChars.join("・") + " が的中"
+                : (raceSpent === 0 && raceRefund > 0 ? "取消で全額返還" : "全カード不的中")) +
+              (raceRefund > 0 && !(raceSpent === 0 && !hitChars.length) ? "（返還 " + yen(raceRefund) + "）" : ""),
         pay: signedYen(racePayout - raceSpent),
         legendary: !!meta.legendary,
       });
@@ -422,7 +459,8 @@
         hit: stats.cards ? Math.round((stats.hits / stats.cards) * 100) : 0,
         roi: stats.spent ? Math.round((stats.payout / stats.spent) * 100) : 0,
         rec: stats.hits + "/" + stats.cards + "的中" +
-             (stats.passes ? "・見送り" + stats.passes : ""),
+             (stats.passes ? "・見送り" + stats.passes : "") +
+             (stats.refunded ? "・返還" + stats.refunded : ""),
         avgPay: stats.hits ? yen(stats.hitPayout / stats.hits) : "—",
         // 1カードあたりの購入額（ケイ・哲さん・源さんは500円、チャッピー/鳳は1,000円）
         stake: stats.cards ? yen(stats.spent / stats.cards) : "—",
@@ -445,6 +483,7 @@
     toRaces: toRaces,
     betKey: betKey,
     toStats: toStats,
+    isFullyRefunded: isFullyRefunded,
     conditionText: conditionText,
     GRADE_LABEL: GRADE_LABEL,
   };

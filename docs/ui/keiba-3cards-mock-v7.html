@@ -351,6 +351,8 @@
   .bet-row.won .bet-type{color:#A81F18;background:#FFF3F2;border-color:#F0C9C6}
   .bet-row.won .bet-amt{color:#A81F18}
   .bet-row.lost{opacity:.5}
+  .bet-row.refunded{opacity:.55}
+  .bet-refund{font-size:.62rem;color:var(--ink-soft);border:1px solid currentColor;border-radius:3px;padding:0 4px;white-space:nowrap}
   .bet-hit{
     flex:none;display:inline-flex;align-items:center;gap:2px;
     font-size:.6rem;font-weight:900;letter-spacing:.06em;white-space:nowrap;
@@ -794,6 +796,8 @@ function buildCardStats(results){
     const manualRace = race.evaluation_scope === "manual_chat";
     (race.cards || []).forEach(card=>{
       if(card.action === "pass") return;
+      // 取消・除外で全額返還のカードは買っていないのと同じ。的中率の分母に入れない（部分返還は数える）
+      if(!Number(card.spent || 0) && Number(card.refund || 0) > 0) return;
       const isChappyLayer = card.char === "chappy" || card.char === "otori";
       const layer = isChappyLayer ? (manualRace || card.source === "manual_chat" ? "manual" : "auto") : "auto";
       const key = card.char + ":" + layer;
@@ -885,6 +889,9 @@ function resultMiniHtml(r){
   if(r.result_status==="miss"){
     return `<span class="result-mini miss"><b>結果確定</b><small>不的中</small></span>`;
   }
+  if(r.result_status==="refunded"){
+    return `<span class="result-mini miss"><b>結果確定</b><small>取消で返還</small></span>`;
+  }
   return distortHtml(r.distort);
 }
 
@@ -901,7 +908,7 @@ function resultSummaryHtml(r){
     </div>`;
   }
   return `<div class="detail-result">
-    <span class="dr-badge">結果確定・不的中</span>
+    <span class="dr-badge">${r.result_status==="refunded" ? "結果確定・取消で全額返還" : "結果確定・不的中"}</span>
     <span class="dr-top3">1〜3着 ${top3}</span>
   </div>`;
 }
@@ -967,17 +974,20 @@ function cardHtml(c){
   // カード自体が無効化されたように見えるので、的中が1点も無ければ通常の濃さで出す。
   const anyWon = c.bets.some(b=>b.won===true);
   const bets = c.bets.map(b=>`
-    <div class="bet-row${b.won===true?" won":(b.won===false&&anyWon)?" lost":""}">
+    <div class="bet-row${b.refunded===true?" refunded":b.won===true?" won":(b.won===false&&anyWon)?" lost":""}">
       <span class="bet-type">${b.type}</span>
       <span class="bet-horses">${horsesHtml(b.h)}</span>
       <span class="bet-amt">${b.amt}円</span>
+      ${b.refunded===true?`<span class="bet-refund">返還</span>`:""}
       ${b.won===true?`<span class="bet-hit">的中！<span class="emo">🎯</span></span>
       <span class="bet-pay">${b.payout.toLocaleString("ja-JP")}円</span>`:""}
     </div>`).join("");
   // 結果が確定していれば、想定レンジではなく実際の収支を出す
   const settledRow = c.settled ? `
     <div class="rc-settled${c.settled.hit?" hit":""}">
-      <span>確定 ${c.settled.spent.toLocaleString("ja-JP")}円 → 払戻 ${c.settled.payout.toLocaleString("ja-JP")}円</span>
+      <span>${c.settled.refund && !c.settled.spent
+        ? `取消で全額返還 ${c.settled.refund.toLocaleString("ja-JP")}円`
+        : `確定 ${c.settled.spent.toLocaleString("ja-JP")}円 → 払戻 ${c.settled.payout.toLocaleString("ja-JP")}円${c.settled.refund ? `（返還 ${c.settled.refund.toLocaleString("ja-JP")}円）` : ""}`}</span>
       <b>${c.settled.balance>=0?"+":"−"}${Math.abs(c.settled.balance).toLocaleString("ja-JP")}円</b>
     </div>` : "";
   // チャッピー/鳳だけ、手動（ChatGPTがチャットで提示）か自動（アプリ生成）かを左上に出す
