@@ -363,24 +363,40 @@ def test_invariants_catch_a_refund_that_does_not_match_the_scratches():
 def test_race_result_records_scratches_and_old_results_stay_as_they_were():
     race = {"id": "20261128-kyoto-11", "cards": [_kei_card()],
             "marks": [{"num": 9, "odds": 1.5}, {"num": 8, "odds": 2.7}, {"num": 10, "odds": 3.6}]}
-    with_scratch = build_results.build_race_result(
-        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS})
+    result = {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS}
+    with_scratch = build_results.build_race_result(race, result, apply_refunds=True)
     assert with_scratch["scratched"] == [9]
     assert with_scratch["cards"][0]["spent"] == 100 and with_scratch["cards"][0]["refund"] == 400
-    # 市場ベンチマークは発走した馬の1・2番人気（取消の9番を外す）
-    assert with_scratch["benchmark"]["horses"] == [8, 10]
+    # 市場ベンチマークは凍結時の1・2番人気（9-8）のまま。結果の取消で選び直さず、返還にする
+    assert with_scratch["benchmark"]["horses"] == [9, 8] and with_scratch["benchmark"]["refunded"] is True
+    # 正式成績の入口（build_results）は返還を適用する
+    built = build_results.build_results({"races": [race]}, {race["id"]: result})
+    assert built["results"][0]["cards"][0]["refund"] == 400
     # 取消を記録する前に取った結果（scratched が無い）は、これまでどおり採点する
-    old = build_results.build_race_result(race, {"finish": [6, 8, 3], "dividends": KYOTO_DIVIDENDS})
+    old = build_results.build_race_result(race, {"finish": [6, 8, 3], "dividends": KYOTO_DIVIDENDS},
+                                          apply_refunds=True)
     assert "scratched" not in old and old["cards"][0]["spent"] == 500 and "refund" not in old["cards"][0]
+
+
+def test_research_scoring_keeps_its_definition_unless_refunds_are_asked_for():
+    """事前登録した評価が直接呼ぶ build_race_result は、既定で返還なし（評価の定義を後から変えない）。"""
+    race = {"id": "20261128-kyoto-11", "cards": [_kei_card()], "marks": []}
+    legacy = build_results.build_race_result(
+        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS})
+    assert "scratched" not in legacy
+    assert legacy["cards"][0]["spent"] == 500 and "refund" not in legacy["cards"][0]
 
 
 def test_summary_leaves_refunds_out_of_spending_and_hit_rate():
     all_refunded = {"char": "gen", "total": 200, "bets": [{"type": "ワイド", "horses": [9, 4], "amt": 200}]}
     race = {"id": "r1", "cards": [_kei_card(), all_refunded], "marks": []}
+    race["marks"] = [{"num": 9, "odds": 1.5}, {"num": 8, "odds": 2.7}]
     built = {"results": [build_results.build_race_result(
-        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS})]}
+        race, {"finish": [6, 8, 3], "scratched": [9], "dividends": KYOTO_DIVIDENDS}, apply_refunds=True)]}
     summary = build_results.summarize(built)
     assert summary["overall"]["spent"] == 100 and summary["overall"]["balance"] == -100
     assert summary["by_char"]["kei"]["cards"] == 1 and summary["by_char"]["kei"]["spent"] == 100
     assert summary["by_char"]["gen"]["cards"] == 0 and summary["by_char"]["gen"]["refunded"] == 1
     assert summary["by_type"]["ワイド"]["bets"] == 1 and "馬連" not in summary["by_type"]
+    # 凍結時の人気馬が取消になったベンチマークは、購入にも的中率にも入れない
+    assert summary["market"]["races"] == 0 and summary["market"]["refunded"] == 1

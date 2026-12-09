@@ -24,6 +24,13 @@ results.json ビルドスクリプト（データスキーマ仕様_v1.2.md §5�
 （返ってきたお金なので、収支にも的中率にも入れない）。返還額は cards[].refund に残す。
 `scratched` を持たない古い結果（取消を記録する前に取った分）は、これまでどおり返還なしで採点する。
 
+返還を適用するのは、正式成績と Champion/Challenger 比較が通る `build_results()` だけ。
+`build_race_result()`・`settle_bet()` を直接呼ぶ研究用の採点（事前登録した評価）は、既定で返還なしの
+これまでの計算のまま（評価の定義を後から変えない）。
+
+市場ベンチマークは、**発走前に凍結した** marks の1・2番人気で決める（ほかのカードと同じ情報）。
+その馬が後で取消になったら、選び直さずに返還として扱い、集計から外す。
+
 この4条件を検証し、崩れていたらエラーにする（**スクレイプミス・配当の取り違えの早期検知**）。
 
 --- 何を採点するか（発走前の凍結） ---
@@ -173,11 +180,11 @@ def market_benchmark(prediction_race: dict[str, Any], dividends: dict[str, Any],
 
     モデルが市場の歪みを突けているかは、この基準を上回れるかで判る。
     人気順は marks[].odds（単勝オッズ）の昇順で決める。オッズが2頭ぶん揃わなければ None。
-    取消・除外の馬は人気順から外す（発走した馬の1・2番人気を買う）。
+    人気順は発走前に凍結した情報だけで決め、結果の取消で選び直さない。選んだ馬が取消なら返還（refunded）。
     """
     ranked = sorted(
         (m for m in prediction_race.get("marks", [])
-         if m.get("odds") is not None and m.get("num") is not None and int(m["num"]) not in scratched),
+         if m.get("odds") is not None and m.get("num") is not None),
         key=lambda m: m["odds"],
     )
     if len(ranked) < 2:
@@ -189,13 +196,17 @@ def market_benchmark(prediction_race: dict[str, Any], dividends: dict[str, Any],
     return settled
 
 
-def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, Any]) -> dict[str, Any]:
+def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, Any],
+                      apply_refunds: bool = False) -> dict[str, Any]:
     """
-    predictions.json の races[] 1件と、Fページ由来の {finish, dividends} から
+    predictions.json の races[] 1件と、Fページ由来の {finish, scratched, dividends} から
     results.json の results[] 1件を組み立てる。
+
+    apply_refunds：取消・除外の返還を適用する（正式成績・Champion/Challenger 比較の build_results() だけ）。
+    既定は返還なし（研究用の採点の定義を変えない）。
     """
     dividends = race_result.get("dividends", {})
-    scratched = frozenset(int(n) for n in race_result.get("scratched") or [])
+    scratched = frozenset(int(n) for n in race_result.get("scratched") or []) if apply_refunds else frozenset()
     cards = []
     for prediction_card in prediction_race.get("cards", []):
         card = settle_card(prediction_card, dividends, scratched)
@@ -229,7 +240,7 @@ def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, An
     ):
         if prediction_race.get(key) is not None:
             result[key] = prediction_race[key]
-    if "scratched" in race_result:   # 取消・除外を確かめた結果だけ（無い古い結果は「分からない」）
+    if apply_refunds and "scratched" in race_result:   # 取消・除外を確かめた結果だけ（無い古い結果は「分からない」）
         result["scratched"] = sorted(scratched)
     if prediction_race.get("evaluation_scope"):
         result["evaluation_scope"] = prediction_race["evaluation_scope"]
@@ -261,7 +272,7 @@ def build_results(predictions: dict[str, Any],
         if race_result is None:
             logger.info("結果が未取得のためスキップします: %s", race.get("id"))
             continue
-        results.append(build_race_result(race, race_result))
+        results.append(build_race_result(race, race_result, apply_refunds=True))
 
     return {
         "updated_at": datetime.datetime.now(JST).isoformat(timespec="seconds"),
@@ -332,7 +343,9 @@ def summarize(results: dict[str, Any]) -> dict[str, Any]:
         overall["races"] += 1
 
         benchmark = race.get("benchmark")
-        if benchmark and not benchmark.get("refunded"):
+        if benchmark and benchmark.get("refunded"):
+            market["refunded"] = market.get("refunded", 0) + 1   # 凍結時の人気馬が取消：買っていないのと同じ
+        elif benchmark:
             market["races"] += 1
             market["hits"] += 1 if benchmark["hit"] else 0
             market["spent"] += benchmark["amt"]
