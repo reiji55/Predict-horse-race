@@ -21,6 +21,10 @@ URL形式：
 `finish` に必要なのは 0=着順 と 2=馬番 だけ。着順が数字でない行（中止・除外・取消）は
 順位付けから外す（C馬戦績と同じ扱い）。
 
+そのうち **取消・除外**（発走しなかった）の馬番は `scratched` に残す。その馬を含む買い目は
+JRA の規程で返還になるので、採点で「外れ」にしてはいけない（2026-11-28 京都11R、◎9番の取消で
+9番を含む買い目が全部外れとして数えられていた）。中止・失格は発走しているので返還にならない。
+
 ### 払戻テーブル
 
 `table.Payout_Detail_Table` が2つあり、行ごとに券種のclassが付く：
@@ -113,6 +117,26 @@ def parse_finish(soup: BeautifulSoup) -> list[int]:
     return [num for _, num in ordered]
 
 
+SCRATCH_LABELS = ("取消", "除外")   # 発走しなかった（返還）。中止・失格は含めない
+
+
+def parse_scratched(soup: BeautifulSoup) -> list[int]:
+    """着順テーブルから、取消・除外（発走しなかった）の馬番。"""
+    table = soup.select_one("table#All_Result_Table")
+    if table is None:
+        return []
+    out: set[int] = set()
+    for row in table.select("tr"):
+        cells = row.select("td")
+        if len(cells) < 3:
+            continue
+        rank_text = cells[0].get_text(strip=True)
+        num_text = cells[2].get_text(strip=True)
+        if num_text.isdigit() and any(label in rank_text for label in SCRATCH_LABELS):
+            out.add(int(num_text))
+    return sorted(out)
+
+
 def _parse_payout_row(row) -> list[dict[str, Any]]:
     """払戻テーブルの1行から [{"horses": [...], "pay": int}, ...] を作る。"""
     result_cell = row.select_one("td.Result")
@@ -157,11 +181,11 @@ def parse_dividends(soup: BeautifulSoup) -> dict[str, list[dict[str, Any]]]:
 
 def parse_result_html(html: str) -> dict[str, Any]:
     """
-    結果ページのHTMLから {"finish": [...], "dividends": {...}} を作る
-    （テスト・オフライン解析用に公開）。
+    結果ページのHTMLから {"finish": [...], "scratched": [...], "dividends": {...}} を作る
+    （テスト・オフライン解析用に公開）。scratched は取消・除外の馬番（無ければ空）。
     """
     soup = BeautifulSoup(html, "lxml")
-    return {"finish": parse_finish(soup), "dividends": parse_dividends(soup)}
+    return {"finish": parse_finish(soup), "scratched": parse_scratched(soup), "dividends": parse_dividends(soup)}
 
 
 def fetch_results(race_source_ref: str) -> dict[str, Any]:
@@ -169,7 +193,7 @@ def fetch_results(race_source_ref: str) -> dict[str, Any]:
     レース結果ページから確定着順・公式配当表を取得する。
 
     race_source_ref: netkeibaのレースID（12桁）
-    戻り値: {"finish": [馬番...], "dividends": {...}}
+    戻り値: {"finish": [馬番...], "scratched": [馬番...], "dividends": {...}}
             この形をそのまま `results.build_results.build_results()` に渡せる
             （dividends の型は データスキーマ仕様v1.2 §5）
     """

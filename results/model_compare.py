@@ -16,7 +16,7 @@ def _eligible(result: dict[str, Any]) -> bool:
 
 
 def _aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
-    spent = payout = cards = hits = passes = opportunities = 0
+    spent = payout = cards = hits = passes = opportunities = refunded = 0
     by_char: dict[str, dict[str, int]] = {}
     for race in results:
         for card in race.get("cards", []):
@@ -24,13 +24,18 @@ def _aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
                 continue
             opportunities += 1
             char = by_char.setdefault(card.get("char") or "unknown", {
-                "opportunities": 0, "cards": 0, "passes": 0,
+                "opportunities": 0, "cards": 0, "passes": 0, "refunded": 0,
                 "hits": 0, "spent": 0, "payout": 0
             })
             char["opportunities"] += 1
             if card.get("action") == "pass":
                 passes += 1
                 char["passes"] += 1
+                continue
+            if not card.get("spent") and card.get("refund"):
+                # 取消・除外で全部返還：買っていないのと同じ（的中率の分母に入れない。build_results.summarize と同じ）
+                refunded += 1
+                char["refunded"] += 1
                 continue
 
             cards += 1
@@ -55,6 +60,7 @@ def _aggregate(results: list[dict[str, Any]]) -> dict[str, Any]:
         "opportunities": opportunities,
         "cards": cards,
         "passes": passes,
+        "refunded": refunded,
         "hits": hits,
         "spent": spent,
         "payout": payout,

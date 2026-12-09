@@ -11,10 +11,25 @@ results.json ビルドスクリプト（データスキーマ仕様_v1.2.md §5�
 
 --- 払戻の計算ルール（§5の4不変条件） ---
 
-  1. bets[].payout = 該当する dividends の pay × amt ÷ 100（外れは 0）
+  1. bets[].payout = 該当する dividends の pay × amt ÷ 100（外れと返還は 0）
   2. cards[].payout = そのカードの全 bets[].payout の合計
-  3. cards[].spent  = 全 bets[].amt の合計 ＝ predictions側 total と一致
+  3. cards[].spent  = 返還でない bets[].amt の合計、cards[].refund = 返還の bets[].amt の合計、
+     spent + refund ＝ predictions側 total と一致
   4. cards[].hit    = 1点でも bets[].hit=true があれば true
+
+--- 取消・除外の返還 ---
+
+結果ページで取消・除外（発走しなかった）の馬番（`scratched`）を含む買い目は、JRA の規程で
+返還になる。その買い目は `refunded: true`・的中なし・払戻 0 とし、**購入（spent）に数えない**
+（返ってきたお金なので、収支にも的中率にも入れない）。返還額は cards[].refund に残す。
+`scratched` を持たない古い結果（取消を記録する前に取った分）は、これまでどおり返還なしで採点する。
+
+返還を適用するのは、正式成績と Champion/Challenger 比較が通る `build_results()` だけ。
+`build_race_result()`・`settle_bet()` を直接呼ぶ研究用の採点（事前登録した評価）は、既定で返還なしの
+これまでの計算のまま（評価の定義を後から変えない）。
+
+市場ベンチマークは、**発走前に凍結した** marks の1・2番人気で決める（ほかのカードと同じ情報）。
+その馬が後で取消になったら、選び直さずに返還として扱い、集計から外す。
 
 この4条件を検証し、崩れていたらエラーにする（**スクレイプミス・配当の取り違えの早期検知**）。
 
@@ -74,28 +89,42 @@ def find_dividend(dividends: dict[str, Any], bet: dict[str, Any]) -> int | None:
     return None
 
 
-def settle_bet(bet: dict[str, Any], dividends: dict[str, Any]) -> dict[str, Any]:
-    """1点の的中判定と払戻（不変条件1）。"""
-    pay = find_dividend(dividends, bet)
-    return {
+def is_refunded(bet: dict[str, Any], scratched: frozenset[int] | set[int]) -> bool:
+    """取消・除外の馬を含む買い目（返還）。"""
+    return bool({int(h) for h in bet["horses"]} & set(scratched))
+
+
+def settle_bet(bet: dict[str, Any], dividends: dict[str, Any],
+               scratched: frozenset[int] | set[int] = frozenset()) -> dict[str, Any]:
+    """1点の的中判定と払戻（不変条件1）。取消・除外の馬を含めば返還（refunded）。"""
+    refunded = is_refunded(bet, scratched)
+    pay = None if refunded else find_dividend(dividends, bet)
+    out = {
         "type": bet["type"],
         "horses": list(bet["horses"]),
         "amt": bet["amt"],
         "hit": pay is not None,
         "payout": int(pay * bet["amt"] / 100) if pay is not None else 0,
     }
+    if refunded:
+        out["refunded"] = True
+    return out
 
 
-def settle_card(card: dict[str, Any], dividends: dict[str, Any]) -> dict[str, Any]:
-    """1カード分の的中判定・払戻（不変条件2〜4）。"""
-    bets = [settle_bet(bet, dividends) for bet in card["bets"]]
+def settle_card(card: dict[str, Any], dividends: dict[str, Any],
+                scratched: frozenset[int] | set[int] = frozenset()) -> dict[str, Any]:
+    """1カード分の的中判定・払戻（不変条件2〜4）。返還の買い目は spent に数えず refund に残す。"""
+    bets = [settle_bet(bet, dividends, scratched) for bet in card["bets"]]
     result = {
         "char": card["char"],
         "hit": any(bet["hit"] for bet in bets),
-        "spent": sum(bet["amt"] for bet in bets),
+        "spent": sum(bet["amt"] for bet in bets if not bet.get("refunded")),
         "payout": sum(bet["payout"] for bet in bets),
         "bets": bets,
     }
+    refund = sum(bet["amt"] for bet in bets if bet.get("refunded"))
+    if refund:
+        result["refund"] = refund
     # モデル比較のため、予想時のレンズ/バージョンを結果側にも残す。
     for key in (
         "objective", "place_partner_mode", "model_version", "model_role",
@@ -108,10 +137,13 @@ def settle_card(card: dict[str, Any], dividends: dict[str, Any]) -> dict[str, An
 
 
 def validate_result_invariants(result_card: dict[str, Any], prediction_card: dict[str, Any],
-                               dividends: dict[str, Any]) -> None:
+                               dividends: dict[str, Any],
+                               scratched: frozenset[int] | set[int] = frozenset()) -> None:
     """データスキーマ仕様§5「払戻の計算ルール」の4不変条件を検証する。崩れたら ValueError。"""
     for bet in result_card["bets"]:
-        pay = find_dividend(dividends, bet)
+        if bool(bet.get("refunded")) != is_refunded(bet, scratched):
+            raise ValueError(f"返還の判定が取消・除外と一致しません: {bet} / 取消・除外 {sorted(scratched)}")
+        pay = None if bet.get("refunded") else find_dividend(dividends, bet)
         expected = int(pay * bet["amt"] / 100) if pay is not None else 0
         if bet["payout"] != expected:                                    # 1
             raise ValueError(f"払戻額が配当表と一致しません: {bet} / 期待値 {expected}")
@@ -121,12 +153,15 @@ def validate_result_invariants(result_card: dict[str, Any], prediction_card: dic
     if result_card["payout"] != sum(b["payout"] for b in result_card["bets"]):   # 2
         raise ValueError(f"cards[].payout が買い目の合計と一致しません: {result_card['char']}")
 
-    if result_card["spent"] != sum(b["amt"] for b in result_card["bets"]):        # 3
+    refund = result_card.get("refund", 0)
+    if result_card["spent"] != sum(b["amt"] for b in result_card["bets"] if not b.get("refunded")):   # 3
         raise ValueError(f"cards[].spent が買い目の合計と一致しません: {result_card['char']}")
-    if result_card["spent"] != prediction_card["total"]:
+    if refund != sum(b["amt"] for b in result_card["bets"] if b.get("refunded")):
+        raise ValueError(f"cards[].refund が返還の買い目の合計と一致しません: {result_card['char']}")
+    if result_card["spent"] + refund != prediction_card["total"]:
         raise ValueError(
-            f"spent が predictions 側の total と一致しません: "
-            f"{result_card['spent']} != {prediction_card['total']}（{result_card['char']}）"
+            f"spent + refund が predictions 側の total と一致しません: "
+            f"{result_card['spent']} + {refund} != {prediction_card['total']}（{result_card['char']}）"
         )
 
     if result_card["hit"] != any(b["hit"] for b in result_card["bets"]):          # 4
@@ -138,12 +173,14 @@ BENCHMARK_TYPE = "ワイド"
 
 
 def market_benchmark(prediction_race: dict[str, Any], dividends: dict[str, Any],
-                     amt: int = BENCHMARK_AMT) -> dict[str, Any] | None:
+                     amt: int = BENCHMARK_AMT,
+                     scratched: frozenset[int] | set[int] = frozenset()) -> dict[str, Any] | None:
     """
     「1番人気−2番人気のワイドを1点だけ買う」という**思考ゼロの基準戦略**の収支。
 
     モデルが市場の歪みを突けているかは、この基準を上回れるかで判る。
     人気順は marks[].odds（単勝オッズ）の昇順で決める。オッズが2頭ぶん揃わなければ None。
+    人気順は発走前に凍結した情報だけで決め、結果の取消で選び直さない。選んだ馬が取消なら返還（refunded）。
     """
     ranked = sorted(
         (m for m in prediction_race.get("marks", [])
@@ -154,21 +191,26 @@ def market_benchmark(prediction_race: dict[str, Any], dividends: dict[str, Any],
         return None
 
     bet = {"type": BENCHMARK_TYPE, "horses": [ranked[0]["num"], ranked[1]["num"]], "amt": amt}
-    settled = settle_bet(bet, dividends)
+    settled = settle_bet(bet, dividends, scratched)
     settled["odds"] = [ranked[0]["odds"], ranked[1]["odds"]]
     return settled
 
 
-def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, Any]) -> dict[str, Any]:
+def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, Any],
+                      apply_refunds: bool = False) -> dict[str, Any]:
     """
-    predictions.json の races[] 1件と、Fページ由来の {finish, dividends} から
+    predictions.json の races[] 1件と、Fページ由来の {finish, scratched, dividends} から
     results.json の results[] 1件を組み立てる。
+
+    apply_refunds：取消・除外の返還を適用する（正式成績・Champion/Challenger 比較の build_results() だけ）。
+    既定は返還なし（研究用の採点の定義を変えない）。
     """
     dividends = race_result.get("dividends", {})
+    scratched = frozenset(int(n) for n in race_result.get("scratched") or []) if apply_refunds else frozenset()
     cards = []
     for prediction_card in prediction_race.get("cards", []):
-        card = settle_card(prediction_card, dividends)
-        validate_result_invariants(card, prediction_card, dividends)
+        card = settle_card(prediction_card, dividends, scratched)
+        validate_result_invariants(card, prediction_card, dividends, scratched)
         cards.append(card)
 
     result = {
@@ -198,6 +240,8 @@ def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, An
     ):
         if prediction_race.get(key) is not None:
             result[key] = prediction_race[key]
+    if apply_refunds and "scratched" in race_result:   # 取消・除外を確かめた結果だけ（無い古い結果は「分からない」）
+        result["scratched"] = sorted(scratched)
     if prediction_race.get("evaluation_scope"):
         result["evaluation_scope"] = prediction_race["evaluation_scope"]
     if prediction_race.get("record_note"):
@@ -205,7 +249,7 @@ def build_race_result(prediction_race: dict[str, Any], race_result: dict[str, An
 
     benchmark = None
     if prediction_race.get("evaluation_scope") != "manual_chat":
-        benchmark = market_benchmark(prediction_race, dividends)
+        benchmark = market_benchmark(prediction_race, dividends, scratched=scratched)
     if benchmark is not None:
         result["benchmark"] = benchmark
     # いつのオッズで決めた買い目を採点したのか、結果側にも残す（logic/snapshots.py 参照）
@@ -228,7 +272,7 @@ def build_results(predictions: dict[str, Any],
         if race_result is None:
             logger.info("結果が未取得のためスキップします: %s", race.get("id"))
             continue
-        results.append(build_race_result(race, race_result))
+        results.append(build_race_result(race, race_result, apply_refunds=True))
 
     return {
         "updated_at": datetime.datetime.now(JST).isoformat(timespec="seconds"),
@@ -299,7 +343,9 @@ def summarize(results: dict[str, Any]) -> dict[str, Any]:
         overall["races"] += 1
 
         benchmark = race.get("benchmark")
-        if benchmark:
+        if benchmark and benchmark.get("refunded"):
+            market["refunded"] = market.get("refunded", 0) + 1   # 凍結時の人気馬が取消：買っていないのと同じ
+        elif benchmark:
             market["races"] += 1
             market["hits"] += 1 if benchmark["hit"] else 0
             market["spent"] += benchmark["amt"]
@@ -319,12 +365,17 @@ def summarize(results: dict[str, Any]) -> dict[str, Any]:
                 overall["passes"] += 1
                 continue
 
+            if card["spent"] == 0 and card.get("refund"):
+                char["refunded"] = char.get("refunded", 0) + 1   # 全部返還：買っていないのと同じ
+                continue
             char["cards"] += 1
             char["hits"] += 1 if card["hit"] else 0
             char["spent"] += card["spent"]
             char["payout"] += card["payout"]
 
             for bet in card["bets"]:
+                if bet.get("refunded"):
+                    continue
                 stats = by_type.setdefault(bet["type"], {"bets": 0, "hits": 0, "spent": 0, "payout": 0})
                 stats["bets"] += 1
                 stats["hits"] += 1 if bet["hit"] else 0

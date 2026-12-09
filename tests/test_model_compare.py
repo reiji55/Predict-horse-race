@@ -140,3 +140,22 @@ if __name__ == "__main__":
     test_missing_challenger_races_are_reported_not_hidden()
     print("test_missing_challenger_races_are_reported_not_hidden: OK")
     print("\nすべてのテストが通りました（4件）。")
+
+
+def test_fully_refunded_card_is_not_a_missed_card():
+    """取消・除外で全部返還のカードは、パスと同じく的中率の分母に入れない（build_results.summarize と同じ定義）。"""
+    champion_race = _race("r1", 0, "champ")
+    challenger_race = _race("r1", 0, "chall")
+    for race in (champion_race, challenger_race):
+        for card in race["cards"]:
+            if card["char"] == "gen":
+                card.update({"hit": False, "spent": 0, "payout": 0, "refund": 500})
+    out = model_compare.compare(
+        {"results": [champion_race]},
+        {"race-regime-abstain-v1": {"results": [challenger_race]}},
+    )
+    row = out["comparisons"][0]
+    for side in ("champion", "challenger"):
+        gen = row[side]["by_char"]["gen"]
+        assert gen["refunded"] == 1 and gen["cards"] == 0 and gen["hit_rate"] is None
+        assert row[side]["refunded"] == 1
