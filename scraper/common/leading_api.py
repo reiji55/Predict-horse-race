@@ -77,10 +77,21 @@
 `sort_key=avt`（複勝率順）のレスポンスに複勝率が載るなら thirds も埋まる
 → 実サンプルが取れたら `SORT_PLACE_RATE` で取り直す運用に切り替えられる。
 
-⚠ **limit は効かない**。`limit=100` を指定しても **20件**しか返らなかった（サーバー側で固定）。
-全騎手（JRA約150人）を取るにはページングが要る。ただし本アプリの対象はメインレースなので、
-騎乗するのは上位騎手が中心。**既定では5ページ＝上位100人まで**取得し、
-表に載らない騎手は `jockey_stats=None`（③が欠損扱い）とする。
+⚠ **返事の形が2種類ある**（2026-12-09 に実際に叩いて確認）。リクエストごとに、
+取得元は次のどちらかで答える（limit をいくつにしても変わらない。どちらが来るかは選べない）：
+
+    20件の形   … page=p で (p−1)×20+1 位から20人
+    100件の形  … page=p で (p−1)×100+1 位から100人
+
+その形で範囲の外のページを頼むと、`<title>error - netkeiba.com` の**エラーページ**が返る
+（例：騎手184人のとき、100件の形で page=3 以降）。以前はこのエラーページや20件の形の重なりを
+「もう新しい行が無い＝終わり」と読んで打ち切っていたため、行数が 40〜163 でばらついた。
+
+どちらの形でも、各行に**順位の番号**（`ContentsBoxRanking_NumNNN`）が入っている。そこで本実装は
+順位で抜けを数え、抜けている最初の順位を含むページを、20件の形での番号と100件の形での番号で
+交互に頼む（101位なら page=6 と page=2）。
+最終ページが満杯でない返事（20件の形で20人未満・100件の形で100人未満）から全体の人数が分かり、
+1位から最後まで揃ったら終わる。エラーページは打ち切りの合図にせず、同じページを頼み直す。
 """
 from __future__ import annotations
 
@@ -107,8 +118,11 @@ BEL_WEST = "2"    # 関西（栗東）
 SORT_WIN = "win"
 SORT_PLACE_RATE = "avt"
 
-DEFAULT_LIMIT = 100   # 指定しても20件しか返らない（実サンプルで確認）。ページングで補う
-DEFAULT_MAX_PAGES = 5  # 20件×5 = 上位100人まで。メインレースに乗るのは上位騎手が中心
+DEFAULT_LIMIT = 100   # 効かない（返事の形は取得元が選ぶ。冒頭の注記）。ページのJSと同じ形で渡しておく
+PAGE_SIZE = 20        # 小さいほうの形の1ページの人数。頼むページの番号はこちらで数える
+LARGE_PAGE_SIZE = 100 # 大きいほうの形の1ページの人数
+MAX_REQUESTS = 40     # 1つの表（騎手 or 調教師）に使うリクエストの上限。間隔3〜5秒なので最大でも3分ほど
+MAX_TRIES_PER_PAGE = 6  # 同じページを頼む回数の上限。形はおおよそ半々なので6回続けて外れることはまれ
 
 # refの抽出（5桁ゼロ埋めだが、英字混在の保険で \w+）
 _REF_RE = re.compile(r"/(?:jockey|trainer)/+(\w+)")  # スラッシュ重複にも耐える
@@ -116,6 +130,8 @@ _WINS_RE = re.compile(r"([\d,]+)\s*勝")
 _WIN_RATE_RE = re.compile(r"勝率[：:]\s*([\d.]+)\s*%")
 _PLACE2_RATE_RE = re.compile(r"連対率[：:]\s*([\d.]+)\s*%")
 _PLACE3_RATE_RE = re.compile(r"複勝率[：:]\s*([\d.]+)\s*%")
+_RANK_CLASS_RE = re.compile(r"ContentsBoxRanking_Num0*(\d+)")
+_ERROR_TITLE_RE = re.compile(r"<title>[^<]*\berror\b", re.IGNORECASE)
 
 
 def build_params(category: str, year: str, *, bel: str = BEL_ALL, sort_key: str = SORT_WIN,
@@ -214,19 +230,36 @@ def _derive_counts(wins: int, win_rate: float | None, place2_rate: float | None,
     return {"starts": starts, "wins": wins, "seconds": seconds, "thirds": thirds}
 
 
-def parse_leading_html(html: str, category: str, year: str, *,
-                       bel: str = BEL_ALL) -> dict[str, dict[str, Any]]:
+def is_error_page(html: str) -> bool:
+    """取得元のエラーページ（その返事の形では範囲外のページ）か。表の断片ではなく、ページ丸ごとが返る。"""
+    return bool(_ERROR_TITLE_RE.search(html or ""))
+
+
+def _rank_of(item: Any) -> int | None:
+    """行の順位。`<span class="ContentsBoxRanking_Num041"><span>41</span></span>`（コメントの中の写しは読まない）。"""
+    el = item.select_one('[class*="ContentsBoxRanking_Num"]')
+    if el is None:
+        return None
+    text = el.get_text(strip=True)
+    if text.isdigit():
+        return int(text)
+    m = _RANK_CLASS_RE.search(" ".join(el.get("class", [])))
+    return int(m.group(1)) if m else None
+
+
+def parse_leading_rows(html: str, year: str) -> list[tuple[int | None, str, dict[str, Any]]]:
     """
-    リーディング表のHTML断片を {ref: stats} に変換する（取得項目仕様§2.6）。
+    リーディング表のHTML断片を、表の順に [(順位, ref, stats)] へ変換する（取得項目仕様§2.6）。
 
     stats = {"scope": "overall", "period": year, "name": str, "barn": str|None,
              "starts": int|None, "wins": int, "seconds": int|None, "thirds": int|None}
 
+    順位は stats に入れない（raw の jockey_stats / trainer_stats の型は変えない）。
     ref は netkeiba の騎手ID／調教師ID（5桁ゼロ埋め）。B出馬表で取得済みの
     jockey_ref / trainer_ref と同じ形式であることは実サンプルで確認済み（引き継ぎ書v7 §2.5）。
     """
     soup = BeautifulSoup(unwrap_response(html), "lxml")
-    stats: dict[str, dict[str, Any]] = {}
+    rows: list[tuple[int | None, str, dict[str, Any]]] = []
 
     for item in soup.select("li"):
         link = item.select_one("a[href]")
@@ -246,7 +279,8 @@ def parse_leading_html(html: str, category: str, year: str, *,
             m = pattern.search(text)
             return float(m.group(1)) if m else None
 
-        barn_el = item.select_one(".Barn03")
+        # 所属の印は形によって Barn02 / Barn03 と番号が違う（美浦・栗東・海外・地方）
+        barn_el = item.select_one('h2 [class*="Barn"]')
         barn = barn_el.get_text(strip=True) if barn_el else None
         heading = item.select_one("h2")
         name = heading.get_text(" ", strip=True) if heading else ""
@@ -256,36 +290,128 @@ def parse_leading_html(html: str, category: str, year: str, *,
         record = {"scope": "overall", "period": year, "name": name or None, "barn": barn}
         record.update(_derive_counts(wins, _rate(_WIN_RATE_RE), _rate(_PLACE2_RATE_RE),
                                      _rate(_PLACE3_RATE_RE)))
-        stats[ref] = record
+        rows.append((_rank_of(item), ref, record))
 
-    return stats
+    return rows
+
+
+def parse_leading_html(html: str, category: str, year: str, *,
+                       bel: str = BEL_ALL) -> dict[str, dict[str, Any]]:
+    """リーディング表のHTML断片を {ref: stats} に変換する（stats の型は parse_leading_rows を参照）。"""
+    return {ref: record for _, ref, record in parse_leading_rows(html, year)}
+
+
+def _page_is_short(page: int, ranks: list[int]) -> bool:
+    """この返事がその形の最終ページ（満杯でない）か。満杯でなければ、最後の順位が全体の人数。"""
+    first, n = min(ranks), len(ranks)
+    large = n > PAGE_SIZE or (page > 1 and first == (page - 1) * LARGE_PAGE_SIZE + 1)
+    return n < (LARGE_PAGE_SIZE if large else PAGE_SIZE)
+
+
+def _pages_for(rank: int) -> list[int]:
+    """その順位が載るページの番号。20件の形での番号と、100件の形での番号（同じなら1つ）。
+
+    どちらの形で答えるかは選べないので、抜けを埋めるときは両方を交互に頼む
+    （100件の形しか来ないとき、20件の形の番号の page=6 は範囲外のエラーにしかならない）。
+    """
+    small, large = (rank - 1) // PAGE_SIZE + 1, (rank - 1) // LARGE_PAGE_SIZE + 1
+    return [small] if small == large else [small, large]
+
+
+def _missing_ranges(covered: set[int], upto: int) -> list[list[int]]:
+    """1〜upto のうち取れていない順位を [始め, 終わり] の並びにまとめる（記録用）。"""
+    out: list[list[int]] = []
+    for r in range(1, upto + 1):
+        if r in covered:
+            continue
+        if out and out[-1][1] == r - 1:
+            out[-1][1] = r
+        else:
+            out.append([r, r])
+    return out
 
 
 def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                   sort_key: str = SORT_WIN, limit: int = DEFAULT_LIMIT,
-                  max_pages: int = DEFAULT_MAX_PAGES) -> dict[str, dict[str, Any]]:
+                  max_requests: int = MAX_REQUESTS, max_tries_per_page: int = MAX_TRIES_PER_PAGE,
+                  report: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
     """
-    ページングを追いながら {ref: stats} にまとめる。
+    順位で抜けを数えながらページを頼み、{ref: stats} にまとめる（冒頭の注記「返事の形が2種類ある」）。
 
-    max_pages: 1ページ20件固定なので、既定の5で上位100人まで。
-               新しい行が増えなくなった時点で打ち切る。
+    抜けている最初の順位を含むページを、20件の形での番号と100件の形での番号で交互に頼む。
+    エラーページや、すでに取れた範囲しか返らなかったときは頼み直す（1ページ max_tries_per_page 回まで。
+    使い切ったページは飛ばして次の抜けへ進む）。満杯でない返事で全体の人数が分かり、
+    1位から最後まで揃ったら終わる。全体で max_requests 回を超えては頼まない。
+
+    report: 渡せば、取得の様子（全体の人数・取れた人数・抜けた順位・リクエスト数・エラーページ数）を書き込む。
+    1行も取れなければ RuntimeError（呼び出し側は欠損として続行する）。
     """
     merged: dict[str, dict[str, Any]] = {}
-    for page in range(1, max_pages + 1):
-        html = fetch_leading_html(category, year, bel=bel, sort_key=sort_key,
-                                  limit=limit, page=page)
-        stats = parse_leading_html(html, category, year, bel=bel)
-        new_keys = set(stats) - set(merged)
-        # ★ 2026-09-19 の初回本番実行で判明：同じ limit=100 を渡しているのに
-        #   jockey は1ページ20件・2ページ目で打ち切り（計40人）、trainer は100件/ページで221人。
-        #   カテゴリによって limit の効き方が違うらしく、jockey 側はページ間に
-        #   飛びがある可能性がある（＝上位40人ではなく「1〜20位と101〜120位」かもしれない）。
-        #   判定するために、各ページの先頭と末尾の名前を必ず残す。
-        names = [s.get("name") for s in stats.values()]
-        logger.info("%s リーディング %dページ目: %d件（うち新規 %d件・累計 %d件）先頭=%s 末尾=%s",
-                    category, page, len(stats), len(new_keys), len(merged) + len(new_keys),
-                    names[0] if names else None, names[-1] if names else None)
-        merged.update(stats)
-        if not new_keys:
-            break   # 新しい行が無くなったら終わり
+    covered: set[int] = set()
+    total: int | None = None
+    tries: dict[int, int] = {}
+    requests_made = errors = failures = 0
+
+    while requests_made < max_requests:
+        upto = total if total is not None else (max(covered) + 1 if covered else 1)
+        target = page = None
+        for r in range(1, upto + 1):
+            if r in covered:
+                continue
+            open_pages = [p for p in _pages_for(r) if tries.get(p, 0) < max_tries_per_page]
+            if open_pages:
+                target = r
+                page = min(open_pages, key=lambda p: tries.get(p, 0))   # 同じ回数なら20件の形の番号
+                break
+        if target is None:
+            break   # 揃った、または頼めるページを使い切った
+        tries[page] = tries.get(page, 0) + 1
+        requests_made += 1
+
+        try:
+            html = fetch_leading_html(category, year, bel=bel, sort_key=sort_key, limit=limit, page=page)
+        except RuntimeError:
+            failures += 1
+            continue
+        if is_error_page(html):
+            errors += 1
+            logger.debug("%s リーディング page=%d: エラーページ（この形では範囲外）", category, page)
+            continue
+
+        rows = parse_leading_rows(html, year)
+        ranks = [rank for rank, _, _ in rows if rank is not None]
+        if rows and len(ranks) < len(rows):
+            # 順位の番号が読めない＝表の作りが変わった。抜けを数えられないので、取れた分で止める
+            logger.warning("%s リーディング page=%d: 順位の番号が読めない行があります。ここで取得を止めます",
+                           category, page)
+            merged.update({ref: record for _, ref, record in rows})
+            break
+        if not rows:
+            # 表の断片なのに0行＝そのページは範囲外。取れた最後の順位の次を頼んだときだけ、そこまでを全体とみなす
+            if total is None and target > max(covered, default=0):
+                total = target - 1
+            continue
+
+        new = [rank for rank in ranks if rank not in covered]
+        covered.update(ranks)
+        merged.update({ref: record for _, ref, record in rows})
+        if _page_is_short(page, ranks):
+            total = max(ranks) if total is None else max(total, max(ranks))
+        logger.info("%s リーディング page=%d: %d〜%d位（%d件・うち新規 %d件・累計 %d件）",
+                    category, page, min(ranks), max(ranks), len(ranks), len(new), len(merged))
+
+    upto = total if total is not None else (max(covered) if covered else 0)
+    missing = _missing_ranges(covered, upto)
+    complete = total is not None and not missing
+    summary = {"total": total, "rows": len(merged), "complete": complete, "missing_ranks": missing,
+               "requests": requests_made, "error_pages": errors, "failed_requests": failures}
+    if report is not None:
+        report.update(summary)
+    if complete:
+        logger.info("%s リーディング: %d人を揃えました（リクエスト %d 回・エラーページ %d 回）",
+                    category, len(merged), requests_made, errors)
+    else:
+        logger.warning("%s リーディングが揃いませんでした: %s", category, summary)
+    if not merged:
+        raise RuntimeError(f"リーディングを1行も取得できませんでした: category={category} year={year}")
     return merged
