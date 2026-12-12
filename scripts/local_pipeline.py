@@ -126,23 +126,30 @@ def missing_races(targets: list[str] | None, snapshots: dict[str, dict[str, Any]
     return out
 
 
-def built_this_run(raw: dict[str, Any] | None, started: datetime.datetime) -> tuple[list[str], list[str], list[Any]]:
-    """この実行の raw の取得記録から（選んだ race_id, 作れた race_id, 失敗）。この実行の raw でなければ全部空。
+def built_this_run(raw: dict[str, Any] | None, started: datetime.datetime
+                   ) -> tuple[list[str], dict[str, str], list[Any]]:
+    """この実行の raw の取得記録から（選んだレースの source_ref, 作れたレースの source_ref→race_id, 失敗）。
 
-    build_raw は、取れなかったレースの前回の版を raw に残す。予想はその raw からも作られるので、
-    この実行で取れたレースかどうかは、取得記録（collection_report）で確かめる。
+    この実行の raw でなければ全部空。build_raw は、取れなかったレースの前回の版を raw に残し、予想はその raw からも
+    作られるので、この実行で取れたレースかどうかは、取得記録（collection_report）で確かめる。
     """
     raw = raw or {}
     fetched = _dt(raw.get("fetched_at"))
     if fetched is None or fetched < started:
-        return [], [], []
+        return [], {}, []
     report = raw.get("collection_report") or {}
-    built = [b.get("race_id") for b in report.get("built") or [] if b.get("race_id")]
-    return [_rid(s) for s in report.get("selected") or []], built, list(report.get("failed") or [])
+    selected = [_ref(e) for e in report.get("selected") or []]
+    built = {_ref(e): str(e["race_id"]) for e in report.get("built") or [] if e.get("race_id")}
+    return selected, built, list(report.get("failed") or [])
 
 
-def _rid(entry: dict[str, Any]) -> str:
-    return str(entry.get("race_id") or f"{entry.get('date')}:{entry.get('venue')}{entry.get('race_no')}R")
+def _ref(entry: dict[str, Any]) -> str:
+    return str(entry.get("source_ref") or f"{entry.get('date')}:{entry.get('venue')}{entry.get('race_no')}R")
+
+
+def publish_targets(targets: list[str] | None, raw: dict[str, Any] | None, started: datetime.datetime) -> list[str]:
+    """公開の前に確かめるレース：対象が分かればそれ、分からなければこの実行で作れたレース。"""
+    return list(targets) if targets is not None else list(built_this_run(raw, started)[1].values())
 
 
 def publish_problems(targets: list[str] | None, raw: dict[str, Any] | None,
@@ -154,13 +161,18 @@ def publish_problems(targets: list[str] | None, raw: dict[str, Any] | None,
     凍結版がこの実行の中（started 以降・今以前・発走前）にできていること。
     """
     selected, built, failed = built_this_run(raw, started)
-    want = targets if targets is not None else selected
     problems: dict[str, Any] = {}
-    if not want:
+    if targets is not None:
+        want = list(targets)
+        not_built = [r for r in want if r not in set(built.values())]
+    else:
+        want = [built[ref] for ref in selected if ref in built]
+        not_built = [ref for ref in selected if ref not in built]
+    if not want and not not_built:
         problems["no_targets"] = True
     if failed:
         problems["fetch_failed"] = failed
-    if not_built := [r for r in want if r not in built]:
+    if not_built:
         problems["not_built"] = not_built
     if stale := missing_races(want, snapshots, started, now):
         problems["not_frozen"] = stale

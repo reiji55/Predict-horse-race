@@ -408,15 +408,15 @@ def cmd_pipeline() -> int:
         log("pipeline_failed", week=week, failed=results[-1]["step"])
         return 1
     raw = lp.read_raw(wt, week)
-    selected = lp.built_this_run(raw, started)[0]
-    problems = lp.publish_problems(targets, raw, lp.read_snapshots(wt, targets or selected), started, now_jst())
+    checked = lp.publish_targets(targets, raw, started)
+    problems = lp.publish_problems(targets, raw, lp.read_snapshots(wt, checked), started, now_jst())
     if problems:
         log("pipeline_not_published", week=week, targets=targets, problems=problems)
         return 1
     commit = lp.commit_and_push(wt, week, sha, deadline, run, log, now_fn=now_jst)
     warned = [r["step"] for r in results if r["rc"] != 0]
     leading = ((raw or {}).get("collection_report") or {}).get("leading") or {}
-    log("pipeline_done", week=week, commit=commit, targets=targets or selected, keep_going_failed=warned,
+    log("pipeline_done", week=week, commit=commit, targets=checked, keep_going_failed=warned,
         leading_entries=leading.get("entries"))
     if commit is None:
         return 0 if targets is not None else 1

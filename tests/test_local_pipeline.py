@@ -89,10 +89,12 @@ def test_missing_races_rejects_future_freezes_and_freezes_after_post() -> None:
 
 
 def _raw(fetched: str, built: list[str], selected: list[str] | None = None, failed: list | None = None) -> dict:
+    """build_raw の取得記録の形：selected は source_ref だけ、built は source_ref と race_id。"""
     sel = selected if selected is not None else built
     return {"fetched_at": _t(fetched).isoformat(),
-            "collection_report": {"selected": [{"race_id": r} for r in sel],
-                                  "built": [{"race_id": r} for r in built], "failed": failed or []}}
+            "collection_report": {"selected": [{"source_ref": f"ref-{r}", "venue": "x", "race_no": 11} for r in sel],
+                                  "built": [{"source_ref": f"ref-{r}", "race_id": r} for r in built],
+                                  "failed": failed or []}}
 
 
 def test_publish_requires_every_target_built_in_this_run() -> None:
@@ -113,7 +115,11 @@ def test_publish_requires_every_target_built_in_this_run() -> None:
 def test_publish_with_unknown_targets_uses_this_runs_selection() -> None:
     started, now = _t("09:47"), _t("09:55")
     assert lp.publish_problems(None, _raw("09:50", [A, B]), {A: _snap("09:54"), B: _snap("09:54")}, started, now) == {}
+    assert lp.publish_targets(None, _raw("09:50", [A, B]), started) == [A, B]
     assert lp.publish_problems(None, _raw("09:50", []), {}, started, now) == {"no_targets": True}
+    # 選んだのに作れなかったレースは、race_id が無いので source_ref で挙げる
+    assert lp.publish_problems(None, _raw("09:50", [A], [A, B]), {A: _snap("09:54")}, started, now) == {
+        "not_built": [f"ref-{B}"]}
 
 
 # ------------------------------------------------------------------ 手順の動かし方
