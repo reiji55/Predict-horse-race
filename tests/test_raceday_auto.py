@@ -26,51 +26,6 @@ def test_today_main_races_picks_only_todays_11r() -> None:
     assert ra.today_main_races(names, DAY) == ["20261206-chukyo-11", "20261206-hanshin-11", "20261206-nakayama-11"]
 
 
-# ------------------------------------------------------------------ odds-live
-
-def test_odds_live_running_needs_todays_start_marker_and_recent_progress() -> None:
-    now = _t("09:20")
-    state, _ = ra.odds_live_state(["7"], {"7": _t("08:10")}, set(), {"7": _t("09:15")}, now)
-    assert state == "running"
-    # 始まったばかりで観測のコミットはまだ（始まりの印だけ）でも、進みの窓の内なら動いている
-    assert ra.odds_live_state(["7"], {"7": _t("08:40")}, set(), {}, now)[0] == "running"
-
-
-def test_odds_live_is_dispatched_otherwise() -> None:
-    now = _t("10:00")
-    # 前日を対象にした実行が日をまたいで動いているだけ（今日の始まりの印が無い）
-    assert ra.odds_live_state(["5"], {}, set(), {}, now)[0] == "no_healthy_run_for_today"
-    # 今日の実行は失敗して終わり、前日対象の別の実行が待ち→実行中になっている：別の実行の進みを証拠にしない
-    state, detail = ra.odds_live_state(["9"], {"8": _t("08:10")}, {"8"}, {"8": _t("08:12")}, now)
-    assert state == "no_healthy_run_for_today" and detail["9"] == "no_start_marker_for_today"
-    # 今日の実行が 08:12 の進みを最後に止まっている
-    state, detail = ra.odds_live_state(["8"], {"8": _t("08:10")}, set(), {"8": _t("08:12")}, now)
-    assert state == "no_healthy_run_for_today" and detail["8"].startswith("stale_since")
-    # 終わりの印がある実行は動いていない
-    assert ra.odds_live_state(["8"], {"8": _t("08:10")}, {"8"}, {"8": _t("09:55")}, now)[0] \
-        == "no_healthy_run_for_today"
-    assert ra.odds_live_state([], {}, set(), {}, now)[0] == "no_active_run"
-
-
-def test_odds_live_progress_in_the_future_is_not_evidence() -> None:
-    now = _t("09:20")
-    state, detail = ra.odds_live_state(["7-1"], {"7-1": _t("08:10")}, set(), {"7-1": _t("11:00")}, now)
-    assert state == "no_healthy_run_for_today" and detail["7-1"].startswith("progress_in_future")
-    assert ra.odds_live_state(["7-1"], {"7-1": _t("08:10")}, set(), {"7-1": _t("09:23")}, now)[0] == "running"
-
-
-def test_runs_are_told_apart_by_run_id_and_attempt() -> None:
-    assert ra.key_in_message("odds-live: 2026-12-06 の記録 (run 47637405169-2)") == "47637405169-2"
-    assert ra.key_in_message("odds-live: 2026-12-06 の記録 (run 47637405169)") == "47637405169-1"   # 古い書き方
-    assert ra.key_in_message("odds-live: 2026-12-06 の記録") is None
-    # 同じ実行のやり直し（attempt 2）は、前の attempt の終わりの印や進みと混ぜない
-    now = _t("09:20")
-    started = {"7-1": _t("08:10"), "7-2": _t("09:00")}
-    assert ra.odds_live_state(["7-2"], started, {"7-1"}, {"7-1": _t("08:40")}, now)[0] == "running"
-    assert ra.odds_live_state(["7-2"], {"7-1": _t("08:10")}, set(), {"7-1": _t("09:15")}, now)[0] \
-        == "no_healthy_run_for_today"
-
-
 # ------------------------------------------------------------------ 券
 
 def test_ticket_needed_separates_normal_skips_from_anomalies() -> None:

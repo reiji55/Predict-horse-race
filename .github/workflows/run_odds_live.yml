@@ -16,16 +16,9 @@ name: 全レースのオッズ記録（odds-live）
 #   （始まった時刻・終わり方）と、取り逃した回（missed）の数で確かめる（docs/research/ODDS_LIVE.md）。
 #   定時実行の対象日は、実行した日ではなく枠の日付（遅れて日をまたいでも、枠の日のまま）。
 on:
-  schedule:
-    - cron: '40 21 * * 5,6'   # 土日 06:40 JST
-    - cron: '10 23 * * 5,6'   # 土日 08:10 JST
-    - cron: '40 0 * * 6,0'    # 土日 09:40 JST
-    - cron: '10 2 * * 6,0'    # 土日 11:10 JST
-    - cron: '40 3 * * 6,0'    # 土日 12:40 JST
-    # 午後の枠：前の実行の自己起動が、待っている間に別の実行と入れ替わって消えても、1日をつなぎ直す
-    - cron: '10 5 * * 6,0'    # 土日 14:10 JST
-    - cron: '40 6 * * 6,0'    # 土日 15:40 JST
-    - cron: '10 8 * * 6,0'    # 土日 17:10 JST（最終レースの発走60分後の観測まで）
+  # 2026-12-13 から、取得と記録は手元の Mac mini（launchd）で行う（scripts/raceday_auto.py・scripts/local_jobs.py・
+  # docs/RACEDAY_AUTO.md）。GitHub Actions からはリーディングの API が 403 になり（2026-12-12）、定時実行も遅れるため。
+  # 定時（schedule）は外した。このワークフローは、Mac mini が使えないときに手で動かす非常用（workflow_dispatch）。
   workflow_dispatch:
     inputs:
       date:
@@ -79,17 +72,6 @@ jobs:
           echo "date=$DATE" >> "$GITHUB_OUTPUT"
           # 6時間の上限より前に区切る。区切りより後の予定は次の実行に回す
           echo "deadline=$(date -u -d '+325 minutes' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
-
-      - name: 予想パイプラインの起動と確認を始める（別のワークフロー、待たない）
-        # run_pipeline_kick.yml が 9:50・12:50 に予想パイプラインを起動し、発走前の凍結版ができたかを確かめる。
-        # odds-live とは別の concurrency にするため、別のワークフローとして起動する（この実行は待たない）。
-        # 同じ日に何度起動しても、向こうの concurrency で1つずつ動き、済んだ時刻は飛ばす。
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          DATE: ${{ steps.target.outputs.date }}
-        run: gh workflow run run_pipeline_kick.yml --repo "$REPO" --ref main -f "date=$DATE"
 
       - name: 記録用ブランチを用意する
         run: |
