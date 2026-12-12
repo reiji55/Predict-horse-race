@@ -1,6 +1,7 @@
 """scraper.common.http：締切つきの取得は、通信全体が締切を越えない。429 は本文を待たずに扱う。"""
 from __future__ import annotations
 
+import io
 import threading
 import time
 
@@ -30,11 +31,10 @@ class _SlowBody(requests.Response):
         self.reading = threading.Lock()
         self.closed = threading.Event()
 
-    @property
-    def content(self):  # type: ignore[override]
+    def iter_content(self, chunk_size=1):  # type: ignore[override]
         with self.reading:                    # urllib3 と同じく、読み取り中はロックを持つ
             self.release.wait(5)
-            return b"body"
+            yield b"body"
 
     def close(self) -> None:
         with self.reading:                    # 読み取り中の close は、読み終えるまで待つ
@@ -44,11 +44,15 @@ class _SlowBody(requests.Response):
 
 def test_a_slow_response_is_abandoned_at_the_deadline(quick_manners, monkeypatch):
     """接続・読み取りのそれぞれの上限の内側で遅い通信でも、締切で（通信が終わる前に）待つのをやめる。"""
-    release = threading.Event()
-    monkeypatch.setattr(http.requests, "request", lambda *a, **k: (release.wait(5), None)[1])
+    release, finished = threading.Event(), threading.Event()
+
+    def slow(*a, **k):
+        release.wait(5)
+        finished.set()
+    monkeypatch.setattr(http.requests, "request", slow)
     start = time.monotonic()
     assert http.get("https://example.invalid/", deadline=start + 0.5) is None
-    assert not release.is_set()                               # 通信はまだ終わっていない
+    assert not finished.is_set()                              # 取得側はまだ終わっていない
     release.set()
 
 
@@ -78,7 +82,7 @@ def test_429_is_seen_without_waiting_for_the_body(quick_manners, monkeypatch):
 def test_a_quick_response_is_returned(quick_manners, monkeypatch):
     resp = requests.Response()
     resp.status_code = 200
-    resp._content = b"ok"
+    resp.raw = io.BytesIO(b"ok")
     seen: dict = {}
 
     def quick(method, url, **kwargs):
@@ -86,4 +90,36 @@ def test_a_quick_response_is_returned(quick_manners, monkeypatch):
         return resp
     monkeypatch.setattr(http.requests, "request", quick)
     assert http.get("https://example.invalid/", deadline=time.monotonic() + 5) is resp
+    assert resp.content == b"ok" and resp.text == "ok"
     assert 0 < seen["timeout"] <= 0.3 and seen["stream"] is True
+
+
+class _Trickle(requests.Response):
+    """本文を 0.05 秒ごとに少しずつ、いつまでも送り続けるレスポンス（読み取りの timeout には当たらない）。"""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.status_code = 200
+        self.closed = threading.Event()
+        self.stopped = threading.Event()
+
+    def iter_content(self, chunk_size=1):  # type: ignore[override]
+        try:
+            while not self.closed.is_set():
+                time.sleep(0.05)
+                yield b"x"
+        finally:
+            self.stopped.set()
+
+    def close(self) -> None:
+        self.closed.set()
+
+
+def test_a_trickling_body_stops_and_closes_at_the_deadline(quick_manners, monkeypatch):
+    """少しずつ届き続ける本文でも、締切を越えたら読み取り側が読むのをやめて閉じる（接続とスレッドを残さない）。"""
+    resp = _Trickle()
+    monkeypatch.setattr(http.requests, "request", lambda *a, **k: resp)
+    start = time.monotonic()
+    assert http.get("https://example.invalid/", deadline=start + 0.4) is None
+    assert time.monotonic() - start < 0.8
+    assert resp.stopped.wait(1) and resp.closed.is_set()      # 読み取りをやめて閉じた（スレッドも終わる）

@@ -111,8 +111,18 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                 return
             box["resp"] = resp
             head.set()
+            # 本文は少しずつ読み、締切を越えたら（少しずつ届き続けても）読むのをやめて閉じる。
+            # 1回の読み取りも timeout（締切の残り以下）で終わる
+            chunks: list[bytes] = []
             try:
-                resp.content                  # 本文を読み切る
+                for chunk in resp.iter_content(64 * 1024):
+                    if abandoned.is_set() or time.monotonic() > deadline:
+                        abandoned.set()
+                        break
+                    chunks.append(chunk)
+                else:
+                    resp._content = b"".join(chunks)   # requests の .content に入れる
+                    resp._content_consumed = True
             finally:
                 if abandoned.is_set():
                     resp.close()
@@ -132,10 +142,12 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
     if resp.status_code >= 400:
         return resp                           # raise_for_status で扱う（429 は last_status に残る）
     if not done.wait(max(0.0, deadline - time.monotonic())):   # 残りの時間は、待つ直前に計り直す
-        abandoned.set()                       # 読み終えたらこのスレッドが閉じる
+        abandoned.set()                       # 読み取り側が次の一切れで気づいて閉じる
         return None
     if "exc" in box:
         raise box["exc"]
+    if abandoned.is_set():                    # 読み取り側が締切で読むのをやめた
+        return None
     return resp
 
 
