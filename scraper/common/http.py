@@ -61,24 +61,10 @@ def _request(method: str, url: str, **kwargs) -> requests.Response | None:
             else:
                 # requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。締切までに返らなければ
                 # 待つのをやめる（呼び出し側の時間の分け方を守る。取り残した通信は自分の timeout で終わる）
-                left = max(0.1, deadline - time.monotonic())
-                box: dict = {}
-
-                def call() -> None:
-                    try:
-                        box["resp"] = requests.request(method, url, headers=headers,
-                                                       timeout=min(TIMEOUT_SEC, left), **kwargs)
-                    except BaseException as exc:  # noqa: BLE001 — 呼び出し側のスレッドで投げ直す
-                        box["exc"] = exc
-                worker = threading.Thread(target=call, name="http-deadline", daemon=True)
-                worker.start()
-                worker.join(left)
-                if worker.is_alive():
+                resp = _request_by_deadline(method, url, headers, deadline, kwargs)
+                if resp is None:
                     logger.warning("締切までに返らないので待つのをやめます %s url=%s", method, url)
                     return None
-                if "exc" in box:
-                    raise box["exc"]
-                resp = box["resp"]
             resp.raise_for_status()
             return resp
         except requests.RequestException as exc:
@@ -99,6 +85,48 @@ _last_status: int | None = None
 def last_status() -> int | None:
     """直前の取得が失敗したときの HTTP の状態（429 など）。成功・通信の失敗・まだ頼んでいないなら None。"""
     return _last_status
+
+
+def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
+                         kwargs: dict) -> requests.Response | None:
+    """締切（time.monotonic()）までに通信全体が終わったレスポンス。終わらなければ None。
+
+    requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。そこで別のスレッドで頼み、
+    締切で待つのをやめる（取り残した通信は自分の timeout で終わる）。状態の行とヘッダーを受けた時点で、
+    本文を待たずに状態を見る：429 などの失敗なら本文を読まずに閉じて、その状態のまま返す（raise_for_status で扱う）。
+    """
+    head, done = threading.Event(), threading.Event()
+    box: dict = {}
+
+    def call() -> None:
+        try:
+            resp = requests.request(method, url, headers=headers, stream=True,
+                                    timeout=max(0.1, min(TIMEOUT_SEC, deadline - time.monotonic())), **kwargs)
+            box["resp"] = resp
+            head.set()
+            if resp.status_code < 400:
+                resp.content                  # 本文を読み切る（失敗の状態なら読まない）
+        except BaseException as exc:  # noqa: BLE001 — 呼び出し側のスレッドで投げ直す
+            box["exc"] = exc
+        finally:
+            head.set()
+            done.set()
+
+    threading.Thread(target=call, name="http-deadline", daemon=True).start()
+    if not head.wait(max(0.0, deadline - time.monotonic())):
+        return None
+    if "exc" in box and "resp" not in box:
+        raise box["exc"]
+    resp = box["resp"]
+    if resp.status_code >= 400:
+        resp.close()                          # 失敗の状態：本文を待たない
+        return resp
+    if not done.wait(max(0.0, deadline - time.monotonic())):   # 残りの時間は、待つ直前に計り直す
+        resp.close()
+        return None
+    if "exc" in box:
+        raise box["exc"]
+    return resp
 
 
 def get(url: str, **kwargs) -> requests.Response | None:
