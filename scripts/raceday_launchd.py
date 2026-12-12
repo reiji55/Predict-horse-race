@@ -6,27 +6,42 @@
     .venv/bin/python scripts/raceday_launchd.py uninstall  # 全部外す
 
 登録先は ~/Library/LaunchAgents/com.weekend3cards.raceday.*.plist。ログは ~/Library/Logs/weekend3cards/。
+launchd が動かすのは、リポジトリの外に写した入口（scripts/raceday_launcher.py）で、入口は origin/main の版ごとの
+変わらない写しから raceday_auto.py を動かす（開発でブランチを切り替えても本番の作業に響かない）。
+python は利用者のリポジトリの .venv のもの。
 時刻は Mac の時計（日本時間）で、土曜・日曜だけ動く。月曜の祝日開催は登録しない（その日は手で動かす）。
+status は、ジョブごとに読み込まれているか・動いているか・最後の終了コードを出す。
 """
 from __future__ import annotations
 
 import argparse
+import os
 import plistlib
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PYTHON = REPO / ".venv" / "bin" / "python"
+# launchd の入口（リポジトリの外に写す）。origin/main の版ごとの写しから raceday_auto.py を動かす
+sys.path.insert(0, str(REPO))
+from scripts import raceday_launcher  # noqa: E402
+
+LAUNCHER = raceday_launcher.APP_DIR / "launcher.py"
 AGENTS = Path.home() / "Library" / "LaunchAgents"
 LOGS = Path.home() / "Library" / "Logs" / "weekend3cards"
 PREFIX = "com.weekend3cards.raceday"
 WEEKDAYS = (6, 0)   # launchd の曜日：0 と 7 が日曜、6 が土曜
 JOBS = {
-    # 名前: (コマンド, [(時, 分), ...])
-    "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
+    # 名前: (コマンド, [(時, 分), ...])。時刻はもとのワークフローの定時（GitHub の遅れが無い場合の時刻）
+    # odds-live は1つの実行で1日じゅう取り続ける。後の時刻は、止まっていたときのつなぎ直し（動いていれば何もしない）
+    "odds-live": ("odds-live", [(6, 40), (8, 10), (9, 40), (11, 10), (12, 40), (14, 10), (15, 40), (17, 10)]),
+    # 予想。10:15・13:15 は、その時刻の分がそろっていなければ作り直す
+    "pipeline": ("pipeline", [(9, 47), (10, 15), (12, 47), (13, 15)]),
     "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
-    "results": ("results", [(17, 0)]),
+    "late-odds": ("late-odds", [(10, 15), (10, 35), (10, 55), (15, 10)]),
+    "results": ("results", [(17, 0), (19, 17)]),
 }
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -34,9 +49,9 @@ PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 def plist(name: str, command: str, times: list[tuple[int, int]]) -> dict:
     return {
         "Label": f"{PREFIX}.{name}",
-        "ProgramArguments": [str(PYTHON), str(REPO / "scripts" / "raceday_auto.py"), command],
+        "ProgramArguments": [str(PYTHON), str(LAUNCHER), command],
         "WorkingDirectory": str(REPO),
-        "EnvironmentVariables": {"PATH": PATH, "LANG": "ja_JP.UTF-8"},
+        "EnvironmentVariables": {"PATH": PATH, "LANG": "ja_JP.UTF-8", "WEEKEND3CARDS_REPO": str(REPO)},
         "StartCalendarInterval": [{"Weekday": w, "Hour": h, "Minute": m} for w in WEEKDAYS for h, m in times],
         "StandardOutPath": str(LOGS / f"{name}.log"),
         "StandardErrorPath": str(LOGS / f"{name}.log"),
@@ -48,8 +63,19 @@ def _launchctl(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["launchctl", *args], capture_output=True, text=True)
 
 
+def prepare_launcher() -> None:
+    """launchd の入口を、リポジトリの外（APP_DIR）に写す（ブランチを切り替えても入口は変わらない）。"""
+    LAUNCHER.parent.mkdir(parents=True, exist_ok=True)
+    tmp = LAUNCHER.with_name(".launcher.py.tmp")
+    shutil.copyfile(REPO / "scripts" / "raceday_launcher.py", tmp)
+    os.replace(tmp, LAUNCHER)          # 書き終えてから入れ替える（その間に起動した作業が途中のファイルを読まない）
+    (LAUNCHER.parent / "repo.txt").write_text(f"{REPO}\n", encoding="utf-8")
+    print(f"launcher: {LAUNCHER}")
+
+
 def install() -> int:
     """登録して、launchctl に読み込まれたかを確かめ直す。1つでも失敗したら終了コード 1。"""
+    prepare_launcher()
     AGENTS.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     failed = 0
@@ -84,12 +110,27 @@ def uninstall() -> int:
     return 0
 
 
+def list_state(listed: str) -> dict[str, tuple[str, str]]:
+    """launchctl list の出力から（ラベル → (PID, 最後の終了コード)）。"""
+    out = {}
+    for line in listed.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3:
+            out[parts[2]] = (parts[0], parts[1])
+    return out
+
+
 def status() -> int:
-    listed = _launchctl("list").stdout
+    state = list_state(_launchctl("list").stdout)
     for name in JOBS:
         label = f"{PREFIX}.{name}"
-        print(f"{name}: {'loaded' if label in listed else 'not loaded'}  log={LOGS / (name + '.log')}")
-    return 0 if all(f"{PREFIX}.{n}" in listed for n in JOBS) else 1
+        if label not in state:
+            print(f"{name}: not loaded  log={LOGS / (name + '.log')}")
+            continue
+        pid, last = state[label]
+        running = f"running (pid {pid})" if pid != "-" else "idle"
+        print(f"{name}: loaded  {running}  last_exit={last}  log={LOGS / (name + '.log')}")
+    return 0 if all(f"{PREFIX}.{n}" in state for n in JOBS) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

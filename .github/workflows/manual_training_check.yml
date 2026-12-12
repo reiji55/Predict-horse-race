@@ -3,16 +3,13 @@ name: 調教ページの確認（手動）
 # netkeibaの調教（追い切り）ページが、有料会員でなくてもどこまで見られるかを確かめる。
 # ページの中身は保存せず、列の見出し・数字の有無・会員向けの鍵の有無だけを出す。アクセスは2ページ。
 on:
+  # 2026-12-13 から取得は Mac mini で行う（scripts/raceday_auto.py manual …）。PR での自動の取得は外した。
   workflow_dispatch:
     inputs:
       race_ids:
         description: '確かめるレースID（空白区切り）'
         required: false
         default: '202605040811 202609040811'
-  pull_request:
-    paths:
-      - 'scripts/check_training_page.py'
-      - '.github/workflows/manual_training_check.yml'
 
 permissions:
   contents: read

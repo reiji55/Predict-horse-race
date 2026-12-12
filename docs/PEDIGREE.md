@@ -19,10 +19,10 @@ C2（出馬表の「過去5走」ページ）の `td.Horse_Info` の中で、父
 - 結果の表は実行画面の Summary に出る
 - `C2_SELECTORS` を変えると、記録されたセレクタと合わなくなるので確認はやり直しになる
 - セレクタが同じでも、`parse_horse_info_pedigree` や `c2_shutuba_past.py` の読み方を変えたときは、
-  この確認をもう一度実行する（PR では自動で動く）
+  この確認をもう一度実行する（PR では、docs/RACEDAY_AUTO.md の「PR の確認（公開しない）」の手順で動かし、結果を PR に貼る）
 
-この workflow は PR でも動く（`pedigree.py` などを変えたとき）。PR では結果を表示・保存するだけでコミットはしない。
-新しい workflow はマージ後でないと Actions 画面に出ないので、手動の実行はマージ後に1回行う。
+2026-12-13 から、取得は Mac mini で動かす（docs/RACEDAY_AUTO.md）。本番の確認と記録は `manual pedigree-verify`（main の版で動き、結果を公開する）。
+PR での確認は自動では動かない。PR のブランチで `.venv/bin/python -m scripts.verify_pedigree_layout` を動かし、結果を PR に貼る（コミットしない）。
 
 HTML そのものは保存しない（netkeiba の著作物。リポジトリは公開）。
 

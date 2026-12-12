@@ -2,8 +2,9 @@ name: 調教評価の取り込み（過去レース・手動）
 
 # netkeibaの調教ページの、無料で見られる「調教評価」と記号を、過去のメインレースから集める。
 # data/training/training_eval.csv に保存。予想ロジックはまだ使わない。手順は docs/TRAINING_EVAL.md。
-# PRでは年ごとに1レースずつ取り、記号の内訳などをPRにコメントする（保存しない）。
+# （PR での自動の確認は外した。PR では docs/RACEDAY_AUTO.md の「PR の確認（公開しない）」の手順で手元で動かし、結果を PR に貼る）
 on:
+  # 2026-12-13 から取得は Mac mini で行う（scripts/raceday_auto.py manual …）。PR での自動の取得は外した。
   workflow_dispatch:
     inputs:
       limit:
@@ -13,11 +14,6 @@ on:
   # 平日に200レースずつ自動で回していたが、2026-11-03 にほぼ全レースが終わったので定時実行は止めた。
   # 残りのやり直し（retry）や、対象のレースを足したときは、手動（workflow_dispatch）で回す。
   # 血統の取り込みと同じ順番待ち（concurrency）に入るので、netkeibaに同時にはアクセスしない。
-  pull_request:
-    paths:
-      - 'scraper/fetchers/training.py'
-      - 'scripts/backfill_training_races.py'
-      - '.github/workflows/manual_training_backfill.yml'
 
 permissions:
   contents: write
