@@ -568,3 +568,12 @@ def test_searching_for_the_last_page_continues_while_requests_remain(source):
         stats, report = _fetch(rng=random.Random(seed))
         done += report["complete"] and len(stats) == 220
     assert done
+
+
+def test_rank_text_that_is_a_digit_but_not_a_number_falls_back_to_the_class():
+    """「¹」は isdigit() が真でも int() にできない。クラス名の番号で読む。どちらも読めなければ順位なし。"""
+    from bs4 import BeautifulSoup
+    item = BeautifulSoup('<li><span class="ContentsBoxRanking_Num001"><span>¹</span></span></li>', "lxml").li
+    assert leading_api._rank_of(item) == 1
+    item = BeautifulSoup('<li><span class="ContentsBoxRanking_Num"><span>¹</span></span></li>', "lxml").li
+    assert leading_api._rank_of(item) is None

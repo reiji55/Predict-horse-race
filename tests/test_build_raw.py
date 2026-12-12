@@ -619,3 +619,15 @@ def test_a_slow_first_table_leaves_time_for_the_next_one():
     kinds = [k for k, _ in calls]
     assert kinds[:2] == ["jockey", "trainer"] and len(trainers) == 233
     assert report["sources"]["trainer"]["complete"] is True
+
+
+def test_a_table_that_cannot_make_one_request_in_its_share_is_skipped():
+    """残り30秒で2表。騎手の分（15秒）では1回も頼めないので頼まずに記録し、調教師には残りを渡す。"""
+    clock = {"t": 0.0}
+    fake = _FakeLeading({"jockey": [(_rows("j", 184), COMPLETE)], "trainer": [(_rows("t", 233), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0, _now=lambda: clock["t"]):
+        state = build_raw.new_leading_state("2026", budget_sec=30.0)
+        _, _, report = build_raw.complete_leading_stats(["小倉"], "2026", state=state)
+    assert report["attempts"][0]["jockey"] == {"skipped": "time_budget"}
+    assert fake.calls[0] == "trainer"                          # 1回目は調教師だけ頼む（騎手は次の回で残りを全部）
+    assert "jockey" not in report["attempts"][0] or report["attempts"][0]["jockey"].get("skipped")

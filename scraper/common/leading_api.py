@@ -259,7 +259,7 @@ def _rank_of(item: Any) -> int | None:
     if el is None:
         return None
     text = el.get_text(strip=True)
-    if text.isdigit():
+    if text.isascii() and text.isdigit():     # 「¹」なども isdigit() は真だが int() にできない
         return int(text)
     m = _RANK_CLASS_RE.search(" ".join(el.get("class", [])))
     return int(m.group(1)) if m else None
