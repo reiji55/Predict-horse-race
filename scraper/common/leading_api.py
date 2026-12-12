@@ -327,6 +327,18 @@ def parse_leading_rows(html: str, year: str,
     return rows
 
 
+def _person_items(soup: Any) -> list[Any]:
+    return [item for item in soup.select("li")
+            if any(_REF_RE.search(a.get("href", "")) for a in item.select("a[href]"))
+            or item.select_one('[class*="ContentsBoxRanking_Num"]') is not None]
+
+
+def max_person_rank(html: str) -> int | None:
+    """断片の人の行（解析できなかった行も含む）から読める順位の最大。人数の照合に使う。"""
+    ranks = [r for r in map(_rank_of, _person_items(BeautifulSoup(unwrap_response(html), "lxml"))) if r is not None]
+    return max(ranks) if ranks else None
+
+
 def count_person_rows(html: str) -> int:
     """断片の中の「人の行」の数。解析できた行数と比べて、読めなかった行を見つける。
 
@@ -334,10 +346,7 @@ def count_person_rows(html: str) -> int:
     リンクが欠けた・壊れた行も順位の番号で数えるので、解析できた行数との差に出る（PR #63 再レビュー）。
     広告など、どちらも持たない <li> は数えない。
     """
-    soup = BeautifulSoup(unwrap_response(html), "lxml")
-    return sum(1 for item in soup.select("li")
-               if any(_REF_RE.search(a.get("href", "")) for a in item.select("a[href]"))
-               or item.select_one('[class*="ContentsBoxRanking_Num"]') is not None)
+    return len(_person_items(BeautifulSoup(unwrap_response(html), "lxml")))
 
 
 def parse_leading_html(html: str, category: str, year: str, *,
@@ -382,10 +391,12 @@ def _read_page(html: str, page: int, year: str, category: str | None = None) -> 
         return {"kind": PAGE_INCONSISTENT, "rows": []}
     start = (page - 1) * size + 1
     if len(rows) < raw_count:
-        return {"kind": PAGE_PARTIAL, "rows": rows, "size": size}
+        # 解析できなかった行の順位も、人数の照合には使う（max_rank）
+        return {"kind": PAGE_PARTIAL, "rows": rows, "size": size,
+                "max_rank": max(max(ranks), max_person_rank(html) or 0)}
     if sorted(ranks) != list(range(start, start + len(ranks))):
         return {"kind": PAGE_INCONSISTENT, "rows": []}   # 範囲の頭から切れ目なく並んでいない
-    return {"kind": PAGE_OK, "rows": rows, "size": size, "short": len(ranks) < size}
+    return {"kind": PAGE_OK, "rows": rows, "size": size, "short": len(ranks) < size, "max_rank": max(ranks)}
 
 
 def _pages_for(rank: int) -> list[int]:
@@ -463,6 +474,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     prefer_large = False
     kinds = {k: 0 for k in (PAGE_OK, PAGE_PARTIAL, PAGE_ERROR, PAGE_UNKNOWN, PAGE_INCONSISTENT, PAGE_NO_RANK)}
     conflicts: list[dict[str, Any]] = []
+    max_rank_seen = 0                     # これまでの返事で見た順位の最大（解析できなかった行も含む）
     requests_made = failures = failures_in_a_row = 0
     stopped = "request_limit"
 
@@ -542,16 +554,23 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             rank_to_ref[rank] = ref
             ref_to_rank[ref] = rank
             merged[ref] = record
-        last = max(rank for rank, _, _ in seen["rows"])
+        seen_max = seen["max_rank"]               # 解析できなかった行の順位も含む
         if seen["kind"] == PAGE_OK and seen["short"]:
+            last = seen_max
             if short_totals and last != short_totals[-1]:
                 conflicts.append({"total": last, "was_total": short_totals[-1]})
                 short_totals = []                 # 人数が変わった：根拠を数え直す
-            short_totals.append(last)
-        elif short_totals and last > short_totals[-1]:
+            if max_rank_seen > last:
+                # それまでに見た順位より人数が少ない（例：1〜100位を取った後に 21〜38位で最終ページ）。根拠にしない
+                conflicts.append({"total": last, "was_max_rank": max_rank_seen})
+                short_totals = []
+            else:
+                short_totals.append(last)
+        elif short_totals and seen_max > short_totals[-1]:
             # 確かめた人数より後ろの順位が見えた（人数が増えた）。食い違いとして記録し、根拠を数え直す
-            conflicts.append({"total_exceeded": last, "was_total": short_totals[-1]})
+            conflicts.append({"total_exceeded": seen_max, "was_total": short_totals[-1]})
             short_totals = []
+        max_rank_seen = max(max_rank_seen, seen_max)
         ranks = [rank for rank, _, _ in seen["rows"]]
         logger.info("%s リーディング page=%d: %d〜%d位（%d件・うち新規 %d件・累計 %d件）%s",
                     category, page, min(ranks), max(ranks), len(ranks), new, len(rank_to_ref),

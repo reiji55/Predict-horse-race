@@ -365,6 +365,42 @@ def test_a_full_page_beyond_the_confirmed_total_is_a_conflict(source):
     assert report["stopped"] != "complete"
 
 
+def test_ranks_only_on_unparsed_rows_beyond_the_total_are_a_conflict(source):
+    """101〜200位の返事で、185〜200位は順位だけ読める（成績が読めない）行。それでも人数の食い違いとする。"""
+    fake = FakeSource(184, modes=[100] * 20)
+
+    def wobble(category, year, *, page=1, **kwargs):
+        n = len(fake.calls)
+        fake.calls.append((page, 100))
+        if page == 1:
+            return "\n".join(_row(r) for r in range(1, 101))
+        if page == 2 and n == 2:
+            return "\n".join(_row(r) if r <= 184 else _row(r, wins=False) for r in range(101, 201))
+        if page == 2:
+            return "\n".join(_row(r) for r in range(101, 185))
+        return ERROR_PAGE
+    source(wobble)
+    stats, report = _fetch()
+    assert report["rank_conflicts"] >= 1 and not report["complete"]
+
+
+def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
+    """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
+    fake = FakeSource(184)
+
+    def shrink(category, year, *, page=1, **kwargs):
+        n = len(fake.calls)
+        fake.calls.append((page, 0))
+        if n == 0:
+            return "\n".join(_row(r) for r in range(1, 101))
+        if n in (1, 2):
+            return "\n".join(_row(r) for r in range(21, 39))
+        return ERROR_PAGE
+    source(shrink)
+    stats, report = _fetch(max_requests=12)
+    assert report["rank_conflicts"] >= 1 and not report["complete"] and report["stopped"] != "complete"
+
+
 def test_completed_on_the_last_allowed_request(source):
     """上限ちょうどの最後の返事で、全順位と人数の2回目の確かめが揃った（100件の形の184人を3回で）。"""
     fake = source(FakeSource(184, modes=[100, 100, 100]))
