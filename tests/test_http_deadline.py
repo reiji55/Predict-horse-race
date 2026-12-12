@@ -250,3 +250,23 @@ def test_a_cookie_set_by_a_redirect_is_sent_to_the_target(quick_manners):
     resp = http.get(base + "/start", deadline=time.monotonic() + 2)
     assert resp is not None and resp.text == "ok"
     assert "cookie: s=abc" not in received[0].lower() and "cookie: s=abc" in received[1].lower()
+
+
+def test_a_cookie_deleted_by_a_later_redirect_is_not_sent(quick_manners):
+    """/start が付けた Cookie を、次の /clear が Max-Age=0 で消す。/final には送らない（requests と同じ）。"""
+    received: list = []
+
+    def start(conn) -> None:
+        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /clear\r\nSet-Cookie: s=abc; Path=/\r\n"
+                     b"Content-Length: 0\r\nConnection: close\r\n\r\n")
+
+    def clear(conn) -> None:
+        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /final\r\nSet-Cookie: s=; Path=/; Max-Age=0\r\n"
+                     b"Content-Length: 0\r\nConnection: close\r\n\r\n")
+
+    def final(conn) -> None:
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+    base = _serve([start, clear, final], headers=received)
+    resp = http.get(base + "/start", deadline=time.monotonic() + 2)
+    assert resp is not None and resp.text == "ok"
+    assert "cookie: s=abc" in received[1].lower() and "cookie:" not in received[2].lower()

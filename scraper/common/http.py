@@ -152,7 +152,8 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                 if not resp.is_redirect:
                     break
                 resp.close()
-                jar.update(resp.cookies)
+                # 応答の Set-Cookie を jar に直接当てる（Max-Age=0 などの削除も効く。requests の自動リダイレクトと同じ）
+                requests.cookies.extract_cookies_to_jar(jar, resp.request, resp.raw)
                 if abandoned.is_set() or time.monotonic() > deadline:
                     abandoned.set()
                     return
