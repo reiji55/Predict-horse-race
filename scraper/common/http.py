@@ -150,6 +150,7 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                     abandoned.set()
                     return
                 hop_url = urljoin(resp.url or hop_url, resp.headers["location"])
+                hop_kwargs.pop("params", None)    # クエリは初回だけ。以降は Location の URL のまま
                 if resp.status_code == 303 or (resp.status_code in (301, 302) and hop_method == "POST"):
                     hop_method = "GET"
                     hop_kwargs.pop("data", None)

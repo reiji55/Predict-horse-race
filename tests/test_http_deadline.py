@@ -186,8 +186,10 @@ def test_headers_after_the_deadline_are_closed_without_reading_the_body(quick_ma
     assert resp.closed.wait(1) and not read.is_set()
 
 
-def _serve(responses):
-    """127.0.0.1 で、接続ごとに responses の関数を順に1つずつ使って答える。関数は接続を受け取る。"""
+def _serve(responses, seen=None):
+    """127.0.0.1 で、接続ごとに responses の関数を順に1つずつ使って答える。関数は接続を受け取る。
+    seen には、受けた要求のパスとクエリを順に入れる。"""
+    seen = [] if seen is None else seen
     import socket as _socket
 
     server = _socket.socket()
@@ -197,7 +199,8 @@ def _serve(responses):
     def run() -> None:
         for answer in responses:
             conn, _ = server.accept()
-            conn.recv(65536)
+            request_line = conn.recv(65536).split(b"\r\n", 1)[0].decode()
+            seen.append(request_line.split(" ")[1])
             try:
                 answer(conn)
             except OSError:
@@ -214,7 +217,7 @@ def test_a_redirect_with_a_trickling_body_is_not_read(quick_manners):
     trickling = threading.Event()
 
     def redirect(conn) -> None:
-        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /final\r\nContent-Length: 100000\r\n\r\n")
+        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /final?page=2&limit=20\r\nContent-Length: 100000\r\n\r\n")
         for _ in range(200):
             time.sleep(0.05)
             conn.sendall(b"x")
@@ -222,8 +225,10 @@ def test_a_redirect_with_a_trickling_body_is_not_read(quick_manners):
 
     def final(conn) -> None:
         conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
-    base = _serve([redirect, final])
+    seen: list = []
+    base = _serve([redirect, final], seen)
     start = time.monotonic()
-    resp = http.get(base + "/start", deadline=start + 0.8)
-    assert resp is not None and resp.text == "ok" and resp.url.endswith("/final")
+    resp = http.get(base + "/start", params={"page": 1, "limit": 100}, deadline=start + 0.8)
+    assert resp is not None and resp.text == "ok"
+    assert seen == ["/start?page=1&limit=100", "/final?page=2&limit=20"]   # 元のクエリは転送先に付けない
     assert time.monotonic() - start < 0.8
