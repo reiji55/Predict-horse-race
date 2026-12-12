@@ -536,6 +536,10 @@ def test_launchd_registers_every_job_at_the_original_times() -> None:
     assert jobs["odds-live"][1][0] == (6, 40) and jobs["results"][1] == [(17, 0), (19, 17)]
     plist = raceday_launchd.plist("late-odds", *jobs["late-odds"])
     assert plist["ProgramArguments"][-1] == "late-odds"
+    # 動かすのは開発の作業ツリーではなく、origin/main に追従する置き場（RUNNER）のスクリプト。python は .venv
+    assert plist["ProgramArguments"][1] == str(raceday_launchd.RUNNER / "scripts" / "raceday_auto.py")
+    assert raceday_launchd.RUNNER.name == ra.RUNNER_NAME and plist["WorkingDirectory"] == str(raceday_launchd.RUNNER)
+    assert plist["ProgramArguments"][0].endswith(".venv/bin/python")
     assert {"Weekday": 6, "Hour": 15, "Minute": 10} in plist["StartCalendarInterval"]
 
 
@@ -543,3 +547,21 @@ def test_launchd_status_reads_pid_and_last_exit() -> None:
     listed = "PID\tStatus\tLabel\n123\t0\tcom.weekend3cards.raceday.odds-live\n-\t1\tcom.weekend3cards.raceday.results\n"
     assert raceday_launchd.list_state(listed)["com.weekend3cards.raceday.results"] == ("-", "1")
     assert raceday_launchd.list_state(listed)["com.weekend3cards.raceday.odds-live"] == ("123", "0")
+
+
+def test_self_update_only_in_the_runner_and_only_once(monkeypatch, tmp_path) -> None:
+    calls: list = []
+    monkeypatch.setattr(ra, "run", lambda args, **k: calls.append(args) or "a\nb\n")
+    monkeypatch.setattr(ra, "log", lambda *a, **k: None)
+    monkeypatch.setattr(ra.os, "execv", lambda *a: calls.append(("execv", a[1][1:])))
+    monkeypatch.setenv("RACEDAY_SELF_UPDATED", "")      # 後で元に戻るように（中で "1" にする）
+    monkeypatch.setattr(ra, "REPO", tmp_path / "Predict-horse-race")          # 開発の作業ツリー：何もしない
+    ra.self_update(["tickets"])
+    assert calls == []
+    monkeypatch.setattr(ra, "REPO", tmp_path / ra.RUNNER_NAME)                # 置き場：新しい main なら入れ替えて起動し直す
+    ra.self_update(["tickets"])
+    assert calls[-2] == ["git", "checkout", "-q", "--detach", "-f", "b"]
+    assert calls[-1][0] == "execv" and calls[-1][1][-1] == "tickets"
+    n = len(calls)
+    ra.self_update(["tickets"])                                                 # 起動し直した後は繰り返さない
+    assert len(calls) == n

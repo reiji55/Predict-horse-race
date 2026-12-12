@@ -1,33 +1,54 @@
-# 開催日の自動作業（手元の Mac mini の launchd）
+# 取得と記録の作業（手元の Mac mini の launchd）
 
-- 書いた日：2026-12-06
+- 書いた日：2026-12-06（2026-12-12 に、取得と記録を全部 Mac mini に移す形に書き直した）
 - 書いた人：Claude
 - 位置づけ：運用。予想・正式成績・UI・事前登録した評価は変えない。
 
 ## なぜ手元の Mac で動かすか
 
-GitHub の定時実行（schedule）は、朝の分が数時間遅れたり動かなかったりする（2026-11-14・15、11-28・29、12-06 の朝の odds-live）。
-手元の Mac のタイマー（launchd）は時刻どおりに動くので、開催日の「起動ボタンを押す」作業と「チャットの券の記録を作る」作業をここから行う。
-odds-live・成績集計そのものは、まだ GitHub Actions で動く。
+- 2026-12-12 から、GitHub Actions から頼むとリーディング（騎手・調教師）の API が 403 を返す（Mac mini からは取れる）。
+  12/12 の予想は騎手・調教師の成績が全頭抜けた。
+- GitHub の定時実行（schedule）は、朝の分が数時間遅れたり動かなかったりする（2026-11-14・15、11-28・29、12-06）。
+  手元の Mac のタイマー（launchd）は時刻どおりに動く。
 
-**予想パイプラインは 2026-12-13 から Mac mini で動かす**（`pipeline`）。2026-12-12 から、GitHub Actions から頼むと
-リーディング（騎手・調教師）の API が 403 を返す（Mac mini からは取れる）。12/12 の予想は騎手・調教師の成績が全頭抜けた。
-run_pipeline.yml の定時は外し、Mac mini が作れなかったときの保険（`kick_pipeline.py` が 10:50・13:50 に起動）と手での実行に残す。
-保険で作った予想はリーディングが欠ける。データの取得は、順に Mac mini へ移す（odds-live・直前オッズ・成績集計・手動の取り直し）。
+そこで **2026-12-13 から、データの取得と記録は全部この Mac mini で行う**。作業の手順は、もとのワークフローの手順・引数・順番・
+失敗の扱い・コミットの区切りを写した `scripts/local_jobs.py` の定義に従う（一致はテストで照合する）。
+GitHub に残る自動の実行は CI（テスト）と Pages の同期（`manual_pages_data_sync.yml`、main への push で動く）だけ。
+取得のワークフローは定時と PR での取得を外し、Mac mini が使えないときに手で動かす非常用（workflow_dispatch）として残した
+（GitHub で予想を作ると、リーディングは欠ける）。予想の保険（`run_pipeline_kick.yml`）は外した。
 
 ## 何がいつ動くか（土曜・日曜）
 
-| 時刻 | 作業（`scripts/raceday_auto.py`） | 中身 |
-|---|---|---|
-| 08:30・09:20・10:00 | `ensure-odds-live` | **今日を対象にして進んでいる** odds-live の実行が無ければ起動する。odds-live の実行は、始めに `{日付}/runs/{run_id}-{attempt}.started.json` を、観測のたびに `odds-live: {日付} の記録 (run {run_id}-{attempt})` というコミットを残す。実行は run id と attempt の組で見分ける（やり直しの実行を前の attempt の印と混ぜない）。実行中の実行のうち、今日の始まりの印があり、終わりの印が無く、最後の進みが90分以内（今より先の時刻の進みは証拠にしない）のものがあれば「動いている」。それ以外（待ちだけ・止まっている・前日の対象・印が無い・Git が読めない）は起動する。odds-live は1つずつしか動かず、どの実行も「その日の、まだ取っていない予定」を続けるだけなので、多めに起動しても取り直しにはならない |
-| 09:47・10:15・12:47・13:15 | `pipeline` | 予想パイプライン（run_pipeline.yml と同じ手順。`scripts/local_pipeline.py`）を専用の作業ツリーで動かし、raw/ と data/ をコミットして main に push する。今の時刻の分（9:47 か 12:47）の凍結版（pre_race で、その時刻の5分前から今までの凍結、発走前）が対象の全レースにそろっていれば何もしない（10:15・13:15 は作れなかったときの取り直し）。対象は odds-live の今日の一覧から予想パイプラインと同じ規則で決める。止める手順（テスト・raw・オッズ観測・予想・品質ゲート）が失敗したら push しない。観測だけの手順はワークフローと同じく失敗しても進むが、その手順の書きかけは捨てる。公開の前に、対象の全レース（分からなければこの実行で選んだレース）が**この実行で取れ**（raw の取得記録 built、取得の失敗なし）、凍結版がこの実行の中・発走前にできたかを確かめ、足りなければ公開しない（build_raw は取れなかったレースの前回の版を残すため）。9:47 の分は 10:45、12:47 の分は 13:45 を過ぎたら公開しない（GitHub 側の保険と重ねない）。push が重なったとき、予想の生成物（raw・predictions・snapshots）がほかの経路で先に変わっていたら送らない。公開できたら、続けて `tickets` を行う。失敗・公開しなかった・対象が分からないときは終了コード 1 |
-| 10:05・13:05・14:40 | `tickets` | **レースごとに** main の版（SHA）を取り直して固定し、その版だけで判定（凍結版・発走時刻・既存の記録）と券の計算を行い、作った記録がその判定と同じレース・版・凍結版・発走時刻かを照合してから、メインレースの本線の券（chat-ticket-v1）を **レースごとに** commit・push する。push が競合したら、固定した版から origin/main までにそのレースの凍結版か券の記録が変わっていないかを見て、変わっていれば古い券を送らずに失敗（終了コード 1）、変わっていなければ載せ直して送る。対象は odds-live の今日の一覧から予想パイプラインと同じ規則で決める。一覧が分からない・凍結版の無いレースがある・凍結版がおかしい（凍結が今より後・発走より後・pre_race でない・発走時刻が分からない）ときは報告して失敗（終了コード 1）。最後の記録と同じ凍結版・発走まで15分を切ったレースは正常な見送り。commit と push（やり直しを含む）の直前に時計を見直し、発走まで5分を切っていたら送らずにやめる。push の後、main に入った時刻が発走前かを確かめ直す |
-| 17:00 | `results` | 成績集計（run_results.yml）を起動する |
+| 時刻 | 作業（`scripts/raceday_auto.py`） | もと | 中身 |
+|---|---|---|---|
+| 06:40（つなぎ直し 08:10・09:40・11:10・12:40・14:10・15:40・17:10） | `odds-live` | run_odds_live.yml | 全レースのオッズ記録。専用の作業ツリー（コード `~/apps/Predict-horse-race-odds`＝始めた時の main、記録 `~/apps/Predict-horse-race-odds-data`＝odds-live ブランチ）と専用のロック（`~/apps/.predict-horse-race-odds.lock`）で、**1つの実行がその日の予定が終わるまで**取り続け、取るたびに odds-live ブランチへ push する。始めと終わりに `{日付}/runs/{run_id}-1.started.json`・`.json` を残す（run_id は始めた時刻）。後の時刻は、動いていれば何もしない（止まっていたときのつなぎ直し）。予定が終われば（3）終了コード 0、それ以外は 1 |
+| 09:47・10:15・12:47・13:15 | `pipeline` | run_pipeline.yml | 予想パイプライン。今の時刻の分（9:47 か 12:47）の凍結版（pre_race で、その時刻の5分前から今までの凍結、発走前）が対象の全レースにそろっていれば何もしない（10:15・13:15 は作れなかったときの取り直し）。対象は odds-live の今日の一覧から予想パイプラインと同じ規則で決める。止める手順（テスト・raw・オッズ観測・予想・品質ゲート）が失敗したら push しない。観測だけの手順は失敗しても進むが、その手順の書きかけは捨てる。公開の前に、対象の全レース（分からなければこの実行で選んだレース）が**この実行で取れ**（raw の取得記録 built、取得の失敗なし）、凍結版がこの実行の中・発走前にできたかを確かめ、足りなければ公開しない（build_raw は取れなかったレースの前回の版を残すため）。push が重なったとき、予想の生成物（raw・predictions・snapshots）がほかの経路で先に変わっていたら送らない。公開できたら、続けて `tickets` を行う。失敗・公開しなかった・対象が分からないときは終了コード 1 |
+| 10:05・13:05・14:40 | `tickets` | （Mac mini で始めた作業） | **レースごとに** main の版（SHA）を取り直して固定し、その版だけで判定（凍結版・発走時刻・既存の記録）と券の計算を行い、作った記録がその判定と同じレース・版・凍結版・発走時刻かを照合してから、メインレースの本線の券（chat-ticket-v1）を **レースごとに** commit・push する。push が競合したら、固定した版から origin/main までにそのレースの凍結版か券の記録が変わっていないかを見て、変わっていれば古い券を送らずに失敗（終了コード 1）、変わっていなければ載せ直して送る。一覧が分からない・凍結版の無いレースがある・凍結版がおかしいときは報告して失敗。最後の記録と同じ凍結版・発走まで15分を切ったレースは正常な見送り。commit と push の直前に時計を見直し、発走まで5分を切っていたら送らずにやめる |
+| 10:15・10:35・10:55・15:10 | `late-odds` | run_late_odds.yml | 直前の単勝オッズ観測。観測・context・manifest だけをコミットする |
+| 17:00・19:17 | `results` | run_results.yml | 成績集計と研究の採点。成績集計の後、market-mix・portfolio-shadow・edge-v1・チャットの券の確認のそれぞれの後にコミットする（もとと同じ区切り）。研究の手順が失敗したときも終了コード 1（もとのワークフローの警告にあたる） |
 
-- 記録の作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー `~/apps/Predict-horse-race-auto` で行う。
-- 全部の作業を1つのロック（`~/apps/.predict-horse-race-auto.lock`）で順番にする。30分待っても取れなければ失敗にする（予想パイプラインを待てるように）。
-- 履歴の浅いクローンでは作業しない。push が重なったら origin/main に載せ直して3回までやり直す（載せ直せなければ止める）。
-- 月曜の祝日開催は登録していない。その日は手で動かす（`.venv/bin/python scripts/raceday_auto.py tickets` など）。
+- main に記録する作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー `~/apps/Predict-horse-race-auto` で行い、1つのロック（`~/apps/.predict-horse-race-auto.lock`）で順番にする。30分待っても取れなければ失敗にする。
+- 作業ごとに、始めに origin/main に固定し、前の失敗の書きかけを消す（消せなければ止める）。
+- 履歴の浅いクローンでは作業しない。push が重なったら origin/main に載せ直してやり直す（載せ直せなければ止める）。
+- 月曜の祝日開催は登録していない。その日は手で動かす（`odds-live --date YYYY-MM-DD`・`pipeline`・`tickets`・`late-odds`・`results`）。
+
+## 手で動かす作業（もとの手動のワークフロー）
+
+リポジトリのフォルダで `.venv/bin/python scripts/raceday_auto.py …`。`--` のあとはモジュールに渡す引数（渡さなければ、もとの既定）。
+
+| コマンド | もと | 既定 |
+|---|---|---|
+| `results --week 2026-W42`（`-- --refetch` で取り直し） | run_results.yml・manual_week_results_backfill.yml | 今日の週 |
+| `manual base-times -- --venues 阪神 中山` | run_base_times.yml | `--max-courses 6 --start-year 2023 --end-year 2026` |
+| `manual history-inventory --week 2026-W40 -- --race-id … --long` | run_history_inventory.yml | `--long` |
+| `manual jra-track-archive`（`-- --sample` で読み取りの確認だけ） | manual_jra_track_archive.yml | 過去分をすべて（pypdf が要る） |
+| `manual pedigree-backfill -- --limit 200` | manual_pedigree_backfill.yml | `--limit 200` |
+| `manual pedigree-verify` | manual_pedigree_verify.yml | |
+| `manual training-backfill -- --limit 200` | manual_training_backfill.yml | `--limit 200` |
+| `manual training-check -- 202605040811` | manual_training_check.yml（コミットしない） | 2レース |
+| `manual quality-reaudit --week 2026-W42` | manual_quality_reaudit.yml | |
+
+PR でワークフローが行っていた実ページの確認（血統の並び・調教の見本・JRA 馬場の読み取り）は、Mac mini で上のコマンドを動かし、結果を PR に貼る。
 
 ## scenario-frame/v1 は自動にしない
 
@@ -48,13 +69,15 @@ run_pipeline.yml の定時は外し、Mac mini が作れなかったときの保
 ```
 
 - 登録先：`~/Library/LaunchAgents/com.weekend3cards.raceday.*.plist`
-- ログ：`~/Library/Logs/weekend3cards/{odds-live,pipeline,tickets,results}.log`（1行1件の JSON）
+- ログ：`~/Library/Logs/weekend3cards/{odds-live,pipeline,tickets,late-odds,results}.log`（1行1件の JSON。odds-live は取得のログもそのまま）
+- `status` は、ジョブごとに読み込まれているか・動いているか（pid）・最後の終了コードを出す。
 - `install` は、ジョブごとの読み込みの失敗と、最後に launchctl に読み込まれたかの両方を見て、1つでも失敗したら終了コード 1。以前の版で登録した v1 のジョブは外す。マージしただけでは Mac に入らないので、マージ後に `install` と `status` を実行する。
-- launchd は、リポジトリのフォルダの `scripts/raceday_auto.py` を実行する。フォルダを別のブランチにしたままにすると、そのブランチの版が動くので、ふだんは main にしておく。
+- launchd が動かすのは、利用者のリポジトリのフォルダではなく、`~/apps/Predict-horse-race-runner`（origin/main に固定した作業ツリー。`install` が作る）の `scripts/raceday_auto.py`。動くたびに origin/main に追従し、新しい版なら入れ替えて起動し直す。開発でリポジトリのフォルダのブランチを切り替えても、本番の作業はいつも main の版で動く。python は利用者のリポジトリの `.venv` のもの（依存を変えたときは `.venv` に入れ直す）。
+- 作業ツリーの一覧：`-auto`（main への記録）・`-odds`／`-odds-data`（odds-live）・`-runner`（launchd のスクリプト）。どれも手では触らない。
 
 ## 前提
 
-- Mac mini がスリープしない・ログインしたまま（gh と git の認証がキーチェーンにある）。
+- Mac mini がスリープしない・ログインしたまま（gh と git の認証がキーチェーンにある）。止まっている間の取得は抜ける（GitHub の保険は無い）。
 - `gh auth login` 済み、`git` が HTTPS で push できる。
 - `.venv` に requirements-dev.txt が入っている（予想パイプラインは、GitHub Actions と違って依存を入れ直さない）。
 - 作業ツリーのコミットの名義は、この Mac の git の設定（user.name・user.email）を使う。

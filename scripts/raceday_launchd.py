@@ -6,6 +6,8 @@
     .venv/bin/python scripts/raceday_launchd.py uninstall  # 全部外す
 
 登録先は ~/Library/LaunchAgents/com.weekend3cards.raceday.*.plist。ログは ~/Library/Logs/weekend3cards/。
+launchd が動かすのは、利用者の作業ツリーではなく、origin/main に固定した置き場（RUNNER）の raceday_auto.py
+（開発でブランチを切り替えても本番の作業に響かない）。python は利用者のリポジトリの .venv のもの。
 時刻は Mac の時計（日本時間）で、土曜・日曜だけ動く。月曜の祝日開催は登録しない（その日は手で動かす）。
 status は、ジョブごとに読み込まれているか・動いているか・最後の終了コードを出す。
 """
@@ -19,6 +21,9 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 PYTHON = REPO / ".venv" / "bin" / "python"
+# launchd が動かすスクリプトの置き場。利用者の作業ツリー（開発でブランチを切り替える）とは別にし、
+# origin/main に固定する（raceday_auto.py が動くたびに origin/main に追従する）
+RUNNER = REPO.parent / "Predict-horse-race-runner"
 AGENTS = Path.home() / "Library" / "LaunchAgents"
 LOGS = Path.home() / "Library" / "Logs" / "weekend3cards"
 PREFIX = "com.weekend3cards.raceday"
@@ -39,8 +44,8 @@ PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 def plist(name: str, command: str, times: list[tuple[int, int]]) -> dict:
     return {
         "Label": f"{PREFIX}.{name}",
-        "ProgramArguments": [str(PYTHON), str(REPO / "scripts" / "raceday_auto.py"), command],
-        "WorkingDirectory": str(REPO),
+        "ProgramArguments": [str(PYTHON), str(RUNNER / "scripts" / "raceday_auto.py"), command],
+        "WorkingDirectory": str(RUNNER),
         "EnvironmentVariables": {"PATH": PATH, "LANG": "ja_JP.UTF-8"},
         "StartCalendarInterval": [{"Weekday": w, "Hour": h, "Minute": m} for w in WEEKDAYS for h, m in times],
         "StandardOutPath": str(LOGS / f"{name}.log"),
@@ -53,8 +58,21 @@ def _launchctl(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["launchctl", *args], capture_output=True, text=True)
 
 
+def prepare_runner() -> None:
+    """launchd が動かすスクリプトの置き場（RUNNER）を、origin/main に固定して用意する。"""
+    if REPO == RUNNER:
+        raise SystemExit("install は利用者のリポジトリのフォルダ（.venv のある所）で実行する")
+    git = ["git", "-C", str(REPO)]
+    subprocess.run([*git, "fetch", "-q", "origin", "main"], check=True)
+    if not RUNNER.exists():
+        subprocess.run([*git, "worktree", "add", "-q", "--detach", str(RUNNER), "origin/main"], check=True)
+    subprocess.run(["git", "-C", str(RUNNER), "checkout", "-q", "--detach", "-f", "origin/main"], check=True)
+    print(f"runner: {RUNNER} @ {subprocess.run(['git', '-C', str(RUNNER), 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True).stdout.strip()}")
+
+
 def install() -> int:
     """登録して、launchctl に読み込まれたかを確かめ直す。1つでも失敗したら終了コード 1。"""
+    prepare_runner()
     AGENTS.mkdir(parents=True, exist_ok=True)
     LOGS.mkdir(parents=True, exist_ok=True)
     failed = 0

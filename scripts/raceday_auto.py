@@ -44,6 +44,7 @@ import contextlib
 import datetime
 import fcntl
 import json
+import os
 import subprocess
 import sys
 import time
@@ -61,7 +62,8 @@ LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（ふつ
 ODDS_CODE = REPO.parent / "Predict-horse-race-odds"        # odds-live のコード（始めた時の main）
 ODDS_DATA = REPO.parent / "Predict-horse-race-odds-data"   # odds-live ブランチ
 ODDS_LOCK = REPO.parent / ".predict-horse-race-odds.lock"
-PYTHON = REPO / ".venv" / "bin" / "python"
+PYTHON = Path(sys.executable)   # launchd は利用者のリポジトリの .venv の python で動かす（raceday_launchd.py）
+RUNNER_NAME = "Predict-horse-race-runner"   # launchd が動かす、このスクリプトの置き場（origin/main に追従する）
 TICKET_MARGIN = datetime.timedelta(minutes=15)
 PUSH_MARGIN = datetime.timedelta(minutes=5)
 PUSH_RETRIES = 3
@@ -460,6 +462,27 @@ COMMANDS = {"pipeline": cmd_pipeline, "tickets": cmd_tickets, "late-odds": cmd_l
             "manual": cmd_manual, "odds-live": cmd_odds_live}
 
 
+def self_update(argv: list[str]) -> None:
+    """launchd の置き場（RUNNER）で動いているとき、origin/main に追従してから動く（新しい版なら入れ替えて起動し直す）。
+
+    利用者の作業ツリーのブランチを切り替えても、本番の作業はいつも main の版で動く。失敗したら今の版のまま進む。
+    """
+    if REPO.name != RUNNER_NAME or os.environ.get("RACEDAY_SELF_UPDATED"):
+        return
+    try:
+        run(["git", "fetch", "-q", "origin", "main"])
+        head, main_sha = run(["git", "rev-parse", "HEAD", "origin/main"]).split()
+        if head == main_sha:
+            return
+        run(["git", "checkout", "-q", "--detach", "-f", main_sha])
+    except RuntimeError as exc:
+        log("self_update_failed", error=str(exc)[-300:])
+        return
+    log("self_updated", old=head, new=main_sha)
+    os.environ["RACEDAY_SELF_UPDATED"] = "1"
+    os.execv(sys.executable, [sys.executable, str(REPO / "scripts" / "raceday_auto.py"), *argv])
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="取得と記録の作業（手元の Mac mini の launchd から・手で）",
                                 epilog="-- のあとはモジュールに渡す引数（例：results -- --refetch）")
@@ -468,6 +491,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--week", help="results・manual の週（例 2026-W50）")
     p.add_argument("--date", help="odds-live の対象日（YYYY-MM-DD。祝日の開催など）")
     argv = list(sys.argv[1:] if argv is None else argv)
+    self_update(argv)
     extra = argv[argv.index("--") + 1:] if "--" in argv else []      # -- のあと：モジュールに渡す引数
     a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
     if (a.command == "manual") != (a.name is not None):
