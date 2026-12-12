@@ -84,6 +84,7 @@ def source(monkeypatch):
 def _fetch(**kwargs):
     report: dict = {}
     try:
+        kwargs.setdefault("rng", random.Random(0))     # テストではくじの並びを固定する
         stats = leading_api.fetch_leading("jockey", "2026", report=report, **kwargs)
     except RuntimeError:
         stats = None
@@ -516,3 +517,14 @@ def test_rate_limited_stops_the_fetch(source, monkeypatch):
     source(limited)
     stats, report = _fetch()
     assert len(calls) == 1 and report["stopped"] == "rate_limited" and stats is None
+
+
+@pytest.mark.parametrize("total, pattern", [(184, [100, 100, 20, 20, 20, 20, 20, 100]), (220, [100, 20, 20, 20])])
+def test_retrying_does_not_repeat_the_same_misses(source, total, pattern):
+    """同じ並びで答える取得元に、取り直すたびに同じ所で外れない（くじは取得ごとに違う並び）。数回の取り直しで揃う。"""
+    done = False
+    for seed in range(6):
+        source(FakeSource(total, modes=pattern * 100))
+        stats, report = _fetch(rng=random.Random(seed))
+        done = done or report["complete"]
+    assert done

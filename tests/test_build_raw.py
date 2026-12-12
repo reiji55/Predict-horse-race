@@ -591,3 +591,14 @@ def test_win_odds_fetch_failure_keeps_a_fetch_failed_record_for_any_parse_error(
         assert markets["win"]["status"] == "fetch_failed", type(error).__name__
         assert markets["win"]["source_time"] is None
         assert markets["wide"]["status"] == "not_fetched"
+
+
+def test_rate_limited_stops_the_other_leading_table_too():
+    """騎手で取得元が 429（頼みすぎ）と答えたら、同じ取得元の調教師もこの実行では頼まない。"""
+    limited = {"complete": False, "stopped": "rate_limited", "total": None}
+    fake = _FakeLeading({"jockey": [({}, limited)], "trainer": [(_rows("t", 233), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        jockeys, trainers, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    assert fake.calls == ["jockey"]
+    assert report["complete"] is False
+    assert report["sources"]["jockey"]["gave_up"] == report["sources"]["trainer"]["gave_up"] == "rate_limited"

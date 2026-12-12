@@ -454,9 +454,12 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                   sort_key: str = SORT_WIN, limit: int = DEFAULT_LIMIT,
                   max_requests: int = MAX_REQUESTS, max_tries_per_page: int = MAX_TRIES_PER_PAGE,
                   deadline: float | None = None,
-                  report: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
+                  report: dict[str, Any] | None = None,
+                  rng: random.Random | None = None) -> dict[str, dict[str, Any]]:
     """
     順位で抜けを数えながらページを頼み、{ref: stats} にまとめる（冒頭の注記「返事の形が2種類ある」）。
+
+    rng：外れた後に番号の形を選ぶくじ。省けば取得ごとに違う並び（取り直しで同じ外れ方を繰り返さない）。
 
     - 抜けている順位を含むページを頼む。人数が確かなら最初の抜けから。人数が未確定の間は、見えた順位の次
       （先のページ）と前の抜けとを交互に先に試す（読めない行のページの取り直しで先のページを頼めなくなること、
@@ -485,8 +488,8 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     # 返事の形はしばらく同じ形が続く（2026-12-09 の確認：同じページを4回続けてエラーのこともある）。
     # エラーや100件の形が来た直後は100件の形での番号を、20件の形が来た直後は20件の形での番号を先に頼む
     prefer_large = False
-    # 外れた後の番号の選び方のくじ（同じ取得なら同じ並び）
-    rng = random.Random(f"{category}-{year}")
+    # 外れた後の番号の選び方のくじ。取得ごとに違う並びにする（同じ並びで答える取得元に、取り直しても同じ所で外れない）
+    rng = rng or random.Random()
     asked_large: bool | None = None       # 今回の番号が、どちらの形での番号か（両方で同じ番号なら None）
     kinds = {k: 0 for k in (PAGE_OK, PAGE_PARTIAL, PAGE_ERROR, PAGE_UNKNOWN, PAGE_INCONSISTENT, PAGE_NO_RANK)}
     conflicts: list[dict[str, Any]] = []

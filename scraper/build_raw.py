@@ -314,7 +314,13 @@ def complete_leading_stats(venues: list[str], period: str, baseline: dict[str, A
             attempt[kind] = state["last"][kind]
             if report.get("complete"):
                 state["complete"][kind] = rows
-            elif report.get("stopped") in ("consecutive_failures", "no_rank", "rate_limited"):
+            elif report.get("stopped") == "rate_limited":
+                # 取得元が「頼みすぎ」と言った。同じ取得元のほかの表（騎手・調教師）も、この実行では頼まない
+                for other in LEADING_SOURCES:
+                    if state["complete"][other] is None and state["gave_up"][other] is None:
+                        state["gave_up"][other] = "rate_limited"
+                break
+            elif report.get("stopped") in ("consecutive_failures", "no_rank"):
                 state["gave_up"][kind] = report["stopped"]
         state["attempts"].append(attempt)
         if all(isinstance(a, dict) and a.get("skipped") for a in attempt.values()):
