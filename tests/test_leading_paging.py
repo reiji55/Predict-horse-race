@@ -558,3 +558,13 @@ def test_without_rng_each_fetch_draws_a_fresh_sequence(source, monkeypatch):
         report: dict = {}
         leading_api.fetch_leading("jockey", "2026", report=report)
     assert seeds == [(), ()]
+
+
+def test_searching_for_the_last_page_continues_while_requests_remain(source):
+    """220人。最初の28回は20件の形、その後は100件の形。全員取れた後の最終ページ探しを、全体の回数が残る間は続ける。"""
+    done = 0
+    for seed in range(6):
+        source(FakeSource(220, modes=[20] * 28 + [100] * 100))
+        stats, report = _fetch(rng=random.Random(seed))
+        done += report["complete"] and len(stats) == 220
+    assert done

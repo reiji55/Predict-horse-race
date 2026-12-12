@@ -481,7 +481,6 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     ref_to_rank: dict[str, int] = {}
     short_totals: list[int] = []          # 正常な表の満杯でない最終ページで見た、全体の人数
     tries: dict[int, int] = {}
-    end_tries = 0
     end_page_tries: dict[int, int] = {}   # 人数の確かめで、ページごとに頼んだ回数
     # 返事の形はしばらく同じ形が続く（2026-12-09 の確認：同じページを4回続けてエラーのこともある）。
     # エラーや100件の形が来た直後は100件の形での番号を、20件の形が来た直後は20件の形での番号を先に頼む
@@ -519,7 +518,6 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 # はじめは見立ての順。外れた後は、どちらの形での番号かをくじで選ぶ（取得元の形の切り替わりの周期に、
                 # 番号の選び方が逆に固定されない）
                 page = pages[0] if not end_page_tries or len(pages) == 1 else rng.choice(pages)
-                end_tries += 1
                 end_page_tries[page] = end_page_tries.get(page, 0) + 1
                 if len(short_pages) == 2:
                     asked_large = page == short_pages[1]
@@ -536,10 +534,13 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 frontier_turn = not frontier_turn  # 先のページと前の抜けとを交互に
             else:
                 order = missing
+            # 人数が未確定で、見えた順位がすべて埋まっている（残りは見えた順位の次だけ）：最終ページを探す試行は、
+            # ページごとの上限でなく、全体の回数（max_requests）が残る間は続ける
+            searching_end = total is None and len(missing) == 1 and bool(rank_to_ref)
             for r in order:
                 forms = _pages_for(r)             # [20件の形での番号, 100件の形での番号]（同じなら1つ）
                 open_pages = [p for p in _in_preferred_form(forms, prefer_large)
-                              if tries.get(p, 0) < max_tries_per_page]
+                              if tries.get(p, 0) < max_tries_per_page or searching_end]
                 if open_pages:
                     # はじめは見立ての順。この順位のページで外れた後は、どちらの形での番号かをくじで選ぶ
                     # （取得元の形の切り替わりの周期に、番号の選び方が逆に固定されない）
