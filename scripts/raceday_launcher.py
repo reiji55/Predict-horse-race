@@ -67,22 +67,30 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
 def fetch_branch(repo: Path, branch: str) -> str | None:
     """origin の branch を取り、この fetch が取った版の SHA を返す（取れなければ None）。
 
-    共有の origin/{branch} は、ほかの作業の並行の fetch が（古い版に）書き換え得るので、この実行だけの ref にも
-    同じ fetch で書いて、そこから読む（読んだら消す）。origin/{branch} も更新する（ほかの用のため）。
+    共有の origin/{branch} は、ほかの作業の並行の fetch が（古い版に）書き換え得るし、その更新が重なると fetch 全体が
+    失敗し得る。そこで fetch は --refmap= を付けて、この実行だけの ref にしか書かない（読んだら消す）。
+    origin/{branch} は、その後に、前に進むときだけ更新する（ほかの用のため。失敗しても版は捨てない）。
     """
     run_ref = f"refs/weekend3cards/fetch/{os.getpid()}-{time.monotonic_ns()}"
     try:
-        ok = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin",
-                             f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+        ok = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "--no-tags", "--refmap=", "origin",
                              f"+refs/heads/{branch}:{run_ref}"], capture_output=True, timeout=120).returncode == 0
     except subprocess.TimeoutExpired:
         ok = False
     try:
         if not ok:
             return None
-        return _git(repo, "rev-parse", "--verify", f"{run_ref}^{{commit}}").strip()
+        sha = _git(repo, "rev-parse", "--verify", f"{run_ref}^{{commit}}").strip()
     finally:
         subprocess.run(["git", "-C", str(repo), "update-ref", "-d", run_ref], capture_output=True)
+    shared = f"refs/remotes/origin/{branch}"
+    cur = subprocess.run(["git", "-C", str(repo), "rev-parse", "--verify", "-q", shared], capture_output=True,
+                         text=True).stdout.strip()
+    if not cur or subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", cur, sha],
+                                 capture_output=True).returncode == 0:
+        subprocess.run(["git", "-C", str(repo), "update-ref", shared, sha, *([cur] if cur else [])],
+                       capture_output=True)     # 前に進むときだけ（間にほかが書いていれば何もしない）
+    return sha
 
 
 def _prune(root: Path, keep: Path) -> None:

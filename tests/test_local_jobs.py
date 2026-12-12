@@ -920,8 +920,19 @@ def test_fetch_branch_reads_what_this_fetch_got_not_the_shared_ref(repo, tmp_pat
     _other_pushes(tmp_path, origin, "data/theirs.json", "x")
     _git(wt, "config", "remote.origin.fetch", "+refs/heads/odds-live:refs/remotes/origin/odds-live")
     assert rl.fetch_branch(wt, "main") == _head(origin)
-    _git(wt, "update-ref", "refs/remotes/origin/main", old)                  # 並行の fetch が戻した
-    assert rl.fetch_branch(wt, "main") == _head(origin)
+    assert _git(wt, "rev-parse", "origin/main").strip() == _head(origin)      # 共有の ref も前に進める
+    _other_pushes(tmp_path, origin, "data/theirs2.json", "y")
+    real = subprocess.run
+
+    def racing(cmd, *a, **k):                                                # fetch が返った直後に、並行の fetch が戻す
+        out = real(cmd, *a, **k)
+        if "fetch" in cmd:
+            real(["git", "-C", str(wt), "update-ref", "refs/remotes/origin/main", old])
+        return out
+    import unittest.mock
+    with unittest.mock.patch.object(rl.subprocess, "run", racing):
+        assert rl.fetch_branch(wt, "main") == _head(origin)
+    assert _git(wt, "rev-parse", "origin/main").strip() == _head(origin)
     assert not _git(wt, "for-each-ref", "refs/weekend3cards").strip()
     _git(wt, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     assert rl.fetch_branch(wt, "main") is None
