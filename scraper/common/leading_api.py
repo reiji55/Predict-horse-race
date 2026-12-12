@@ -307,10 +307,16 @@ def parse_leading_rows(html: str, year: str) -> list[tuple[int | None, str, dict
 
 
 def count_person_rows(html: str) -> int:
-    """断片の中の「人の行」の数（騎手・調教師のページへのリンクを持つ <li>）。解析できた行数と比べる。"""
+    """断片の中の「人の行」の数。解析できた行数と比べて、読めなかった行を見つける。
+
+    人の行＝騎手・調教師のページへのリンクを持つ <li>、または順位の番号を持つ <li>。
+    リンクが欠けた・壊れた行も順位の番号で数えるので、解析できた行数との差に出る（PR #63 再レビュー）。
+    広告など、どちらも持たない <li> は数えない。
+    """
     soup = BeautifulSoup(unwrap_response(html), "lxml")
     return sum(1 for item in soup.select("li")
-               if any(_REF_RE.search(a.get("href", "")) for a in item.select("a[href]")))
+               if any(_REF_RE.search(a.get("href", "")) for a in item.select("a[href]"))
+               or item.select_one('[class*="ContentsBoxRanking_Num"]') is not None)
 
 
 def parse_leading_html(html: str, category: str, year: str, *,

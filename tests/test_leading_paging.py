@@ -225,6 +225,36 @@ def test_unparseable_last_row_is_not_a_short_page(source):
     assert len(stats) == 183 and report["responses"]["partial"] >= 1
 
 
+def _row_without_ref(rank: int, href: str) -> str:
+    """順位の番号はあるが、人のページへのリンクが欠けた・壊れた行。"""
+    return _row(rank).replace(f"https://db.sp.netkeiba.com/jockey/{rank:05d}/", href)
+
+
+@pytest.mark.parametrize("href", ["/jockey/", "https://db.sp.netkeiba.com/jockey/", "#"])
+def test_ranked_row_with_broken_link_is_partial(href):
+    html = "\n".join(_row(r) for r in range(1, 20)) + _row_without_ref(20, href)
+    seen = leading_api._read_page(html, 1, "2026")
+    assert seen["kind"] == leading_api.PAGE_PARTIAL and "short" not in seen
+    assert leading_api.count_person_rows(html) == 20
+
+
+def test_broken_last_link_every_time_is_not_a_short_table(source):
+    """20位の行のリンクがいつも壊れている。以前は「19人で全員」と2回確かめて complete になり得た。"""
+    def row(rank, ref):
+        return _row_without_ref(rank, "/jockey/") if rank == 20 else _row(rank, ref)
+    source(FakeSource(184, seed=7, row=row))
+    stats, report = _fetch()
+    assert not report["complete"] and report["total"] == 184
+    assert report["missing_ranks"] == [[20, 20]] and len(stats) == 183
+
+
+def test_broken_last_link_once_then_clean_completes(source):
+    broken = "\n".join(_row(r) for r in range(1, 20)) + _row_without_ref(20, "/jockey/")
+    source(FakeSource(184, seed=8, override={0: broken}))
+    stats, report = _fetch()
+    assert report["complete"] and len(stats) == 184
+
+
 def test_one_bad_response_then_clean_ones_still_completes(source):
     broken = "\n".join(_row(r) for r in range(1, 20)) + _row(20, wins=False)
     source(FakeSource(184, seed=4, override={0: broken}))
