@@ -90,23 +90,30 @@ def last_status() -> int | None:
 
 def _abort(resp: requests.Response) -> None:
     """読み取り中のレスポンスの接続を断ち切る（読み取りのロックを取らない）。読み取り中の recv はすぐ終わる。"""
-    sock = getattr(getattr(getattr(resp, "raw", None), "_connection", None), "sock", None)
-    if sock is None:
-        return
-    try:
-        # SSLSocket.shutdown は TLS の状態を書き換えるので、素のソケットの shutdown を呼ぶ
-        socket.socket.shutdown(sock, socket.SHUT_RDWR)
-    except (OSError, TypeError):
-        pass
+    raw = getattr(resp, "raw", None)
+    # 接続オブジェクトのソケット（使い回す接続）と、本文の読み取り側が持つソケット（Connection: close の応答では
+    # http.client がヘッダーの時点で接続オブジェクトの sock を None にし、本文の読み取り側だけが持つ）の両方
+    socks = [getattr(getattr(raw, "_connection", None), "sock", None),
+             getattr(getattr(getattr(getattr(raw, "_fp", None), "fp", None), "raw", None), "_sock", None)]
+    for sock in socks:
+        if not isinstance(sock, socket.socket):
+            continue
+        try:
+            # SSLSocket.shutdown は TLS の状態を書き換えるので、素のソケットの shutdown を呼ぶ
+            socket.socket.shutdown(sock, socket.SHUT_RDWR)
+        except OSError:
+            pass
 
 
 def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                          kwargs: dict) -> requests.Response | None:
     """締切（time.monotonic()）までに通信全体が終わったレスポンス。終わらなければ None。
 
-    requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。そこで別のスレッドで頼み、
-    締切で待つのをやめる（取り残した通信は自分の timeout で終わる）。状態の行とヘッダーを受けた時点で、
-    本文を待たずに状態を見る：429 などの失敗なら本文を読まずに閉じて、その状態のまま返す（raise_for_status で扱う）。
+    requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。そこで別のスレッドで頼む。
+    - ヘッダー待ちで締切を迎えたら、待つのをやめて戻る（取り残した通信は自分の timeout で終わる）
+    - 状態の行とヘッダーを受けたら、本文を待たずに状態を見る：429 などの失敗なら読み取り側が本文を読まずに閉じて、
+      その状態のまま返す（raise_for_status で扱う）
+    - 本文待ちで締切を迎えたら、接続のソケットを shutdown して読み取り中の recv を終わらせ、読み取り側が閉じて抜ける
     """
     head, done, abandoned = threading.Event(), threading.Event(), threading.Event()
     box: dict = {}

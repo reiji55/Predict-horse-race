@@ -126,8 +126,10 @@ def test_a_trickling_body_stops_and_closes_at_the_deadline(quick_manners, monkey
     assert resp.stopped.wait(1) and resp.closed.is_set()      # 読み取りをやめて閉じた（スレッドも終わる）
 
 
-def test_a_real_trickling_connection_is_cut_at_the_deadline(quick_manners):
-    """本物の接続（urllib3）で、ヘッダーの後に本文を 50ms ごとに1バイト送り続ける。締切で戻り、接続も断ち切られる。"""
+@pytest.mark.parametrize("extra", [b"", b"Connection: close\r\n"], ids=["keep-alive", "connection-close"])
+def test_a_real_trickling_connection_is_cut_at_the_deadline(quick_manners, extra):
+    """本物の接続（urllib3）で、ヘッダーの後に本文を 50ms ごとに1バイト送り続ける。締切で戻り、接続も断ち切られる。
+    Connection: close の応答では、ソケットは本文の読み取り側だけが持つ。"""
     import socket as _socket
 
     server = _socket.socket()
@@ -138,7 +140,7 @@ def test_a_real_trickling_connection_is_cut_at_the_deadline(quick_manners):
     def serve() -> None:
         conn, _ = server.accept()
         conn.recv(65536)
-        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n")
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n" + extra + b"\r\n")
         try:
             for _ in range(200):
                 time.sleep(0.05)
