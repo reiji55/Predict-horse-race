@@ -95,17 +95,27 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
     締切で待つのをやめる（取り残した通信は自分の timeout で終わる）。状態の行とヘッダーを受けた時点で、
     本文を待たずに状態を見る：429 などの失敗なら本文を読まずに閉じて、その状態のまま返す（raise_for_status で扱う）。
     """
-    head, done = threading.Event(), threading.Event()
+    head, done, abandoned = threading.Event(), threading.Event(), threading.Event()
     box: dict = {}
 
     def call() -> None:
+        # レスポンスの後始末（close）はこのスレッドだけが行う。読み取り中の close は読み取りのロックを待つので、
+        # 呼び出し側は締切で戻るだけにする
         try:
             resp = requests.request(method, url, headers=headers, stream=True,
                                     timeout=max(0.1, min(TIMEOUT_SEC, deadline - time.monotonic())), **kwargs)
+            if resp.status_code >= 400:
+                resp.close()                  # 失敗の状態：本文を読まずに閉じる
+                box["resp"] = resp
+                head.set()
+                return
             box["resp"] = resp
             head.set()
-            if resp.status_code < 400:
-                resp.content                  # 本文を読み切る（失敗の状態なら読まない）
+            try:
+                resp.content                  # 本文を読み切る
+            finally:
+                if abandoned.is_set():
+                    resp.close()
         except BaseException as exc:  # noqa: BLE001 — 呼び出し側のスレッドで投げ直す
             box["exc"] = exc
         finally:
@@ -114,15 +124,15 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
 
     threading.Thread(target=call, name="http-deadline", daemon=True).start()
     if not head.wait(max(0.0, deadline - time.monotonic())):
+        abandoned.set()
         return None
-    if "exc" in box and "resp" not in box:
+    if "resp" not in box:
         raise box["exc"]
     resp = box["resp"]
     if resp.status_code >= 400:
-        resp.close()                          # 失敗の状態：本文を待たない
-        return resp
+        return resp                           # raise_for_status で扱う（429 は last_status に残る）
     if not done.wait(max(0.0, deadline - time.monotonic())):   # 残りの時間は、待つ直前に計り直す
-        resp.close()
+        abandoned.set()                       # 読み終えたらこのスレッドが閉じる
         return None
     if "exc" in box:
         raise box["exc"]

@@ -27,13 +27,19 @@ class _SlowBody(requests.Response):
         self.release = release
         self.closed_early = False
 
+        self.reading = threading.Lock()
+        self.closed = threading.Event()
+
     @property
     def content(self):  # type: ignore[override]
-        self.release.wait(5)
-        return b"body"
+        with self.reading:                    # urllib3 と同じく、読み取り中はロックを持つ
+            self.release.wait(5)
+            return b"body"
 
     def close(self) -> None:
-        self.closed_early = not self.release.is_set()
+        with self.reading:                    # 読み取り中の close は、読み終えるまで待つ
+            self.closed_early = not self.release.is_set()
+            self.closed.set()
 
 
 def test_a_slow_response_is_abandoned_at_the_deadline(quick_manners, monkeypatch):
@@ -50,9 +56,11 @@ def test_a_slow_body_is_abandoned_at_the_deadline(quick_manners, monkeypatch):
     release = threading.Event()
     resp = _SlowBody(200, release)
     monkeypatch.setattr(http.requests, "request", lambda *a, **k: resp)
-    assert http.get("https://example.invalid/", deadline=time.monotonic() + 0.5) is None
-    assert resp.closed_early
+    start = time.monotonic()
+    assert http.get("https://example.invalid/", deadline=start + 0.5) is None
+    assert time.monotonic() - start < 1.0 and not release.is_set()   # 読み取り中の close を待たずに戻る
     release.set()
+    assert resp.closed.wait(2)                # 読み終えたら読み取り側が閉じる
 
 
 def test_429_is_seen_without_waiting_for_the_body(quick_manners, monkeypatch):
