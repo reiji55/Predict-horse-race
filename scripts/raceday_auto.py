@@ -176,13 +176,26 @@ def locked() -> Iterator[None]:
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
+class Relaunch(Exception):
+    """動いているコード（入口の写しの版）が、いまの origin/main より古い。入口から動かし直す。"""
+
+
+RELAUNCH_MAX = 3
+
+
 def prepare_worktree(path: Path | None = None, branch: str = "main", pin: str | None = None) -> tuple[Path, str]:
-    """専用の作業ツリーを、いまの origin/{branch}（pin があればその版）に固定する。（作業ツリー, 固定した SHA）。"""
+    """専用の作業ツリーを、いまの origin/{branch} に固定する。（作業ツリー, 固定した SHA）。
+
+    pin（動いているコードの版）を渡したときは、いまの origin/{branch} がその版のときだけ進む。ロックを待つ間などに
+    main が進んでいれば Relaunch（新しい版のコードで動かし直す：コードと入力のデータを同じ版にそろえる）。
+    """
     wt = path or WORKTREE
     run(["git", "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"])
     if run(["git", "rev-parse", "--is-shallow-repository"]).strip() != "false":
         raise RuntimeError("履歴の浅いクローン。git fetch --unshallow origin を先に実行する")
-    sha = run(["git", "rev-parse", "--verify", f"{pin}^{{commit}}" if pin else f"origin/{branch}"]).strip()
+    sha = run(["git", "rev-parse", "--verify", f"origin/{branch}^{{commit}}"]).strip()
+    if pin and sha != pin:
+        raise Relaunch(sha)
     if not wt.exists():
         run(["git", "worktree", "add", "-q", "--detach", str(wt), sha])
     run(["git", "rebase", "--abort"], cwd=wt, check=False)
@@ -518,9 +531,24 @@ def main(argv: list[str] | None = None) -> int:
             if a.command == "late-odds":
                 return cmd_late_odds(a.week, a.date)
             return COMMANDS[a.command]()
+    except Relaunch as exc:               # ロックを放してから（with を出てから）動かし直す
+        return relaunch(argv, str(exc))
     except Exception as exc:  # noqa: BLE001 — launchd のログに残して失敗で終わる
         log("failed", command=a.command, error=str(exc)[-500:])
         return 1
+
+
+def relaunch(argv: list[str], tip: str) -> int:
+    """入口から動かし直す（入口が新しい版の写しを作る）。何度も続けば（main が進み続ける）やめる。"""
+    count = int(os.environ.get("WEEKEND3CARDS_RELAUNCH") or 0)
+    launcher = os.environ.get("WEEKEND3CARDS_LAUNCHER")
+    if count >= RELAUNCH_MAX or not launcher:
+        log("failed", error="main が進み続けて、コードとデータの版をそろえられない", code=CODE_SHA, tip=tip)
+        return 1
+    log("relaunch", code=CODE_SHA, tip=tip, count=count + 1)
+    os.environ["WEEKEND3CARDS_RELAUNCH"] = str(count + 1)
+    os.execv(sys.executable, [sys.executable, launcher, *argv])
+    return 1   # exec は戻らない
 
 
 if __name__ == "__main__":

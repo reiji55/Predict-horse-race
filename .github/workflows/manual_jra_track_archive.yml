@@ -2,7 +2,7 @@ name: JRA馬場データの過去分（手動）
 
 # JRA公式の「含水率・クッション値」の過去データ（2018年〜、開催ごとのPDF）を読み、
 # data/track/jra_track_archive.csv（1日1行）にする。PDFは保存しない。間隔は3〜5秒。
-# PRでは3ファイルだけ読み、1行目が正しく読めるかをPRにコメントする（コミットしない）。
+# （PR での自動の確認は外した。PR では docs/RACEDAY_AUTO.md の「PR の確認（公開しない）」の手順で手元で動かし、結果を PR に貼る）
 on:
   # 2026-12-13 から取得は Mac mini で行う（scripts/raceday_auto.py manual …）。PR での自動の取得は外した。
   workflow_dispatch:

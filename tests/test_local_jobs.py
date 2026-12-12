@@ -869,3 +869,32 @@ def test_a_second_commit_after_a_replayed_one_sends_only_its_own_change(repo, tm
     for f, body in (("data/theirs.json", "theirs"), ("data/a.json", "1"), ("data/b.json", "2")):
         assert _git(origin.parent, f"--git-dir={origin}", "show", f"main:{f}") == body
     assert not (wt / "data" / "theirs.json").exists()            # 作業ツリーは書き換えない
+
+
+def test_a_job_relaunches_when_main_moved_while_it_waited(monkeypatch) -> None:
+    """ロックを待つ間に main が進んだら、古いコードで新しいデータ（や古いデータ）を扱わず、入口から動かし直す。"""
+    calls: list = []
+
+    def fake_run(cmd, cwd=None, check=True):
+        calls.append(cmd)
+        return {"--is-shallow-repository": "false"}.get(cmd[-1], "newsha" if cmd[1] == "rev-parse" else "")
+    monkeypatch.setattr(ra, "run", fake_run)
+    with pytest.raises(ra.Relaunch):
+        ra.prepare_worktree(pin="oldsha")
+    assert not any(c[:3] == ["git", "checkout", "-q"] for c in calls)        # 古い版にはそろえない
+    assert ra.prepare_worktree(Path("/wt"), pin="newsha") == (Path("/wt"), "newsha")
+
+    execs: list = []
+    monkeypatch.setattr(ra, "CODE_SHA", "oldsha")
+    monkeypatch.setattr(lj, "bot_env", lambda: {})
+    monkeypatch.setattr(ra, "log", lambda *a, **k: None)
+    monkeypatch.setattr(ra, "locked", lambda: __import__("contextlib").nullcontext())
+    monkeypatch.setattr(ra, "cmd_late_odds", lambda *a: (_ for _ in ()).throw(ra.Relaunch("newsha")))
+    monkeypatch.setattr(ra.os, "execv", lambda exe, args: execs.append(args))
+    monkeypatch.setenv("WEEKEND3CARDS_LAUNCHER", "/app/launcher.py")
+    monkeypatch.delenv("WEEKEND3CARDS_RELAUNCH", raising=False)
+    ra.main(["late-odds", "--date", "2026-12-13"])
+    assert execs[-1][1:] == ["/app/launcher.py", "late-odds", "--date", "2026-12-13"]
+    assert ra.os.environ["WEEKEND3CARDS_RELAUNCH"] == "1"
+    monkeypatch.setenv("WEEKEND3CARDS_RELAUNCH", str(ra.RELAUNCH_MAX))           # 進み続けるならやめる
+    assert ra.main(["late-odds"]) == 1 and len(execs) == 1

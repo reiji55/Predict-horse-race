@@ -84,7 +84,7 @@ PR でワークフローが行っていた実ページの確認（血統の並�
 - ログ：`~/Library/Logs/weekend3cards/{odds-live,pipeline,tickets,late-odds,results}.log`（1行1件の JSON。odds-live は取得のログもそのまま）
 - `status` は、ジョブごとに読み込まれているか・動いているか（pid）・最後の終了コードを出す。
 - `install` は、ジョブごとの読み込みの失敗と、最後に launchctl に読み込まれたかの両方を見て、1つでも失敗したら終了コード 1。以前の版で登録した v1 のジョブは外す。マージしただけでは Mac に入らないので、マージ後に `install` と `status` を実行する。
-- launchd が動かすのは、リポジトリの外に写した入口（`~/Library/Application Support/weekend3cards/launcher.py`、もとは `scripts/raceday_launcher.py`。`install` が写す）。入口は、ロックの中で origin/main を fetch してその版の**変わらない写し**（`…/weekend3cards/code/{SHA}`）を作り、そこから `raceday_auto.py` を動かす。開発でリポジトリのフォルダのブランチを切り替えても、同時に始まった作業があっても、本番の作業はいつも main の1つの版で動く。main への記録の作業ツリー（と odds-live のコード）も、その写しと同じ版に固定する（作業の定義と、`python -m` で動かすモジュールを同じ版にする）。券だけは、レースごとに最新の main を取り直す（凍結版と記録の判定のため）。7日より古い写しは消す。python は利用者のリポジトリの `.venv` のもの（依存を変えたときは `.venv` に入れ直す）。
+- launchd が動かすのは、リポジトリの外に写した入口（`~/Library/Application Support/weekend3cards/launcher.py`、もとは `scripts/raceday_launcher.py`。`install` が写す）。入口は、ロックの中で origin/main を fetch してその版の**変わらない写し**（`…/weekend3cards/code/{SHA}`）を作り、そこから `raceday_auto.py` を動かす。開発でリポジトリのフォルダのブランチを切り替えても、同時に始まった作業があっても、本番の作業はいつも main の1つの版で動く。main への記録の作業ツリー（と odds-live のコード）も、その写しと同じ版に固定する（作業の定義と、`python -m` で動かすモジュールを同じ版にする）。ロックを取った後に main がその版より進んでいれば（ロックを待つ間にほかの作業が公開したなど）、入口から動かし直し、コードと入力のデータを新しい版にそろえる（続けて3回まで）。券だけは、レースごとに最新の main を取り直す（凍結版と記録の判定のため）。7日より古い写しは消す。python は利用者のリポジトリの `.venv` のもの（依存を変えたときは `.venv` に入れ直す）。
 - 作業ツリーの一覧：`-auto`（main への記録）・`-odds`／`-odds-data`（odds-live）。どちらも手では触らない。
 
 ## 前提

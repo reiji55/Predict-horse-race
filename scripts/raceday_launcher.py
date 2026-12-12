@@ -9,6 +9,7 @@
 2. ロックを放し、その写しの scripts/raceday_auto.py を、同じ python で exec する。リポジトリの場所は
    環境変数 WEEKEND3CARDS_REPO（写しは Git の作業ツリーではないので）、写しの版は WEEKEND3CARDS_CODE_SHA で渡す。
    raceday_auto.py は、作業ツリーもこの版に固定する（作業の定義と、python -m で動かすモジュールを同じ版にする）。
+   ロックを取った後に main がこの版より進んでいれば、この入口から動かし直す（コードと入力のデータを同じ版にそろえる）。
    手で動かすときも、この入口から動かす：
    ``.venv/bin/python ~/Library/Application\\ Support/weekend3cards/launcher.py results --week 2026-W50``
 3. KEEP_DAYS より古い写しは消す（今の版と、使い中かもしれない新しいものは残す）。
@@ -85,6 +86,7 @@ def main(argv: list[str]) -> int:
     # 動かすコードの版（写しの名前）を渡す。作業は、main への記録の作業ツリーもこの版に固定する（定義とモジュールをそろえる）
     os.environ["WEEKEND3CARDS_REPO"] = str(repo)
     os.environ["WEEKEND3CARDS_CODE_SHA"] = code.name
+    os.environ["WEEKEND3CARDS_LAUNCHER"] = str(Path(__file__).resolve())   # 版が古ければ、ここから動かし直す
     os.execv(sys.executable, [sys.executable, str(code / "scripts" / "raceday_auto.py"), *argv])
     return 1   # exec は戻らない
 
