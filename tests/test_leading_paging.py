@@ -384,6 +384,23 @@ def test_ranks_only_on_unparsed_rows_beyond_the_total_are_a_conflict(source):
     assert report["rank_conflicts"] >= 1 and not report["complete"]
 
 
+def test_a_page_with_no_parsable_rows_still_counts_its_ranks(source):
+    """1〜20位 → 21〜38位 → 101〜184位（順位だけ読める・成績は1行も読めない）→ 21〜38位。38人で complete にしない。"""
+    fake = FakeSource(184)
+
+    def answer(category, year, *, page=1, **kwargs):
+        n = len(fake.calls)
+        fake.calls.append((page, 0))
+        if n == 0:
+            return "\n".join(_row(r) for r in range(1, 21))
+        if n == 2:
+            return "\n".join(_row(r, wins=False) for r in range(101, 185))
+        return "\n".join(_row(r) for r in range(21, 39))
+    source(answer)
+    stats, report = _fetch(max_requests=12)
+    assert report["rank_conflicts"] >= 1 and not report["complete"] and report["stopped"] != "complete"
+
+
 def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
     """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
     fake = FakeSource(184)

@@ -373,8 +373,22 @@ def _form_size(page: int, ranks: list[int]) -> int | None:
     return None
 
 
+def _ranks_fitting(html: str, page: int) -> int | None:
+    """人の行（解析できなかった行も含む）の順位のうち、頼んだページの範囲（20件の形か100件の形）に合うものの最大。
+
+    成績を1行も解析できない返事でも、人数の照合（確かめた人数を超える順位が見えたか）に使う。
+    """
+    soup = BeautifulSoup(unwrap_response(html), "lxml")
+    fits = [r for r in map(_rank_of, _person_items(soup)) if r is not None
+            and any((page - 1) * size < r <= page * size for size in (PAGE_SIZE, LARGE_PAGE_SIZE))]
+    return max(fits) if fits else None
+
+
 def _read_page(html: str, page: int, year: str, category: str | None = None) -> dict[str, Any]:
-    """1つの返事を見立てる。kind（上の PAGE_*）・rows・形の人数・最終ページか、を返す。"""
+    """1つの返事を見立てる。kind（上の PAGE_*）・rows・形の人数・最終ページか・max_rank を返す。
+
+    max_rank：人の行（解析できなかった行も含む）の、頼んだページの範囲に合う順位の最大。人数の照合に使う。
+    """
     if is_error_page(html):
         return {"kind": PAGE_ERROR, "rows": []}
     rows = parse_leading_rows(html, year, category)
@@ -383,19 +397,18 @@ def _read_page(html: str, page: int, year: str, category: str | None = None) -> 
         return {"kind": PAGE_UNKNOWN, "rows": []}
     if any(rank is None for rank, _, _ in rows):
         return {"kind": PAGE_NO_RANK, "rows": rows}
+    seen_max = _ranks_fitting(html, page)
     ranks = [rank for rank, _, _ in rows]
     if not ranks or min(ranks) < 1 or len(set(ranks)) != len(ranks) or len({ref for _, ref, _ in rows}) != len(rows):
-        return {"kind": PAGE_INCONSISTENT, "rows": []}
+        return {"kind": PAGE_INCONSISTENT, "rows": [], "max_rank": seen_max}
     size = _form_size(page, ranks)
     if size is None:
-        return {"kind": PAGE_INCONSISTENT, "rows": []}
+        return {"kind": PAGE_INCONSISTENT, "rows": [], "max_rank": seen_max}
     start = (page - 1) * size + 1
     if len(rows) < raw_count:
-        # 解析できなかった行の順位も、人数の照合には使う（max_rank）
-        return {"kind": PAGE_PARTIAL, "rows": rows, "size": size,
-                "max_rank": max(max(ranks), max_person_rank(html) or 0)}
+        return {"kind": PAGE_PARTIAL, "rows": rows, "size": size, "max_rank": max(max(ranks), seen_max or 0)}
     if sorted(ranks) != list(range(start, start + len(ranks))):
-        return {"kind": PAGE_INCONSISTENT, "rows": []}   # 範囲の頭から切れ目なく並んでいない
+        return {"kind": PAGE_INCONSISTENT, "rows": [], "max_rank": seen_max}   # 範囲の頭から切れ目なく並んでいない
     return {"kind": PAGE_OK, "rows": rows, "size": size, "short": len(ranks) < size, "max_rank": max(ranks)}
 
 
@@ -536,6 +549,14 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             merged.update({ref: record for _, ref, record in seen["rows"]})
             stopped = "no_rank"
             break
+        seen_max = seen.get("max_rank")           # 解析できなかった行の順位も含む（範囲に合うもの）
+        is_short = seen["kind"] == PAGE_OK and seen.get("short")
+        if seen_max is not None and not is_short:
+            if short_totals and seen_max > short_totals[-1]:
+                # 確かめた人数より後ろの順位が見えた（人数が増えた）。食い違いとして記録し、根拠を数え直す
+                conflicts.append({"total_exceeded": seen_max, "was_total": short_totals[-1]})
+                short_totals = []
+            max_rank_seen = max(max_rank_seen, seen_max)
         if seen["kind"] not in (PAGE_OK, PAGE_PARTIAL):
             logger.debug("%s リーディング page=%d: %s", category, page, seen["kind"])
             continue
@@ -554,8 +575,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             rank_to_ref[rank] = ref
             ref_to_rank[ref] = rank
             merged[ref] = record
-        seen_max = seen["max_rank"]               # 解析できなかった行の順位も含む
-        if seen["kind"] == PAGE_OK and seen["short"]:
+        if is_short:
             last = seen_max
             if short_totals and last != short_totals[-1]:
                 conflicts.append({"total": last, "was_total": short_totals[-1]})
@@ -566,11 +586,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 short_totals = []
             else:
                 short_totals.append(last)
-        elif short_totals and seen_max > short_totals[-1]:
-            # 確かめた人数より後ろの順位が見えた（人数が増えた）。食い違いとして記録し、根拠を数え直す
-            conflicts.append({"total_exceeded": seen_max, "was_total": short_totals[-1]})
-            short_totals = []
-        max_rank_seen = max(max_rank_seen, seen_max)
+            max_rank_seen = max(max_rank_seen, last)
         ranks = [rank for rank, _, _ in seen["rows"]]
         logger.info("%s リーディング page=%d: %d〜%d位（%d件・うち新規 %d件・累計 %d件）%s",
                     category, page, min(ranks), max(ranks), len(ranks), new, len(rank_to_ref),
