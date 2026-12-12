@@ -303,11 +303,14 @@ def complete_leading_stats(venues: list[str], period: str, baseline: dict[str, A
                            ", ".join(pending), LEADING_RETRY_SLEEP)
             time.sleep(LEADING_RETRY_SLEEP)
         attempt: dict[str, Any] = {}
-        for kind in pending:
+        for i, kind in enumerate(pending):
             if _now() + leading_api.REQUEST_RESERVE_SEC > deadline:
                 attempt[kind] = {"skipped": "time_budget"}
                 continue
-            rows, report = fetch_leading_source(kind, period, deadline)
+            # 残りの時間を、この回でまだ取っていない表で分ける（前の表が最終ページ探しなどで時間を使い切って、
+            # 後の表を一度も取れないことを防ぐ。最後の表は残りを全部使う）
+            share = deadline if i == len(pending) - 1 else _now() + (deadline - _now()) / (len(pending) - i)
+            rows, report = fetch_leading_source(kind, period, share)
             state["fetches"][kind] += 1
             state["union"][kind].update(rows)
             state["last"][kind] = _fetch_summary(rows, report)

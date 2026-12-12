@@ -602,3 +602,20 @@ def test_rate_limited_stops_the_other_leading_table_too():
     assert fake.calls == ["jockey"]
     assert report["complete"] is False
     assert report["sources"]["jockey"]["gave_up"] == report["sources"]["trainer"]["gave_up"] == "rate_limited"
+
+
+def test_a_slow_first_table_leaves_time_for_the_next_one():
+    """騎手が最終ページ探しで渡された締切まで時間を使っても、調教師を取る時間が残る（残りの時間を表で分ける）。"""
+    clock = {"t": 0.0}
+    calls: list = []
+
+    def fake(kind, period, deadline=None):
+        calls.append((kind, deadline))
+        clock["t"] = max(clock["t"], deadline)          # 渡された締切まで使い切る
+        rows = _rows("j" if kind == "jockey" else "t", 200 if kind == "jockey" else 233)
+        return rows, dict(UNKNOWN if kind == "jockey" else COMPLETE)
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0, _now=lambda: clock["t"]):
+        jockeys, trainers, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    kinds = [k for k, _ in calls]
+    assert kinds[:2] == ["jockey", "trainer"] and len(trainers) == 233
+    assert report["sources"]["trainer"]["complete"] is True

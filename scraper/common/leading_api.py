@@ -481,7 +481,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     ref_to_rank: dict[str, int] = {}
     short_totals: list[int] = []          # 正常な表の満杯でない最終ページで見た、全体の人数
     tries: dict[int, int] = {}
-    end_page_tries: dict[int, int] = {}   # 人数の確かめで、ページごとに頼んだ回数
+    end_tried = False                     # 人数の確かめを一度でも頼んだか（はじめは見立ての順、後はくじ）
     # 返事の形はしばらく同じ形が続く（2026-12-09 の確認：同じページを4回続けてエラーのこともある）。
     # エラーや100件の形が来た直後は100件の形での番号を、20件の形が来た直後は20件の形での番号を先に頼む
     prefer_large = False
@@ -517,8 +517,8 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             if pages:
                 # はじめは見立ての順。外れた後は、どちらの形での番号かをくじで選ぶ（取得元の形の切り替わりの周期に、
                 # 番号の選び方が逆に固定されない）
-                page = pages[0] if not end_page_tries or len(pages) == 1 else rng.choice(pages)
-                end_page_tries[page] = end_page_tries.get(page, 0) + 1
+                page = pages[0] if not end_tried or len(pages) == 1 else rng.choice(pages)
+                end_tried = True
                 if len(short_pages) == 2:
                     asked_large = page == short_pages[1]
                 elif short_pages and total % PAGE_SIZE == 0:
