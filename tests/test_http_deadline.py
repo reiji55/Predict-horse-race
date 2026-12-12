@@ -186,10 +186,11 @@ def test_headers_after_the_deadline_are_closed_without_reading_the_body(quick_ma
     assert resp.closed.wait(1) and not read.is_set()
 
 
-def _serve(responses, seen=None):
+def _serve(responses, seen=None, headers=None):
     """127.0.0.1 で、接続ごとに responses の関数を順に1つずつ使って答える。関数は接続を受け取る。
     seen には、受けた要求のパスとクエリを順に入れる。"""
     seen = [] if seen is None else seen
+    headers = [] if headers is None else headers
     import socket as _socket
 
     server = _socket.socket()
@@ -199,8 +200,9 @@ def _serve(responses, seen=None):
     def run() -> None:
         for answer in responses:
             conn, _ = server.accept()
-            request_line = conn.recv(65536).split(b"\r\n", 1)[0].decode()
-            seen.append(request_line.split(" ")[1])
+            request = conn.recv(65536).decode("latin-1")
+            seen.append(request.split("\r\n", 1)[0].split(" ")[1])
+            headers.append(request)
             try:
                 answer(conn)
             except OSError:
@@ -232,3 +234,19 @@ def test_a_redirect_with_a_trickling_body_is_not_read(quick_manners):
     assert resp is not None and resp.text == "ok"
     assert seen == ["/start?page=1&limit=100", "/final?page=2&limit=20"]   # 元のクエリは転送先に付けない
     assert time.monotonic() - start < 0.8
+
+
+def test_a_cookie_set_by_a_redirect_is_sent_to_the_target(quick_manners):
+    """リダイレクトの応答の Set-Cookie を、転送先への要求に付ける（requests の自動リダイレクトと同じ）。"""
+    received: list = []
+
+    def redirect(conn) -> None:
+        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /final\r\nSet-Cookie: s=abc; Path=/\r\n"
+                     b"Content-Length: 0\r\nConnection: close\r\n\r\n")
+
+    def final(conn) -> None:
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+    base = _serve([redirect, final], headers=received)
+    resp = http.get(base + "/start", deadline=time.monotonic() + 2)
+    assert resp is not None and resp.text == "ok"
+    assert "cookie: s=abc" not in received[0].lower() and "cookie: s=abc" in received[1].lower()

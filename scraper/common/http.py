@@ -138,6 +138,12 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
 
             hop_method, hop_url, hop_kwargs = method, url, dict(kwargs)
             hop_kwargs.pop("allow_redirects", None)
+            # リダイレクトの応答の Set-Cookie を転送先に引き継ぐ（requests の自動リダイレクトと同じ。送る先は jar が
+            # ドメインとパスで選ぶ）
+            jar = requests.cookies.RequestsCookieJar()
+            if hop_kwargs.get("cookies") is not None:
+                requests.cookies.merge_cookies(jar, hop_kwargs["cookies"])
+            hop_kwargs["cookies"] = jar
             for _ in range(MAX_REDIRECTS + 1):
                 resp = requests.request(hop_method, hop_url, headers=headers, stream=True, allow_redirects=False,
                                         timeout=max(0.1, min(TIMEOUT_SEC, deadline - time.monotonic())),
@@ -146,6 +152,7 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                 if not resp.is_redirect:
                     break
                 resp.close()
+                jar.update(resp.cookies)
                 if abandoned.is_set() or time.monotonic() > deadline:
                     abandoned.set()
                     return
