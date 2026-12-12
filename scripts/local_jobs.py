@@ -553,18 +553,14 @@ def _replay(wt: Path, parent: str, mine: str, tip: str, message: str) -> str | N
 
 
 def _fetch_main(wt: Path) -> str:
-    """公開先の main を取り、その SHA を返す（refspec を明示：remote.origin.fetch の設定によらず origin/main を更新する）。
-
-    取れなければ RuntimeError（送れたかどうか確かめられない）。
+    """公開先の main を取り、この fetch が取った版の SHA を返す（その実行だけの ref に取る：共有の origin/main の
+    更新とは競合しない。raceday_launcher.fetch_branch）。取れなければ RuntimeError（送れたかどうか確かめられない）。
     """
-    try:
-        ok = subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"], cwd=wt,
-                            capture_output=True, timeout=120).returncode == 0
-    except subprocess.TimeoutExpired:
-        ok = False
-    if not ok:
+    from scripts.raceday_launcher import fetch_branch
+    sha = fetch_branch(wt, "main")
+    if sha is None:
         raise RuntimeError("公開先（main）を読めない：送れたかどうか確かめられない")
-    return _git(wt, "rev-parse", "FETCH_HEAD").strip()        # この fetch が取った版（作業ツリーごと。共有の ref によらない）
+    return sha
 
 
 def _contains(wt: Path, commit: str, tip: str) -> bool:

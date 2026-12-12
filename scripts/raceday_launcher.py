@@ -88,8 +88,9 @@ def fetch_branch(repo: Path, branch: str) -> str | None:
                          text=True).stdout.strip()
     if not cur or subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", cur, sha],
                                  capture_output=True).returncode == 0:
-        subprocess.run(["git", "-C", str(repo), "update-ref", shared, sha, *([cur] if cur else [])],
-                       capture_output=True)     # 前に進むときだけ（間にほかが書いていれば何もしない）
+        # 前に進むときだけ。旧値を必ず渡す（無ければゼロ＝まだ無いときだけ作る）。間にほかが書いていれば何もしない
+        subprocess.run(["git", "-C", str(repo), "update-ref", shared, sha, cur or "0" * len(sha)],
+                       capture_output=True)
     return sha
 
 

@@ -934,5 +934,19 @@ def test_fetch_branch_reads_what_this_fetch_got_not_the_shared_ref(repo, tmp_pat
         assert rl.fetch_branch(wt, "main") == _head(origin)
     assert _git(wt, "rev-parse", "origin/main").strip() == _head(origin)
     assert not _git(wt, "for-each-ref", "refs/weekend3cards").strip()
+    # 共有の ref を、ほかのプロセスがロックしている最中でも、取った版を返す（共有の ref は更新できなくてよい）
+    _other_pushes(tmp_path, origin, "data/theirs3.json", "z")
+    common = Path(_git(wt, "rev-parse", "--path-format=absolute", "--git-common-dir").strip())
+    held = common / "refs" / "remotes" / "origin" / "main.lock"
+    held.parent.mkdir(parents=True, exist_ok=True)
+    held.write_text("")
+    try:
+        assert rl.fetch_branch(wt, "main") == _head(origin)
+    finally:
+        held.unlink()
+    # 共有の ref がまだ無いときは作る（ほかが先に作っていれば上書きしない：旧値ゼロを渡す）
+    _git(wt, "update-ref", "-d", "refs/remotes/origin/main")
+    assert rl.fetch_branch(wt, "main") == _head(origin)
+    assert _git(wt, "rev-parse", "origin/main").strip() == _head(origin)
     _git(wt, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
     assert rl.fetch_branch(wt, "main") is None

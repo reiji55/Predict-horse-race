@@ -211,13 +211,13 @@ def expected_today(wt: Path, day: datetime.date) -> list[str] | None:
 
     main は動かさない（odds-live だけ取りに行く）。規則（config/scraper.json の main_race）は固定した版のもの。
     """
-    run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], check=False)
-    names = sorted(n for n in run(["git", "ls-tree", "--name-only", "origin/odds-live",
+    ref = fetch_branch(REPO, "odds-live") or "origin/odds-live"   # 取れなければ手元の版で
+    names = sorted(n for n in run(["git", "ls-tree", "--name-only", ref,
                                    f"{day.strftime('%Y%m%d')}/races/"], check=False).split() if n.endswith(".json"))
     if not names:
         return None
     try:
-        race_list = json.loads(run(["git", "show", f"origin/odds-live:{names[-1]}"]))
+        race_list = json.loads(run(["git", "show", f"{ref}:{names[-1]}"]))
         main_race = json.loads((wt / "config" / "scraper.json").read_text(encoding="utf-8"))["main_race"]
     except (RuntimeError, json.JSONDecodeError, KeyError):
         return None
@@ -254,9 +254,10 @@ def send_race(wt: Path, rel: str, post: datetime.datetime, message: str, sha: st
         if out.returncode == 0:
             return "pushed", run(["git", "rev-parse", "HEAD"], cwd=wt).strip(), now_jst()
         log("push_retry", record=rel, attempt=attempt + 1)
-        # refspec を明示（remote.origin.fetch の設定によらない）。この fetch が取った版を固定し、比べた版に載せる
-        run(["git", "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"], cwd=wt)
-        tip = run(["git", "rev-parse", "FETCH_HEAD"], cwd=wt).strip()
+        # この fetch が取った版を固定し、比べた版に載せる（その実行だけの ref に取る：共有の ref の更新と競合しない）
+        tip = fetch_branch(wt, "main")
+        if tip is None:
+            raise RuntimeError(f"{rel}: origin/main を取れない")
         if subprocess.run(["git", "diff", "--quiet", sha, tip, "--", *inputs], cwd=wt).returncode != 0:
             run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=wt)
             return "inputs_changed", None, None
@@ -440,13 +441,12 @@ def odds_live_done(day: str) -> bool:
 
     例外などで途中で止まった実行は終わりの印を残さないので、次の時刻の起動が続きを取る。
     """
-    run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], check=False)
-    names = run(["git", "ls-tree", "--name-only", "origin/odds-live", f"{day.replace('-', '')}/runs/"],
-                check=False).split()
+    ref = fetch_branch(REPO, "odds-live") or "origin/odds-live"   # 取れなければ手元の版で
+    names = run(["git", "ls-tree", "--name-only", ref, f"{day.replace('-', '')}/runs/"], check=False).split()
     for name in names:
         if name.endswith(".json") and not name.endswith(".started.json"):
             try:
-                if json.loads(run(["git", "show", f"origin/odds-live:{name}"])).get("exit_code") == lj.EXIT_DONE:
+                if json.loads(run(["git", "show", f"{ref}:{name}"])).get("exit_code") == lj.EXIT_DONE:
                     return True
             except (RuntimeError, json.JSONDecodeError):
                 continue
@@ -494,8 +494,10 @@ def odds_commit_push(data: Path, day: str, key: str) -> None:
             return
         log("push_retry", what="odds-live", attempt=attempt + 1)
         time.sleep((attempt + 1) * 5)
-        run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], cwd=data)
-        if subprocess.run(["git", "rebase", "-q", "origin/odds-live"], cwd=data, capture_output=True).returncode:
+        tip = fetch_branch(data, "odds-live")      # その実行だけの ref に取る（共有の ref の更新と競合しない）
+        if tip is None:
+            raise RuntimeError("odds-live を取れない")
+        if subprocess.run(["git", "rebase", "-q", tip], cwd=data, capture_output=True).returncode:
             run(["git", "rebase", "--abort"], cwd=data, check=False)
             raise RuntimeError("odds-live の記録を載せ直せない")
     raise RuntimeError("odds-live への push に失敗した")
