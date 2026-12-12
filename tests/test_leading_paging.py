@@ -429,6 +429,14 @@ def test_an_early_gap_is_retried_even_while_the_next_page_errors(source):
     assert len(stats) == 200
 
 
+@pytest.mark.parametrize("modes", [[100, 20] * 40, [20, 100] * 40])
+def test_a_source_that_alternates_forms_every_time(source, modes):
+    """取得元が100件の形と20件の形を1回ごとに交互に返す。番号の選び方が形と逆に固定されず、184人が揃う。"""
+    source(FakeSource(184, modes=list(modes)))
+    stats, report = _fetch()
+    assert report["complete"] and len(stats) == 184
+
+
 def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
     """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
     fake = FakeSource(184)

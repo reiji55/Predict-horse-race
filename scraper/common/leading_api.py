@@ -78,7 +78,8 @@
 → 実サンプルが取れたら `SORT_PLACE_RATE` で取り直す運用に切り替えられる。
 
 ⚠ **返事の形が2種類ある**（2026-12-09 に実際に叩いて確認）。リクエストごとに、
-取得元は次のどちらかで答える（limit をいくつにしても変わらない。どちらが来るかは選べない）：
+取得元は次のどちらかで答える（どちらが来るかは選べない。ただし 2026-12-12 の確認では、limit=20 なら
+ほぼ20件の形、limit=100 ならおおむね100件の形で答えた。そこで欲しい形の件数を limit に渡す）：
 
     20件の形   … page=p で (p−1)×20+1 位から20人
     100件の形  … page=p で (p−1)×100+1 位から100人
@@ -123,7 +124,7 @@ BEL_WEST = "2"    # 関西（栗東）
 SORT_WIN = "win"
 SORT_PLACE_RATE = "avt"
 
-DEFAULT_LIMIT = 100   # 効かない（返事の形は取得元が選ぶ。冒頭の注記）。ページのJSと同じ形で渡しておく
+DEFAULT_LIMIT = 100   # ページのJSと同じ形。返事の形は取得元が選ぶが、limit に寄ることが多い（12/12 の確認。fetch_leading は欲しい形の件数を渡す）
 PAGE_SIZE = 20        # 小さいほうの形の1ページの人数。頼むページの番号はこちらで数える
 LARGE_PAGE_SIZE = 100 # 大きいほうの形の1ページの人数
 MAX_REQUESTS = 40     # 1つの表（騎手 or 調教師）に使うリクエストの上限。間隔3〜5秒なので最大でも3分ほど
@@ -460,7 +461,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
       （先のページ）と前の抜けとを交互に先に試す（読めない行のページの取り直しで先のページを頼めなくなること、
       先のページの範囲外の頼み直しで前の抜けを取り直せなくなることの、どちらも防ぐ）。返事の形はしばらく同じ形が続くので、直前の返事が
       エラーか100件の形なら100件の形での番号、20件の形なら20件の形での番号を先に頼む
-      （1ページ max_tries_per_page 回まで。使い切ったページは飛ばして次の抜けへ進む）
+      （新しい順位が取れなかった回を、1ページ max_tries_per_page 回まで。使い切ったページは飛ばして次の抜けへ進む）
     - 返事は _read_page で見立てる。エラーページ・人の行が無い断片・見知らぬHTMLは終わりの合図にしない。
       順位の重複・範囲違い・飛びがある返事は使わない。解析できない行が混じった返事は、読めた行だけ使う
     - 全体の人数は、正常な表の「満杯でない最終ページ」からだけ知る。別々の返事で CONFIRM_SHORT_PAGES 回、
@@ -482,6 +483,10 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     # 返事の形はしばらく同じ形が続く（2026-12-09 の確認：同じページを4回続けてエラーのこともある）。
     # エラーや100件の形が来た直後は100件の形での番号を、20件の形が来た直後は20件の形での番号を先に頼む
     prefer_large = False
+    # 取得元が形を交互に変えて答えることもある（12/12 の再レビュー）。直前の形で選んだ番号が外れたら、見立てを
+    # 「直前と同じ形が来る」と「直前と逆の形が来る」の間で切り替える
+    guess_flip = False
+    asked_large: bool | None = None       # 今回の番号が、どちらの形での番号か（両方で同じ番号なら None）
     kinds = {k: 0 for k in (PAGE_OK, PAGE_PARTIAL, PAGE_ERROR, PAGE_UNKNOWN, PAGE_INCONSISTENT, PAGE_NO_RANK)}
     conflicts: list[dict[str, Any]] = []
     max_rank_seen = 0                     # これまでの返事で見た順位の最大（解析できなかった行も含む）
@@ -498,6 +503,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
         upto = total if total is not None else max(max(rank_to_ref, default=0), max_rank_seen) + 1
         missing = [r for r in range(1, upto + 1) if r not in rank_to_ref]
         page = None
+        counted = False                   # この page を tries に数えたか
         if total is not None and not missing and len(short_totals) >= CONFIRM_SHORT_PAGES:
             stopped = "complete"
             break
@@ -507,6 +513,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             if pages and end_tries < MAX_END_TRIES:
                 page = pages[0]
                 end_tries += 1
+                asked_large = None
         else:
             # 人数が未確定の間は、見えた順位の次（missing の最後）と前の抜けとを交互に先に試す。読めない行のページを
             # 取り直し続けて先の正常なページを頼めなくなることも、範囲外の先のページを頼み続けて前の抜けを取り直せなく
@@ -517,11 +524,14 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             else:
                 order = missing
             for r in order:
-                open_pages = [p for p in _in_preferred_form(_pages_for(r), prefer_large)
+                forms = _pages_for(r)             # [20件の形での番号, 100件の形での番号]（同じなら1つ）
+                open_pages = [p for p in _in_preferred_form(forms, prefer_large)
                               if tries.get(p, 0) < max_tries_per_page]
                 if open_pages:
                     page = open_pages[0]
-                    tries[page] = tries.get(page, 0) + 1
+                    tries[page] = tries.get(page, 0) + 1   # 新しい順位が取れたら戻す（外れた回だけ数える）
+                    counted = True
+                    asked_large = None if len(forms) == 1 else page == forms[1]
                     break
         if page is None:
             stopped = "pages_exhausted"
@@ -532,7 +542,10 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
         requests_made += 1
 
         try:
-            html = fetch_leading_html(category, year, bel=bel, sort_key=sort_key, limit=limit,
+            # 欲しい形の件数を limit に渡す（12/12 の確認：limit=20 なら20件の形、100 ならおおむね100件の形で答える。
+            # 必ずではないので、形の見立ては続ける）。どちらの形での番号でもないときは、渡された limit のまま
+            ask_limit = limit if asked_large is None else (LARGE_PAGE_SIZE if asked_large else PAGE_SIZE)
+            html = fetch_leading_html(category, year, bel=bel, sort_key=sort_key, limit=ask_limit,
                                       page=page, deadline=deadline)
         except RuntimeError:
             failures += 1
@@ -545,10 +558,18 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
 
         seen = _read_page(html, page, year, category)
         kinds[seen["kind"]] += 1
+        observed_large: bool | None = None
         if seen["kind"] == PAGE_ERROR:
-            prefer_large = True                   # 20件の形なら範囲内のはずのページ＝100件の形が来ている
+            if asked_large is False:
+                observed_large = True             # 20件の形なら範囲内のはずのページ＝100件の形が来ている
+            else:
+                prefer_large = True               # どちらの形かは分からない（これまでどおり100件の形を先に）
         elif seen.get("size"):
-            prefer_large = seen["size"] == LARGE_PAGE_SIZE
+            observed_large = seen["size"] == LARGE_PAGE_SIZE
+        if observed_large is not None:
+            if asked_large is not None and observed_large != asked_large:
+                guess_flip = not guess_flip       # 見立てが外れた：同じ形／逆の形の見立てを切り替える
+            prefer_large = observed_large != guess_flip
         if seen["kind"] == PAGE_NO_RANK:
             # 順位の番号が読めない＝表の作りが変わった。抜けを数えられないので、読めた分を残して止める
             logger.warning("%s リーディング page=%d: 順位の番号が読めない行があります。ここで取得を止めます",
@@ -582,6 +603,8 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             rank_to_ref[rank] = ref
             ref_to_rank[ref] = rank
             merged[ref] = record
+        if new and counted:
+            tries[page] -= 1                      # 抜けが埋まった：外れではないので数えない
         if is_short:
             last = seen_max
             if short_totals and last != short_totals[-1]:
