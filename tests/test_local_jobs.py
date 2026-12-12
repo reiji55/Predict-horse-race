@@ -416,13 +416,40 @@ def test_a_conflicting_change_is_not_sent_and_the_commit_is_undone(repo, tmp_pat
     assert (wt / "data" / "keep.json").read_text() == "mine"
 
 
-def test_published_checks_the_remote(repo) -> None:
+def test_fetch_main_reads_the_remote_whatever_the_fetch_config(repo, tmp_path) -> None:
+    """remote.origin.fetch がほかのブランチだけを追っていても、公開先の main の今の版を読む。"""
     origin, wt = repo
-    (wt / "data" / "p.json").write_text("{}")
-    commit = lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
-    assert lj._published(wt, commit)
+    _git(wt, "config", "remote.origin.fetch", "+refs/heads/odds-live:refs/remotes/origin/odds-live")
+    _other_pushes(tmp_path, origin, "data/theirs.json", "x")
+    tip = lj._fetch_main(wt)
+    assert tip == _head(origin) and lj._contains(wt, tip, tip)
     _git(wt, "commit", "-q", "--allow-empty", "-m", "local only")
-    assert not lj._published(wt, _git(wt, "rev-parse", "HEAD").strip())
+    assert not lj._contains(wt, _git(wt, "rev-parse", "HEAD").strip(), tip)
+
+
+def test_an_unclear_push_failure_stops_even_if_nothing_is_there_yet(repo, monkeypatch, tmp_path) -> None:
+    """通信が切れて失敗した（断られてはいない）が、公開先にはまだ無い：送れなかったと確定できないので止める。"""
+    origin, wt = repo
+    real = subprocess.run
+
+    def dropped(cmd, *a, **k):
+        if cmd[:2] == ["git", "push"]:
+            return subprocess.CompletedProcess(cmd, 128, "", "fatal: the remote end hung up unexpectedly")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(lj.subprocess, "run", dropped)
+    job = lj.Job("t", (_step(tmp_path, "a", "open('data/q.json','w').write('1')"),
+                       lj.Commit(("data",), "a", on_fail="keep"),
+                       _step(tmp_path, "never", "open('data/never.json','w').write('x')")), paths=("data",))
+    with pytest.raises(RuntimeError) as err:
+        lj.run_job(job, wt, Path(sys.executable), {}, _log())
+    assert not isinstance(err.value, lj.NotSent) and "確定できない" in str(err.value)
+    assert not (wt / "data" / "never.json").exists()
+
+
+def test_refused_reads_porcelain() -> None:
+    assert lj._refused("To x\n!\tabc:refs/heads/main\t[rejected] (fetch first)\nDone\n")
+    assert lj._refused("To x\n!\tabc:refs/heads/main\t[remote rejected] (pre-receive hook declined)\nDone\n")
+    assert not lj._refused("")
 
 
 def test_undo_never_drops_a_published_commit_with_the_same_subject(repo, tmp_path) -> None:
