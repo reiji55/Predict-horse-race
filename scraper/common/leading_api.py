@@ -496,7 +496,8 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
 
     while requests_made < max_requests:
         total = total_now()
-        upto = total if total is not None else (max(rank_to_ref) + 1 if rank_to_ref else 1)
+        # 人数が未確定の間は、成績を読めなかった行で見えた順位（max_rank_seen）まで探す範囲に入れる
+        upto = total if total is not None else max(max(rank_to_ref, default=0), max_rank_seen) + 1
         missing = [r for r in range(1, upto + 1) if r not in rank_to_ref]
         page = None
         if total is not None and not missing and len(short_totals) >= CONFIRM_SHORT_PAGES:
@@ -596,7 +597,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     if (stopped == "request_limit" and total is not None and len(short_totals) >= CONFIRM_SHORT_PAGES
             and all(r in rank_to_ref for r in range(1, total + 1))):
         stopped = "complete"              # 上限ちょうどの最後の返事で揃った（次のループの頭で確かめる前に抜けた）
-    upto = total if total is not None else (max(rank_to_ref) if rank_to_ref else 0)
+    upto = total if total is not None else max(max(rank_to_ref, default=0), max_rank_seen)
     missing = _missing_ranges(set(rank_to_ref), upto)
     if stopped == "complete" and conflicts:
         stopped = "rank_conflicts"        # 揃ったが、取得の途中で順位・人数が動いた（complete にしない）

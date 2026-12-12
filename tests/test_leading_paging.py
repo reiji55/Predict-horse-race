@@ -401,6 +401,16 @@ def test_a_page_with_no_parsable_rows_still_counts_its_ranks(source):
     assert report["rank_conflicts"] >= 1 and not report["complete"] and report["stopped"] != "complete"
 
 
+def test_a_page_with_no_parsable_rows_does_not_hide_later_pages(source):
+    """20件の形で、21〜40位だけいつも成績が読めない。41〜184位は取りに行き、21〜40位を抜けとして報告する。"""
+    def row(rank, ref):
+        return _row(rank, ref, wins=not 21 <= rank <= 40)
+    source(FakeSource(184, modes=[20] * 200, row=row))
+    stats, report = _fetch()
+    assert not report["complete"] and len(stats) == 164
+    assert report["missing_ranks"] == [[21, 40]]
+
+
 def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
     """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
     fake = FakeSource(184)
