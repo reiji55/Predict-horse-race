@@ -56,6 +56,7 @@ from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import local_jobs as lj  # noqa: E402
+from scripts.raceday_launcher import fetch_branch  # noqa: E402
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 # リポジトリ（Git）の場所。launchd からは、版ごとの写し（scripts/raceday_launcher.py）から動くので環境変数で受け取る
@@ -190,10 +191,11 @@ def prepare_worktree(path: Path | None = None, branch: str = "main", pin: str | 
     main が進んでいれば Relaunch（新しい版のコードで動かし直す：コードと入力のデータを同じ版にそろえる）。
     """
     wt = path or WORKTREE
-    run(["git", "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"])
+    sha = fetch_branch(REPO, branch)   # この fetch が取った版（共有の origin/{branch} は並行の fetch が戻し得る）
+    if sha is None:
+        raise RuntimeError(f"origin/{branch} を取れない")
     if run(["git", "rev-parse", "--is-shallow-repository"]).strip() != "false":
         raise RuntimeError("履歴の浅いクローン。git fetch --unshallow origin を先に実行する")
-    sha = run(["git", "rev-parse", "--verify", f"origin/{branch}^{{commit}}"]).strip()
     if pin and sha != pin:
         raise Relaunch(sha)
     if not wt.exists():

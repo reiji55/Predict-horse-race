@@ -877,8 +877,9 @@ def test_a_job_relaunches_when_main_moved_while_it_waited(monkeypatch) -> None:
 
     def fake_run(cmd, cwd=None, check=True):
         calls.append(cmd)
-        return {"--is-shallow-repository": "false"}.get(cmd[-1], "newsha" if cmd[1] == "rev-parse" else "")
+        return {"--is-shallow-repository": "false"}.get(cmd[-1], "")
     monkeypatch.setattr(ra, "run", fake_run)
+    monkeypatch.setattr(ra, "fetch_branch", lambda repo, branch: "newsha")
     with pytest.raises(ra.Relaunch):
         ra.prepare_worktree(pin="oldsha")
     assert not any(c[:3] == ["git", "checkout", "-q"] for c in calls)        # 古い版にはそろえない
@@ -888,13 +889,39 @@ def test_a_job_relaunches_when_main_moved_while_it_waited(monkeypatch) -> None:
     monkeypatch.setattr(ra, "CODE_SHA", "oldsha")
     monkeypatch.setattr(lj, "bot_env", lambda: {})
     monkeypatch.setattr(ra, "log", lambda *a, **k: None)
-    monkeypatch.setattr(ra, "locked", lambda: __import__("contextlib").nullcontext())
+    held: list = []
+
+    @__import__("contextlib").contextmanager
+    def lock():
+        held.append(True)
+        try:
+            yield
+        finally:
+            held.pop()
+    monkeypatch.setattr(ra, "locked", lock)
     monkeypatch.setattr(ra, "cmd_late_odds", lambda *a: (_ for _ in ()).throw(ra.Relaunch("newsha")))
-    monkeypatch.setattr(ra.os, "execv", lambda exe, args: execs.append(args))
+    monkeypatch.setattr(ra.os, "execv", lambda exe, args: execs.append((args, bool(held))))
     monkeypatch.setenv("WEEKEND3CARDS_LAUNCHER", "/app/launcher.py")
     monkeypatch.delenv("WEEKEND3CARDS_RELAUNCH", raising=False)
     ra.main(["late-odds", "--date", "2026-12-13"])
-    assert execs[-1][1:] == ["/app/launcher.py", "late-odds", "--date", "2026-12-13"]
+    args, locked_at_exec = execs[-1]
+    assert args[1:] == ["/app/launcher.py", "late-odds", "--date", "2026-12-13"]
+    assert not locked_at_exec                                                    # ロックを放してから動かし直す
     assert ra.os.environ["WEEKEND3CARDS_RELAUNCH"] == "1"
     monkeypatch.setenv("WEEKEND3CARDS_RELAUNCH", str(ra.RELAUNCH_MAX))           # 進み続けるならやめる
     assert ra.main(["late-odds"]) == 1 and len(execs) == 1
+
+
+def test_fetch_branch_reads_what_this_fetch_got_not_the_shared_ref(repo, tmp_path) -> None:
+    """共有の origin/main がほかの fetch で古い版に戻されていても、この fetch が取った版を返す。後に ref を残さない。"""
+    from scripts import raceday_launcher as rl
+    origin, wt = repo
+    old = _git(wt, "rev-parse", "HEAD").strip()
+    _other_pushes(tmp_path, origin, "data/theirs.json", "x")
+    _git(wt, "config", "remote.origin.fetch", "+refs/heads/odds-live:refs/remotes/origin/odds-live")
+    assert rl.fetch_branch(wt, "main") == _head(origin)
+    _git(wt, "update-ref", "refs/remotes/origin/main", old)                  # 並行の fetch が戻した
+    assert rl.fetch_branch(wt, "main") == _head(origin)
+    assert not _git(wt, "for-each-ref", "refs/weekend3cards").strip()
+    _git(wt, "remote", "set-url", "origin", str(tmp_path / "missing.git"))
+    assert rl.fetch_branch(wt, "main") is None

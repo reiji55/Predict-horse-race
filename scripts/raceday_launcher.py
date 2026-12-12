@@ -44,13 +44,10 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
     with lock.open("w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
-            try:
-                fetched = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin",
-                                          "+refs/heads/main:refs/remotes/origin/main"],
-                                         capture_output=True, timeout=120).returncode == 0
-            except subprocess.TimeoutExpired:
-                fetched = False             # 失敗でも時間切れでも、手元の origin/main の版で続ける
-            sha = _git(repo, "rev-parse", "origin/main").strip()
+            sha = fetch_branch(repo, "main")
+            fetched = sha is not None
+            if sha is None:                 # 失敗でも時間切れでも、手元の origin/main の版で続ける
+                sha = _git(repo, "rev-parse", "origin/main").strip()
             print(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "event": "launcher_code",
                               "sha": sha, "fetched": fetched}), file=sys.stderr, flush=True)
             dest = root / sha
@@ -65,6 +62,27 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
             return dest
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def fetch_branch(repo: Path, branch: str) -> str | None:
+    """origin の branch を取り、この fetch が取った版の SHA を返す（取れなければ None）。
+
+    共有の origin/{branch} は、ほかの作業の並行の fetch が（古い版に）書き換え得るので、この実行だけの ref にも
+    同じ fetch で書いて、そこから読む（読んだら消す）。origin/{branch} も更新する（ほかの用のため）。
+    """
+    run_ref = f"refs/weekend3cards/fetch/{os.getpid()}-{time.monotonic_ns()}"
+    try:
+        ok = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin",
+                             f"+refs/heads/{branch}:refs/remotes/origin/{branch}",
+                             f"+refs/heads/{branch}:{run_ref}"], capture_output=True, timeout=120).returncode == 0
+    except subprocess.TimeoutExpired:
+        ok = False
+    try:
+        if not ok:
+            return None
+        return _git(repo, "rev-parse", "--verify", f"{run_ref}^{{commit}}").strip()
+    finally:
+        subprocess.run(["git", "-C", str(repo), "update-ref", "-d", run_ref], capture_output=True)
 
 
 def _prune(root: Path, keep: Path) -> None:
