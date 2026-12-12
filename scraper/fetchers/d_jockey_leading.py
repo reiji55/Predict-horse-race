@@ -32,15 +32,18 @@ logger = logging.getLogger("scraper.d_jockey_leading")
 CATEGORY = "jockey"
 
 
-def fetch_jockey_leading(venue_jp: str | None = None, period: str = "2026") -> dict[str, dict[str, Any]]:
+def fetch_jockey_leading(venue_jp: str | None = None, period: str = "2026", *,
+                         deadline: float | None = None,
+                         report: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
     """
     騎手リーディング（全騎手分）を一括取得する。
 
     venue_jp: 当該場名。**現状は使われない**（場別リーディングが存在しないため。上記参照）
     period: 集計期間（年）
+    deadline / report: leading_api.fetch_leading にそのまま渡す（時間の締切と、取得の様子の記録）
     戻り値: {jockey_ref: jockey_stats(dict)} のマップ
             jockey_stats は 取得項目仕様§2.6 の型（scope="overall", period, starts, wins, seconds, thirds）
     """
     if venue_jp:
         logger.debug("場別リーディングは存在しないため venue=%s は絞り込みに使いません", venue_jp)
-    return leading_api.fetch_leading(CATEGORY, period)
+    return leading_api.fetch_leading(CATEGORY, period, deadline=deadline, report=report)
