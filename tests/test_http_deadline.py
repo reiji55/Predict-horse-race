@@ -173,13 +173,57 @@ def test_headers_after_the_deadline_are_closed_without_reading_the_body(quick_ma
         return original(chunk_size)
     resp.iter_content = iter_content  # type: ignore[method-assign]
 
+    called = threading.Event()
+
     def late(*a, **k):
+        called.set()
         release.wait(5)
         return resp
     monkeypatch.setattr(http.requests, "request", late)
-    called = threading.Event()
-    monkeypatch.setattr(http.requests, "request", lambda *a, **k: (called.set(), late())[1])
     assert http.get("https://example.invalid/", deadline=time.monotonic() + 0.5) is None
     assert called.is_set()
     release.set()                                             # 締切の後にヘッダーが届く
     assert resp.closed.wait(1) and not read.is_set()
+
+
+def _serve(responses):
+    """127.0.0.1 で、接続ごとに responses の関数を順に1つずつ使って答える。関数は接続を受け取る。"""
+    import socket as _socket
+
+    server = _socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(4)
+
+    def run() -> None:
+        for answer in responses:
+            conn, _ = server.accept()
+            conn.recv(65536)
+            try:
+                answer(conn)
+            except OSError:
+                pass
+            finally:
+                conn.close()
+        server.close()
+    threading.Thread(target=run, daemon=True).start()
+    return f"http://127.0.0.1:{server.getsockname()[1]}"
+
+
+def test_a_redirect_with_a_trickling_body_is_not_read(quick_manners):
+    """302 の本文が少しずつ届き続けても、本文を読まずに Location を追う（中間の応答は閉じる）。"""
+    trickling = threading.Event()
+
+    def redirect(conn) -> None:
+        conn.sendall(b"HTTP/1.1 302 Found\r\nLocation: /final\r\nContent-Length: 100000\r\n\r\n")
+        for _ in range(200):
+            time.sleep(0.05)
+            conn.sendall(b"x")
+            trickling.set()
+
+    def final(conn) -> None:
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
+    base = _serve([redirect, final])
+    start = time.monotonic()
+    resp = http.get(base + "/start", deadline=start + 0.8)
+    assert resp is not None and resp.text == "ok" and resp.url.endswith("/final")
+    assert time.monotonic() - start < 0.8

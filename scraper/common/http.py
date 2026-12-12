@@ -16,6 +16,9 @@ import socket
 import threading
 import time
 
+from typing import Any
+from urllib.parse import urljoin
+
 import requests
 
 logger = logging.getLogger("scraper.http")
@@ -25,6 +28,7 @@ JITTER_SEC = 2.0  # 3〜5秒程度のゆらぎ
 USER_AGENT = "weekend3cards-personal-use-bot/1.0 (individual, non-commercial)"
 MAX_RETRIES = 1
 TIMEOUT_SEC = 15
+MAX_REDIRECTS = 10   # 締切つきの取得で追うリダイレクトの上限
 
 _last_request_at: float | None = None
 
@@ -123,8 +127,35 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
         # レスポンスの後始末（close）はこのスレッドだけが行う。読み取り中の close は読み取りのロックを待つので、
         # 呼び出し側は締切で戻るだけにする
         try:
-            resp = requests.request(method, url, headers=headers, stream=True,
-                                    timeout=max(0.1, min(TIMEOUT_SEC, deadline - time.monotonic())), **kwargs)
+            # リダイレクトは requests に任せると中間の応答の本文を読み切ってから追う（allow_redirects=False でも、
+            # 次の行き先を求めるために読む。その間は断ち切れない）。ここで1つずつ追い、中間の応答は、ヘッダーを受けた
+            # 時点（response の hook）で本文を読まずに閉じる
+            def on_response(r: requests.Response, **_: Any) -> requests.Response:
+                box["resp"] = r
+                if r.is_redirect:
+                    r.close()
+                return r
+
+            hop_method, hop_url, hop_kwargs = method, url, dict(kwargs)
+            hop_kwargs.pop("allow_redirects", None)
+            for _ in range(MAX_REDIRECTS + 1):
+                resp = requests.request(hop_method, hop_url, headers=headers, stream=True, allow_redirects=False,
+                                        timeout=max(0.1, min(TIMEOUT_SEC, deadline - time.monotonic())),
+                                        hooks={"response": on_response}, **hop_kwargs)
+                box["resp"] = resp
+                if not resp.is_redirect:
+                    break
+                resp.close()
+                if abandoned.is_set() or time.monotonic() > deadline:
+                    abandoned.set()
+                    return
+                hop_url = urljoin(resp.url or hop_url, resp.headers["location"])
+                if resp.status_code == 303 or (resp.status_code in (301, 302) and hop_method == "POST"):
+                    hop_method = "GET"
+                    hop_kwargs.pop("data", None)
+                    hop_kwargs.pop("json", None)
+            else:
+                raise requests.TooManyRedirects(f"リダイレクトが {MAX_REDIRECTS} 回を越えました url={url}")
             if resp.status_code >= 400:
                 resp.close()                  # 失敗の状態：本文を読まずに閉じる
                 box["resp"] = resp
