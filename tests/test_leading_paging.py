@@ -528,3 +528,33 @@ def test_retrying_does_not_repeat_the_same_misses(source, total, pattern):
         stats, report = _fetch(rng=random.Random(seed))
         done = done or report["complete"]
     assert done
+
+
+def test_confirming_the_total_continues_while_requests_remain(source):
+    """220人。20件の形が10回・100件の形が1回の繰り返し。人数の確かめを、全体の回数が残る間は続ける。
+
+    以前は確かめの回数の上限（10回）を使い切って、くじを変えても揃わなかった。今はくじを変えた取り直しで揃う。
+    """
+    done = 0
+    for seed in range(6):
+        source(FakeSource(220, modes=([20] * 10 + [100]) * 20))
+        stats, report = _fetch(rng=random.Random(seed))
+        done += report["complete"] and len(stats) == 220
+    assert done
+
+
+def test_without_rng_each_fetch_draws_a_fresh_sequence(source, monkeypatch):
+    """rng を省いた本番の呼び方では、取得ごとに種を決めずにくじを作る（種別・年で固定しない）。"""
+    seeds: list = []
+    real = random.Random
+    fakes = [FakeSource(184, seed=3) for _ in range(2)]          # 偽の取得元のくじは先に作る
+
+    def recording(*args):
+        seeds.append(args)
+        return real(*args)
+    monkeypatch.setattr(leading_api.random, "Random", recording)
+    for fake in fakes:
+        source(fake)
+        report: dict = {}
+        leading_api.fetch_leading("jockey", "2026", report=report)
+    assert seeds == [(), ()]

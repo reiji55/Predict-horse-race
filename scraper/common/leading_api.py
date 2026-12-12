@@ -132,8 +132,6 @@ MAX_REQUESTS = 40     # 1つの表（騎手 or 調教師）に使うリクエス
 MAX_TRIES_PER_PAGE = 8  # 同じページを頼む回数の上限。形はおおよそ半々で、直前の形に合わせて番号を選ぶので8回外れることはまれ
 MAX_CONSECUTIVE_FAILURES = 2  # 通信の失敗（http 側の1回の取り直しも含めて落ちたもの）がこの回数続いたら止める
 CONFIRM_SHORT_PAGES = 2       # 全体の人数は、満杯でない最終ページを別々の返事で2回見て、同じ人数なら確かとする
-MAX_END_TRIES = 10            # 人数を確かめるために最終ページを頼む回数の上限（ページごとの上限とは別に数える。
-                              # 20の倍数の人数だと100件の形でしか確かめられない）
 # 1回のリクエストに見込む最長の時間（間隔3秒＋ゆらぎ2秒＋待ち15秒）。締切までにこれが残っていなければ頼まない
 REQUEST_RESERVE_SEC = http_common.MIN_INTERVAL_SEC + http_common.JITTER_SEC + http_common.TIMEOUT_SEC
 
@@ -515,7 +513,9 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             # 揃ったが人数の根拠が1回だけ：満杯でない最終ページになり得るページをもう一度見る（別枠の回数）
             short_pages = _short_pages_for(total)
             pages = _in_preferred_form(short_pages, prefer_large)
-            if pages and end_tries < MAX_END_TRIES:
+            # 人数の確かめは、全体の回数（max_requests）が残っている間は続ける（20の倍数の人数だと100件の形でしか
+            # 確かめられず、20件の形が長く続く取得元では回数の上限を別に設けると確かめきれない）
+            if pages:
                 # はじめは見立ての順。外れた後は、どちらの形での番号かをくじで選ぶ（取得元の形の切り替わりの周期に、
                 # 番号の選び方が逆に固定されない）
                 page = pages[0] if not end_page_tries or len(pages) == 1 else rng.choice(pages)
