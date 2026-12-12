@@ -368,10 +368,11 @@ def test_a_failed_stop_commit_ends_the_job(repo, tmp_path) -> None:
     assert not (wt / "data" / "never.json").exists()
 
 
-def test_a_commit_that_cannot_be_sent_is_undone(repo) -> None:
+def test_a_commit_that_is_refused_is_undone(repo) -> None:
+    """断られ、公開先に入っていないと確かめられたときだけ NotSent（取り消して、後へ進んでよい）。"""
     origin, wt = repo
     base = _git(wt, "rev-parse", "HEAD").strip()
-    _git(wt, "remote", "set-url", "origin", str(origin.parent / "missing.git"))   # 送れない・fetch もできない
+    _reject(origin, "auto: x")
     (wt / "data" / "predictions.json").write_text("{}")
     with pytest.raises(lj.NotSent):
         lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
@@ -781,3 +782,58 @@ def test_launcher_passes_the_snapshot_version_and_jobs_pin_to_it(tmp_path, monke
     ra.cmd_late_odds()
     ra.cmd_results()
     assert pinned == ["abc123", "abc123"]
+
+
+def test_a_push_that_fails_after_reaching_the_remote_counts_as_sent(repo, monkeypatch) -> None:
+    """push が失敗を返しても（応答が途切れた）、公開先に入っていれば送れたものとして扱う。"""
+    origin, wt = repo
+    real = subprocess.run
+
+    def flaky(cmd, *a, **k):
+        out = real(cmd, *a, **k)
+        if cmd[:2] == ["git", "push"]:
+            return subprocess.CompletedProcess(cmd, 128, "", "connection reset")
+        return out
+    monkeypatch.setattr(lj.subprocess, "run", flaky)
+    (wt / "data" / "p.json").write_text("{}")
+    commit = lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert _head(origin) == commit
+
+
+def test_when_the_remote_cannot_be_read_the_job_stops(repo, monkeypatch, tmp_path) -> None:
+    """送れたかどうか確かめられなければ、NotSent（後へ進む）ではなく止める。"""
+    origin, wt = repo
+    real = subprocess.run
+
+    def offline(cmd, *a, **k):
+        if cmd[:2] in (["git", "push"], ["git", "fetch"]):
+            return subprocess.CompletedProcess(cmd, 128, "", "network down")
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(lj.subprocess, "run", offline)
+    (wt / "data" / "p.json").write_text("{}")
+    with pytest.raises(RuntimeError) as err:
+        lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert not isinstance(err.value, lj.NotSent)
+    job = lj.Job("t", (_step(tmp_path, "a", "open('data/q.json','w').write('1')"),
+                       lj.Commit(("data",), "a", on_fail="keep"),
+                       _step(tmp_path, "never", "open('data/never.json','w').write('x')")), paths=("data",))
+    with pytest.raises(RuntimeError):
+        lj.run_job(job, wt, Path(sys.executable), {}, _log())
+    assert not (wt / "data" / "never.json").exists()
+
+
+def test_a_second_commit_after_a_replayed_one_sends_only_its_own_change(repo, tmp_path) -> None:
+    """最初の区切りを作り直して公開した後、2つ目の区切りも自分の差分だけが送られる。"""
+    origin, wt = repo
+    _other_pushes(tmp_path, origin, "data/theirs.json", "theirs")
+    job = lj.Job("t", (
+        _step(tmp_path, "a", "open('data/a.json','w').write('1')"), lj.Commit(("data/a.json",), "a"),
+        _step(tmp_path, "b", "open('data/b.json','w').write('2')"), lj.Commit(("data/b.json",), "b"),
+    ), paths=("data",))
+    ok, _ = lj.run_job(job, wt, Path(sys.executable), {}, _log())
+    assert ok
+    assert _git(origin.parent, f"--git-dir={origin}", "log", "--format=%s", "main").splitlines()[:3] == \
+        ["b", "a", "other data/theirs.json"]
+    for f, body in (("data/theirs.json", "theirs"), ("data/a.json", "1"), ("data/b.json", "2")):
+        assert _git(origin.parent, f"--git-dir={origin}", "show", f"main:{f}") == body
+    assert not (wt / "data" / "theirs.json").exists()            # 作業ツリーは書き換えない

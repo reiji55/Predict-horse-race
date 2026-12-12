@@ -483,8 +483,10 @@ def commit_and_push(wt: Path, paths: tuple[str, ...], message: str, *, log: Call
     古い予想で上書きしない）、mine の変更だけを tip の上に作り直したコミット（git merge-tree・commit-tree）を送る。
     後の手順は、作業ツリーの同じ版のモジュールと、自分のコミットの上で動く。
 
-    送れなかったら、mine を取り消して NotSent（作業ツリーの中身は残る）。push が時間切れになったときは、公開先に入ったかを
-    fetch で確かめ、入っていれば成功、入っていなければ NotSent、確かめられなければ止める（RuntimeError）。
+    push が失敗・時間切れになったら、そのたびに公開先を fetch して、送ったコミットが入ったかを確かめる（断られたのか、
+    送れた後に応答が途切れたのかは終了コードでは分からないので）。入っていれば成功。入っていないと確かめた上で
+    送るのをやめたときだけ、mine を取り消して NotSent（作業ツリーの中身は残る。後の手順へ進んでよい）。
+    確かめられなければ止める（RuntimeError）。
     """
     _git(wt, "reset", "-q")                                   # 前の checkpoint で index に置いたものを外す
     if addable := _addable(wt, paths):
@@ -498,20 +500,20 @@ def commit_and_push(wt: Path, paths: tuple[str, ...], message: str, *, log: Call
     try:
         for attempt in range(PUSH_RETRIES):
             try:
-                out = subprocess.run(["git", "push", "-q", "origin", f"{target}:refs/heads/main"], cwd=wt,
-                                     capture_output=True, text=True, timeout=120)
+                pushed = subprocess.run(["git", "push", "-q", "origin", f"{target}:refs/heads/main"], cwd=wt,
+                                        capture_output=True, text=True, timeout=120).returncode == 0
             except subprocess.TimeoutExpired:
-                if _published(wt, target):
-                    return target
-                raise NotSent(f"{message}: push が時間切れ（公開先には入っていない）") from None
-            if out.returncode == 0:
+                pushed = False
+            if pushed:
+                return target
+            # 断られたのか、送れた後に応答が途切れたのかは、終了コードでは分からない。公開先を読んで確かめる
+            # （読めなければ RuntimeError で止める：送れたかもしれないので、後の手順へ進まない）
+            if _published(wt, target):
                 return target
             log("push_retry", message=message, attempt=attempt + 1)
-            # push は断られた（何も送っていない）。fetch できなければ、送らずにやめる
-            if subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=wt, capture_output=True,
-                              timeout=120).returncode != 0:
-                raise NotSent(f"{message}: push が断られ、origin/main も読めない")
-            tip = _git(wt, "rev-parse", "origin/main").strip()
+            if attempt == PUSH_RETRIES - 1:
+                break
+            tip = _git(wt, "rev-parse", "origin/main").strip()      # _published が fetch した版
             if guard is not None:
                 base, guarded = guard
                 if subprocess.run(["git", "diff", "--quiet", base, tip, "--", *guarded], cwd=wt).returncode != 0:
@@ -547,9 +549,19 @@ def _replay(wt: Path, parent: str, mine: str, tip: str, message: str) -> str | N
 
 
 def _published(wt: Path, commit: str) -> bool:
-    """commit が公開先の main に入ったか。fetch できなければ RuntimeError（確かめられない）。"""
-    _git(wt, "fetch", "-q", "origin", "main")
-    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], cwd=wt).returncode == 0
+    """commit が公開先の main に入ったか。fetch できない・判定できなければ RuntimeError（確かめられない）。"""
+    try:
+        fetched = subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=wt, capture_output=True,
+                                 timeout=120).returncode == 0
+    except subprocess.TimeoutExpired:
+        fetched = False
+    if not fetched:
+        raise RuntimeError("公開先（origin/main）を読めない：送れたかどうか確かめられない")
+    rc = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], cwd=wt,
+                        capture_output=True).returncode
+    if rc not in (0, 1):
+        raise RuntimeError(f"送ったコミットが公開先にあるか判定できない（merge-base {rc}）")
+    return rc == 0
 
 
 def _undo_commit(wt: Path, mine: str, parent: str) -> None:

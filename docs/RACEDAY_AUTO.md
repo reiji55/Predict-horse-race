@@ -29,7 +29,7 @@ GitHub に残る自動の実行は CI（テスト）と Pages の同期（`manua
 
 - main に記録する作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー `~/apps/Predict-horse-race-auto` で行い、1つのロック（`~/apps/.predict-horse-race-auto.lock`）で順番にする。30分待っても取れなければ失敗にする。
 - 作業ごとに、始めに origin/main に固定し、前の失敗の書きかけを消す（消せなければ止める）。
-- 履歴の浅いクローンでは作業しない。**作業ツリーは、作業の定義と同じ版に固定したまま書き換えない**（自分のコミットを積むだけ）。push が重なったら、fetch した origin/main を1つの版に固定し、自分のコミットの変更だけをその版の上に作り直したコミット（git merge-tree・commit-tree）を送る。ほかの変更とぶつかれば送らない。送れなかったコミットは取り消す。push が時間切れになったら、公開先に入ったかを確かめ、確かめられなければ止める。
+- 履歴の浅いクローンでは作業しない。**作業ツリーは、作業の定義と同じ版に固定したまま書き換えない**（自分のコミットを積むだけ）。push が重なったら、fetch した origin/main を1つの版に固定し、自分のコミットの変更だけをその版の上に作り直したコミット（git merge-tree・commit-tree）を送る。ほかの変更とぶつかれば送らない。push が失敗・時間切れになったら、そのたびに公開先を読んで送ったコミットが入ったかを確かめる（入っていれば成功）。入っていないと確かめた上で送るのをやめたときだけ、コミットを取り消して先へ進む（成績集計の後半）。確かめられなければ止める。
 - 月曜の祝日開催は登録していない。その日は手で動かす（`odds-live --date YYYY-MM-DD`・`pipeline`・`tickets`・`late-odds`・`results`）。
 
 ## 手で動かす作業（もとの手動のワークフロー）
@@ -48,7 +48,19 @@ GitHub に残る自動の実行は CI（テスト）と Pages の同期（`manua
 | `manual training-check -- 202605040811` | manual_training_check.yml（コミットしない） | 2レース |
 | `manual quality-reaudit --week 2026-W42` | manual_quality_reaudit.yml | |
 
-PR でワークフローが行っていた実ページの確認（血統の並び・調教の見本・JRA 馬場の読み取り）は、Mac mini で上のコマンドを動かし、結果を PR に貼る。
+上の `manual …` は **main の版で動き、結果を main に公開する**（本番の取り込み）。PR の確認には使わない。
+
+### PR の確認（公開しない）
+
+PR でワークフローが行っていた実ページの確認（血統の並び・調教の見本・JRA 馬場の読み取り）は、開発の作業ツリーで
+**PR のブランチを checkout して**、モジュールを直接動かす（コミットも push もしない）。結果を PR にコメントで貼る。
+
+| 確かめること | コマンド（PR のブランチで） | もとのワークフロー（PR のとき） |
+|---|---|---|
+| 血統の並び | `.venv/bin/python -m scripts.verify_pedigree_layout`（`data/pedigree/c2_layout_check.json` は書き換わるので、貼った後に `git checkout -- data/pedigree/c2_layout_check.json`） | manual_pedigree_verify.yml |
+| JRA 馬場の読み取り | `.venv/bin/python -m scripts.backfill_jra_track_archive --sample` | manual_jra_track_archive.yml |
+| 調教評価の年ごとの見本 | `.venv/bin/python -m scripts.backfill_training_races --sample 201406040811 201709050911 202006050811 202309050911 202609040811` | manual_training_backfill.yml |
+| 調教ページ | `.venv/bin/python -m scripts.check_training_page 202605040811 202609040811` | manual_training_check.yml |
 
 ## scenario-frame/v1 は自動にしない
 
