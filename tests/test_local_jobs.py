@@ -329,24 +329,43 @@ def test_requires_skips_a_step_without_failing(repo, tmp_path) -> None:
     assert ok and results[0]["skipped"] == ["raw/2026-W99.json"]
 
 
+def _reject(origin: Path, subject: str) -> None:
+    """origin が、件名 subject のコミットを含む push を断る（送れない区切りを本物の git で作る）。"""
+    hook = origin / "hooks" / "pre-receive"
+    hook.write_text("#!/bin/sh\nwhile read old new ref; do\n"
+                    f"  git log --format=%s \"$new\" -1 | grep -qx '{subject}' && exit 1\n"
+                    "done\nexit 0\n")
+    hook.chmod(0o755)
+
+
 def test_a_failed_keep_commit_is_undone_and_the_job_goes_on(repo, tmp_path) -> None:
-    """成績集計の後半：1つの区切りが送れなくても、そのコミットを次に混ぜずに、後の手順へ進む。"""
+    """成績集計の後半：1つの区切りが送れなくても、そのコミットを取り消して元に戻し、後の手順・後の区切りへ進む。"""
     origin, wt = repo
+    _reject(origin, "mix")
     job = lj.Job("t", (
         _step(tmp_path, "mix", "import os; os.makedirs('data/mix', exist_ok=True); open('data/mix/a','w').write('1')"),
         lj.Commit(("data/mix",), "mix", on_fail="keep"),
         _step(tmp_path, "edge", "import os; os.makedirs('data/edge', exist_ok=True); open('data/edge/b','w').write('2')"),
         lj.Commit(("data/edge",), "edge", on_fail="keep"),
     ), paths=("data",))
-
-    def commit(c: lj.Commit):
-        if c.message == "mix":
-            raise RuntimeError("push に失敗した")
-        return lj.commit_and_push(wt, c.paths, c.message, log=_log())
-
-    ok, results = lj.run_job(job, wt, Path(sys.executable), {}, _log(), commit=commit)
+    ok, results = lj.run_job(job, wt, Path(sys.executable), {}, _log())
     assert ok and [r["step"] for r in results] == ["mix", "commit: mix", "edge"]
     assert _files(origin) == ["data/edge/b"]                      # mix は混ざらない
+    assert _git(origin.parent, f"--git-dir={origin}", "log", "--format=%s", "main").split() == ["edge", "init"]
+    assert (wt / "data" / "mix" / "a").read_text() == "1"         # 取り消しても中身は残る
+
+
+def test_a_failed_stop_commit_ends_the_job(repo, tmp_path) -> None:
+    origin, wt = repo
+    _reject(origin, "results")
+    job = lj.Job("t", (
+        _step(tmp_path, "r", "open('data/r.json','w').write('1')"),
+        lj.Commit(("data",), "results"),
+        _step(tmp_path, "never", "open('data/never.json','w').write('x')"),
+    ), paths=("data",))
+    with pytest.raises(lj.NotSent):
+        lj.run_job(job, wt, Path(sys.executable), {}, _log())
+    assert not (wt / "data" / "never.json").exists()
 
 
 def test_a_commit_that_cannot_be_sent_is_undone(repo) -> None:
@@ -354,7 +373,7 @@ def test_a_commit_that_cannot_be_sent_is_undone(repo) -> None:
     base = _git(wt, "rev-parse", "HEAD").strip()
     _git(wt, "remote", "set-url", "origin", str(origin.parent / "missing.git"))   # 送れない・fetch もできない
     (wt / "data" / "predictions.json").write_text("{}")
-    with pytest.raises(RuntimeError):
+    with pytest.raises(lj.NotSent):
         lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
     assert _git(wt, "rev-parse", "HEAD").strip() == base
     assert (wt / "data" / "predictions.json").read_text() == "{}"
@@ -374,9 +393,33 @@ def test_rebase_stops_when_other_changes_cannot_be_put_back(repo, tmp_path) -> N
     published = _head(origin)
     (wt / "raw" / "2026-W50.json").write_text("mine, not published")
     (wt / "data" / "predictions.json").write_text("{}")
-    with pytest.raises(RuntimeError, match="戻せない"):
+    with pytest.raises(lj.Unrecovered, match="戻せない"):             # 戻せなければ NotSent ではない（後へ進まない）
         lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
     assert _head(origin) == published                                   # 送っていない
+    assert not _git(wt, "stash", "list").strip()                        # refs/stash（開発と共有）には積まない
+
+
+def test_undo_never_drops_a_published_commit_with_the_same_subject(repo, tmp_path) -> None:
+    """同じ件名（同じ週の再実行など）の公開済みのコミットを、取り消しで消さない（SHA で追う）。"""
+    origin, wt = repo
+    _other_pushes(tmp_path, origin, "data/predictions.json", "same")    # 同じ中身がほかから先に入った
+    _git(tmp_path / "other", "commit", "-q", "--amend", "-m", "auto: x", "--author", "o <o@example.invalid>")
+    _git(tmp_path / "other", "push", "-q", "-f", "origin", "HEAD:main")
+    published = _head(origin)
+    (wt / "data" / "predictions.json").write_text("same")
+    assert lj.commit_and_push(wt, ("data",), "auto: x", log=_log()) is None   # 載せ直すと空：送るものが無い
+    assert _git(wt, "rev-parse", "HEAD").strip() == published and _head(origin) == published
+
+
+def test_rebase_keeps_other_untracked_changes(repo, tmp_path) -> None:
+    origin, wt = repo
+    _other_pushes(tmp_path, origin, "data/odds_history/x.json", "{}")
+    (wt / "data" / "predictions.json").write_text("{}")
+    (wt / "raw" / "new.json").write_text("untracked, not published")
+    commit = lj.commit_and_push(wt, ("data/predictions.json",), "auto: x", log=_log())
+    assert _head(origin) == commit and (wt / "raw" / "new.json").read_text() == "untracked, not published"
+    assert "raw/new.json" in _git(wt, "status", "--porcelain")          # 未追跡のまま戻る（index に置かない）
+    assert not _git(wt, "stash", "list").strip()
 
 
 def test_commit_and_push_commits_only_the_paths(repo) -> None:
@@ -535,6 +578,9 @@ def test_manual_uses_default_args_unless_given_and_streams(monkeypatch) -> None:
 def test_cli_parses_manual_results_and_odds_live(monkeypatch) -> None:
     seen: list = []
     monkeypatch.setattr(lj, "bot_env", lambda: {})
+    monkeypatch.setattr(ra, "CODE_SHA", None)
+    assert ra.main(["results"]) == 2                     # 入口（写しの版）を通さずには動かない
+    monkeypatch.setattr(ra, "CODE_SHA", "abc123")
     monkeypatch.setattr(ra, "locked", lambda: __import__("contextlib").nullcontext())
     monkeypatch.setattr(ra, "cmd_manual", lambda n, w, a: seen.append(("manual", n, w, a)) or 0)
     monkeypatch.setattr(ra, "cmd_results", lambda w, a: seen.append(("results", w, a)) or 0)
@@ -687,3 +733,27 @@ def test_odds_live_skips_a_day_that_already_finished(monkeypatch) -> None:
     assert ra.odds_live_done("2026-12-13")
     del shown["20261213/runs/2-1.json"]
     assert not ra.odds_live_done("2026-12-13")             # 途中で止まった（3 で終わっていない）なら続きを取る
+
+
+def test_launcher_passes_the_snapshot_version_and_jobs_pin_to_it(tmp_path, monkeypatch) -> None:
+    from scripts import raceday_launcher as rl
+    code = tmp_path / "code" / "abc123"
+    monkeypatch.setattr(rl, "snapshot", lambda repo: code)
+    monkeypatch.setenv("WEEKEND3CARDS_REPO", str(tmp_path / "repo"))
+    monkeypatch.delenv("WEEKEND3CARDS_CODE_SHA", raising=False)
+    execs: list = []
+    monkeypatch.setattr(rl.os, "execv", lambda exe, args: execs.append(args))
+    rl.main(["pipeline"])
+    assert execs[0][1:] == [str(code / "scripts" / "raceday_auto.py"), "pipeline"]
+    assert rl.os.environ["WEEKEND3CARDS_CODE_SHA"] == "abc123"
+    monkeypatch.delenv("WEEKEND3CARDS_CODE_SHA")
+    # 作業は、作業ツリーをこの版に固定する（定義と、python -m で動かすモジュールを同じ版に）
+    pinned: list = []
+    monkeypatch.setattr(ra, "CODE_SHA", "abc123")
+    monkeypatch.setattr(ra, "prepare_worktree", lambda *a, **k: pinned.append(k.get("pin")) or (Path("/wt"), "abc123"))
+    monkeypatch.setattr(ra, "run", lambda *a, **k: "")
+    monkeypatch.setattr(ra, "log", lambda *a, **k: None)
+    monkeypatch.setattr(lj, "run_job", lambda *a, **k: (True, []))
+    ra.cmd_late_odds()
+    ra.cmd_results()
+    assert pinned == ["abc123", "abc123"]

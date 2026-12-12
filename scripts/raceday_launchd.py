@@ -15,6 +15,7 @@ status は、ジョブごとに読み込まれているか・動いているか�
 from __future__ import annotations
 
 import argparse
+import os
 import plistlib
 import shutil
 import subprocess
@@ -65,7 +66,10 @@ def _launchctl(*args: str) -> subprocess.CompletedProcess:
 def prepare_launcher() -> None:
     """launchd の入口を、リポジトリの外（APP_DIR）に写す（ブランチを切り替えても入口は変わらない）。"""
     LAUNCHER.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(REPO / "scripts" / "raceday_launcher.py", LAUNCHER)
+    tmp = LAUNCHER.with_name(".launcher.py.tmp")
+    shutil.copyfile(REPO / "scripts" / "raceday_launcher.py", tmp)
+    os.replace(tmp, LAUNCHER)          # 書き終えてから入れ替える（その間に起動した作業が途中のファイルを読まない）
+    (LAUNCHER.parent / "repo.txt").write_text(f"{REPO}\n", encoding="utf-8")
     print(f"launcher: {LAUNCHER}")
 
 

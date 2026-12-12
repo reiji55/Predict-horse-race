@@ -7,7 +7,10 @@
 1. 入口のロック（LAUNCH_LOCK）を取り、origin/main を fetch して版（SHA）を決め、その版の写しが無ければ作る
    （git archive を一時フォルダに展開してから rename）。fetch できなければ、手元の origin/main の版で続ける。
 2. ロックを放し、その写しの scripts/raceday_auto.py を、同じ python で exec する。リポジトリの場所は
-   環境変数 WEEKEND3CARDS_REPO で渡す（写しは Git の作業ツリーではないので）。
+   環境変数 WEEKEND3CARDS_REPO（写しは Git の作業ツリーではないので）、写しの版は WEEKEND3CARDS_CODE_SHA で渡す。
+   raceday_auto.py は、作業ツリーもこの版に固定する（作業の定義と、python -m で動かすモジュールを同じ版にする）。
+   手で動かすときも、この入口から動かす：
+   ``.venv/bin/python ~/Library/Application\\ Support/weekend3cards/launcher.py results --week 2026-W50``
 3. KEEP_DAYS より古い写しは消す（今の版と、使い中かもしれない新しいものは残す）。
 
 このファイルは install（scripts/raceday_launchd.py）が、リポジトリの外（APP_DIR）に写して使う。標準ライブラリだけで動く。
@@ -49,6 +52,7 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
                                          capture_output=True).stdout
                 subprocess.run(["tar", "-x", "-C", str(tmp)], input=archive, check=True)
                 tmp.rename(dest)
+            os.utime(dest)          # 使う写しは新しいものとして残す（ロックの中で：消す側と競合しない）
             _prune(root, keep=dest)
             return dest
         finally:
@@ -62,10 +66,18 @@ def _prune(root: Path, keep: Path) -> None:
             shutil.rmtree(d, ignore_errors=True)
 
 
+def repo_path() -> Path:
+    """リポジトリの場所：環境変数 WEEKEND3CARDS_REPO か、install が書いた APP_DIR/repo.txt。"""
+    env = os.environ.get("WEEKEND3CARDS_REPO")
+    return Path(env) if env else Path((APP_DIR / "repo.txt").read_text(encoding="utf-8").strip())
+
+
 def main(argv: list[str]) -> int:
-    repo = Path(os.environ["WEEKEND3CARDS_REPO"])
+    repo = repo_path()
     code = snapshot(repo)
-    os.utime(code)          # 使った写しは新しいものとして残す
+    # 動かすコードの版（写しの名前）を渡す。作業は、main への記録の作業ツリーもこの版に固定する（定義とモジュールをそろえる）
+    os.environ["WEEKEND3CARDS_REPO"] = str(repo)
+    os.environ["WEEKEND3CARDS_CODE_SHA"] = code.name
     os.execv(sys.executable, [sys.executable, str(code / "scripts" / "raceday_auto.py"), *argv])
     return 1   # exec は戻らない
 

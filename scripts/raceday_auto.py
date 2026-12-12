@@ -34,6 +34,8 @@
 scenario-frame/v1 の記録は自動では作らない。固定の規則（rule_v1 §2.4–5）は、公式の取消・除外の確認を求め、疑わしいときは
 作らないことを求める。オッズの欠けは取消の証拠にならないので、v1 は人が取消を確かめてから作る（docs/RACEDAY_AUTO.md）。
 
+入口（scripts/raceday_launcher.py）から動かす。入口が作った origin/main の写しの版（CODE_SHA）で動き、作業ツリーも
+その版に固定する（作業の定義と、python -m で動かすモジュールを同じ版にする。券だけは、レースごとに最新の main を取り直す）。
 main への記録の作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー（WORKTREE）で行い、1つのロック（LOCK）で
 順番にする。odds-live だけは1日じゅう動くので、別の作業ツリーとロックを使う。履歴の浅いクローンでは作業しない。
 予想の式・正式成績・UI・事前登録した評価は変えない。結果は JSON で1行ずつ標準出力（launchd のログ）に書く。
@@ -58,6 +60,8 @@ from scripts import local_jobs as lj  # noqa: E402
 JST = datetime.timezone(datetime.timedelta(hours=9))
 # リポジトリ（Git）の場所。launchd からは、版ごとの写し（scripts/raceday_launcher.py）から動くので環境変数で受け取る
 REPO = Path(os.environ.get("WEEKEND3CARDS_REPO") or Path(__file__).resolve().parents[1])
+# 動いているコードの版（入口が作った写しの版）。main への記録の作業ツリーもこの版に固定する
+CODE_SHA = os.environ.get("WEEKEND3CARDS_CODE_SHA")
 WORKTREE = REPO.parent / "Predict-horse-race-auto"
 LOCK = REPO.parent / ".predict-horse-race-auto.lock"
 LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（ふつう10分ほど）を待てるように
@@ -172,13 +176,13 @@ def locked() -> Iterator[None]:
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def prepare_worktree(path: Path | None = None, branch: str = "main") -> tuple[Path, str]:
-    """専用の作業ツリーを、いまの origin/{branch} に固定する。（作業ツリー, 固定した SHA）。"""
+def prepare_worktree(path: Path | None = None, branch: str = "main", pin: str | None = None) -> tuple[Path, str]:
+    """専用の作業ツリーを、いまの origin/{branch}（pin があればその版）に固定する。（作業ツリー, 固定した SHA）。"""
     wt = path or WORKTREE
     run(["git", "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"])
     if run(["git", "rev-parse", "--is-shallow-repository"]).strip() != "false":
         raise RuntimeError("履歴の浅いクローン。git fetch --unshallow origin を先に実行する")
-    sha = run(["git", "rev-parse", f"origin/{branch}"]).strip()
+    sha = run(["git", "rev-parse", "--verify", f"{pin}^{{commit}}" if pin else f"origin/{branch}"]).strip()
     if not wt.exists():
         run(["git", "worktree", "add", "-q", "--detach", str(wt), sha])
     run(["git", "rebase", "--abort"], cwd=wt, check=False)
@@ -318,7 +322,7 @@ def cmd_pipeline() -> int:
     if slot is None:
         log("pipeline_skip", reason="before_first_slot")
         return 0
-    wt, sha = prepare_worktree()
+    wt, sha = prepare_worktree(pin=CODE_SHA)        # 作業の定義（このコード）と同じ版のモジュール・データで動かす
     _clean(wt, lj.PIPELINE.paths)
     targets = expected_today(wt, now.date())
     missing = lj.missing_races(targets, lj.read_snapshots(wt, targets), slot - lj.FRESH_MARGIN, now)
@@ -358,7 +362,7 @@ def _failed(results: list[dict[str, Any]]) -> list[str]:
 
 def _run_main_job(job: lj.Job, ctx: dict[str, Any], stream: bool = False) -> int:
     """main に記録する作業を、専用の作業ツリーで動かす。止める失敗が無く、どの手順も失敗しなければ 0。"""
-    wt, sha = prepare_worktree()
+    wt, sha = prepare_worktree(pin=CODE_SHA)        # 作業の定義（このコード）と同じ版のモジュール・データで動かす
     _clean(wt, job.paths)
     log("job_start", job=job.name, main=sha, **{k: v for k, v in ctx.items() if v})
     ok, results = lj.run_job(job, wt, PYTHON, ctx, log, stream=stream)
@@ -437,7 +441,7 @@ def _odds_live(day: str) -> int:
     if odds_live_done(day):
         log("odds_live_skip", reason="already_done", date=day)
         return 0
-    code, code_sha = prepare_worktree(ODDS_CODE)
+    code, code_sha = prepare_worktree(ODDS_CODE, pin=CODE_SHA)
     data, _ = prepare_worktree(ODDS_DATA, branch="odds-live")
     run(["git", "clean", "-fdq"], cwd=data)
     odds_live_test(code)
@@ -494,6 +498,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--date", help="odds-live・late-odds の対象日（YYYY-MM-DD。祝日の開催など）")
     argv = list(sys.argv[1:] if argv is None else argv)
     os.environ.update(lj.bot_env())    # 公開のコミットの名義は bot（この Mac の git の設定を入れない）
+    if not CODE_SHA:
+        # 開発の作業ツリーのコード（別のブランチかもしれない）で、本番の記録を作らない
+        print("入口（~/Library/Application Support/weekend3cards/launcher.py）から動かす", file=sys.stderr)
+        return 2
     extra = argv[argv.index("--") + 1:] if "--" in argv else []      # -- のあと：モジュールに渡す引数
     a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
     if (a.command == "manual") != (a.name is not None):
