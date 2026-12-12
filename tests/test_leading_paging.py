@@ -230,10 +230,12 @@ def _row_without_ref(rank: int, href: str) -> str:
     return _row(rank).replace(f"https://db.sp.netkeiba.com/jockey/{rank:05d}/", href)
 
 
-@pytest.mark.parametrize("href", ["/jockey/", "https://db.sp.netkeiba.com/jockey/", "#"])
+@pytest.mark.parametrize("href", ["/jockey/", "https://db.sp.netkeiba.com/jockey/", "#",
+                                  "https://db.sp.netkeiba.com/jockey/detail/",       # パスの語を ID にしない
+                                  "https://db.sp.netkeiba.com/trainer/00020/"])       # 違う種類のページ
 def test_ranked_row_with_broken_link_is_partial(href):
     html = "\n".join(_row(r) for r in range(1, 20)) + _row_without_ref(20, href)
-    seen = leading_api._read_page(html, 1, "2026")
+    seen = leading_api._read_page(html, 1, "2026", "jockey")
     assert seen["kind"] == leading_api.PAGE_PARTIAL and "short" not in seen
     assert leading_api.count_person_rows(html) == 20
 
@@ -246,6 +248,23 @@ def test_broken_last_link_every_time_is_not_a_short_table(source):
     stats, report = _fetch()
     assert not report["complete"] and report["total"] == 184
     assert report["missing_ranks"] == [[20, 20]] and len(stats) == 183
+
+
+def test_a_detail_link_on_the_last_row_is_not_complete(source):
+    """184位のリンクが /jockey/detail/。以前は detail を ID と読み、00184 が欠けたまま complete になり得た。"""
+    def row(rank, ref):
+        return _row_without_ref(rank, "https://db.sp.netkeiba.com/jockey/detail/") if rank == 184 else _row(rank, ref)
+    source(FakeSource(184, seed=9, row=row))
+    stats, report = _fetch()
+    assert not report["complete"] and "detail" not in stats and "00184" not in stats
+
+
+def test_person_ref_accepts_ids_with_letters():
+    assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/a04b5/", "jockey") == "a04b5"
+    assert leading_api._person_ref("https://db.netkeiba.com//trainer/01061/", "trainer") == "01061"
+    assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/01061/", "trainer") is None
+    assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/result/", None) is None
+    assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/011678/", None) is None
 
 
 def test_broken_last_link_once_then_clean_completes(source):
@@ -320,6 +339,14 @@ def test_request_budget_is_respected_and_reported(source):
     assert len(fake.calls) == 3
     assert not report["complete"] and report["stopped"] == "request_limit"
     assert len(stats) == report["rows"] > 0
+
+
+def test_completed_on_the_last_allowed_request(source):
+    """上限ちょうどの最後の返事で、全順位と人数の2回目の確かめが揃った（100件の形の184人を3回で）。"""
+    fake = source(FakeSource(184, modes=[100, 100, 100]))
+    stats, report = _fetch(max_requests=3)
+    assert len(fake.calls) == 3
+    assert report["complete"] and report["stopped"] == "complete" and len(stats) == 184
 
 
 def test_deadline_stops_before_a_request_that_could_overrun(source, monkeypatch):

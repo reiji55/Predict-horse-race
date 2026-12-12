@@ -134,7 +134,10 @@ MAX_END_TRIES = 10            # 人数を確かめるために最終ページを
 REQUEST_RESERVE_SEC = http_common.MIN_INTERVAL_SEC + http_common.JITTER_SEC + http_common.TIMEOUT_SEC
 
 # refの抽出（5桁ゼロ埋めだが、英字混在の保険で \w+）
-_REF_RE = re.compile(r"/(?:jockey|trainer)/+(\w+)")  # スラッシュ重複にも耐える
+_REF_RE = re.compile(r"/(?:jockey|trainer)/+(\w+)")  # スラッシュ重複にも耐える（人の行を数えるときの、ゆるい形）
+# 人のID：5文字の英数字（英字混在の保険）で、数字を1つ以上含む。detail・result などのパスの語は ID にしない
+_PERSON_ID = r"(?=[0-9A-Za-z]{0,4}[0-9])([0-9A-Za-z]{5})(?![0-9A-Za-z_])"
+_STRICT_REF_RE = {cat: re.compile(rf"/{cat}/+{_PERSON_ID}") for cat in ("jockey", "trainer")}
 _WINS_RE = re.compile(r"([\d,]+)\s*勝")
 _WIN_RATE_RE = re.compile(r"勝率[：:]\s*([\d.]+)\s*%")
 _PLACE2_RATE_RE = re.compile(r"連対率[：:]\s*([\d.]+)\s*%")
@@ -258,7 +261,17 @@ def _rank_of(item: Any) -> int | None:
     return int(m.group(1)) if m else None
 
 
-def parse_leading_rows(html: str, year: str) -> list[tuple[int | None, str, dict[str, Any]]]:
+def _person_ref(href: str, category: str | None) -> str | None:
+    """リンクの人のID。category（jockey／trainer）を渡せば、その種類のページへのリンクだけを認める。"""
+    for cat in ((category,) if category else ("jockey", "trainer")):
+        m = _STRICT_REF_RE[cat].search(href)
+        if m:
+            return m.group(1)
+    return None
+
+
+def parse_leading_rows(html: str, year: str,
+                       category: str | None = None) -> list[tuple[int | None, str, dict[str, Any]]]:
     """
     リーディング表のHTML断片を、表の順に [(順位, ref, stats)] へ変換する（取得項目仕様§2.6）。
 
@@ -266,7 +279,9 @@ def parse_leading_rows(html: str, year: str) -> list[tuple[int | None, str, dict
              "starts": int|None, "wins": int, "seconds": int|None, "thirds": int|None}
 
     順位は stats に入れない（raw の jockey_stats / trainer_stats の型は変えない）。
-    ref は netkeiba の騎手ID／調教師ID（5桁ゼロ埋め）。B出馬表で取得済みの
+    ref は netkeiba の騎手ID／調教師ID（5桁ゼロ埋め）。category を渡せば、その種類のページへの、ID の形の
+    リンクを持つ行だけを解析する（/jockey/detail/ のような壊れたリンクの行は外す。行は count_person_rows で
+    順位により数えられるので、解析できた行数との差で partial になる）。B出馬表で取得済みの
     jockey_ref / trainer_ref と同じ形式であることは実サンプルで確認済み（引き継ぎ書v7 §2.5）。
     """
     soup = BeautifulSoup(unwrap_response(html), "lxml")
@@ -276,10 +291,9 @@ def parse_leading_rows(html: str, year: str) -> list[tuple[int | None, str, dict
         link = item.select_one("a[href]")
         if link is None:
             continue
-        ref_m = _REF_RE.search(link["href"])
-        if ref_m is None:
+        ref = _person_ref(link["href"], category)
+        if ref is None:
             continue
-        ref = ref_m.group(1)
 
         text = item.get_text(" ", strip=True).replace("\xa0", " ")
         wins = _to_int(_WINS_RE.search(text).group(1)) if _WINS_RE.search(text) else None
@@ -322,7 +336,7 @@ def count_person_rows(html: str) -> int:
 def parse_leading_html(html: str, category: str, year: str, *,
                        bel: str = BEL_ALL) -> dict[str, dict[str, Any]]:
     """リーディング表のHTML断片を {ref: stats} に変換する（stats の型は parse_leading_rows を参照）。"""
-    return {ref: record for _, ref, record in parse_leading_rows(html, year)}
+    return {ref: record for _, ref, record in parse_leading_rows(html, year, category)}
 
 
 # 1つの返事の見立て（_read_page の戻り値の kind）
@@ -343,11 +357,11 @@ def _form_size(page: int, ranks: list[int]) -> int | None:
     return None
 
 
-def _read_page(html: str, page: int, year: str) -> dict[str, Any]:
+def _read_page(html: str, page: int, year: str, category: str | None = None) -> dict[str, Any]:
     """1つの返事を見立てる。kind（上の PAGE_*）・rows・形の人数・最終ページか、を返す。"""
     if is_error_page(html):
         return {"kind": PAGE_ERROR, "rows": []}
-    rows = parse_leading_rows(html, year)
+    rows = parse_leading_rows(html, year, category)
     raw_count = count_person_rows(html)
     if raw_count == 0:
         return {"kind": PAGE_UNKNOWN, "rows": []}
@@ -490,7 +504,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             continue
         failures_in_a_row = 0
 
-        seen = _read_page(html, page, year)
+        seen = _read_page(html, page, year, category)
         kinds[seen["kind"]] += 1
         if seen["kind"] == PAGE_ERROR:
             prefer_large = True                   # 20件の形なら範囲内のはずのページ＝100件の形が来ている
@@ -533,6 +547,9 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                     "" if seen["kind"] == PAGE_OK else "※解析できない行あり")
 
     total = total_now()
+    if (stopped == "request_limit" and total is not None and len(short_totals) >= CONFIRM_SHORT_PAGES
+            and all(r in rank_to_ref for r in range(1, total + 1))):
+        stopped = "complete"              # 上限ちょうどの最後の返事で揃った（次のループの頭で確かめる前に抜けた）
     upto = total if total is not None else (max(rank_to_ref) if rank_to_ref else 0)
     missing = _missing_ranges(set(rank_to_ref), upto)
     complete = (stopped == "complete" and not conflicts and not missing
