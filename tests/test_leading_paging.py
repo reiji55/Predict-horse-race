@@ -421,6 +421,14 @@ def test_large_form_unreadable_middle_page_does_not_hide_the_last_page(source):
     assert report["missing_ranks"] == [[101, 200]]
 
 
+def test_an_early_gap_is_retried_even_while_the_next_page_errors(source):
+    """200人がいつも100件の形。初回だけ20位の成績が読めない。範囲外の3ページ目を頼み続けず、20位を取り直す。"""
+    first = "\n".join(_row(r) if r != 20 else _row(r, wins=False) for r in range(1, 101))
+    source(FakeSource(200, modes=[100] * 50, override={0: first}))
+    stats, report = _fetch(max_requests=10)
+    assert len(stats) == 200
+
+
 def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
     """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
     fake = FakeSource(184)

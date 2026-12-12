@@ -88,7 +88,8 @@
 「もう新しい行が無い＝終わり」と読んで打ち切っていたため、行数が 40〜163 でばらついた。
 
 どちらの形でも、各行に**順位の番号**（`ContentsBoxRanking_NumNNN`）が入っている。そこで本実装は
-順位で抜けを数え、抜けている最初の順位を含むページを頼む（101位なら20件の形で page=6、100件の形で page=2）。
+順位で抜けを数え、抜けている順位を含むページを頼む（101位なら20件の形で page=6、100件の形で page=2）。
+人数が未確定の間は、見えた順位の次（先のページ）と、前の抜けとを交互に頼む。
 返事の形はしばらく同じ形が続くので、直前の返事に合わせてどちらの番号を先に頼むかを選ぶ。
 エラーページや人の行が無い返事は打ち切りの合図にせず、頼み直す。全体の人数は、正常な表の
 満杯でない最終ページ（20件の形で20人未満・100件の形で100人未満）を別々の返事で2回見て確かめる。
@@ -455,7 +456,9 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     """
     順位で抜けを数えながらページを頼み、{ref: stats} にまとめる（冒頭の注記「返事の形が2種類ある」）。
 
-    - 抜けている最初の順位を含むページを頼む。返事の形はしばらく同じ形が続くので、直前の返事が
+    - 抜けている順位を含むページを頼む。人数が確かなら最初の抜けから。人数が未確定の間は、見えた順位の次
+      （先のページ）と前の抜けとを交互に先に試す（読めない行のページの取り直しで先のページを頼めなくなること、
+      先のページの範囲外の頼み直しで前の抜けを取り直せなくなることの、どちらも防ぐ）。返事の形はしばらく同じ形が続くので、直前の返事が
       エラーか100件の形なら100件の形での番号、20件の形なら20件の形での番号を先に頼む
       （1ページ max_tries_per_page 回まで。使い切ったページは飛ばして次の抜けへ進む）
     - 返事は _read_page で見立てる。エラーページ・人の行が無い断片・見知らぬHTMLは終わりの合図にしない。
@@ -482,6 +485,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     kinds = {k: 0 for k in (PAGE_OK, PAGE_PARTIAL, PAGE_ERROR, PAGE_UNKNOWN, PAGE_INCONSISTENT, PAGE_NO_RANK)}
     conflicts: list[dict[str, Any]] = []
     max_rank_seen = 0                     # これまでの返事で見た順位の最大（解析できなかった行も含む）
+    frontier_turn = True                  # 人数が未確定のとき、次は先のページを先に試す番か
     requests_made = failures = failures_in_a_row = 0
     stopped = "request_limit"
 
@@ -504,9 +508,14 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 page = pages[0]
                 end_tries += 1
         else:
-            # 人数が未確定の間は、見えた順位の次（missing の最後）を先に試す。読めない行のページを取り直し続けて、
-            # その先の正常なページを一度も頼まずに回数を使い切ることを防ぐ
-            order = [missing[-1], *missing[:-1]] if total is None and missing else missing
+            # 人数が未確定の間は、見えた順位の次（missing の最後）と前の抜けとを交互に先に試す。読めない行のページを
+            # 取り直し続けて先の正常なページを頼めなくなることも、範囲外の先のページを頼み続けて前の抜けを取り直せなく
+            # なることも防ぐ
+            if total is None and len(missing) > 1:
+                order = [missing[-1], *missing[:-1]] if frontier_turn else missing
+                frontier_turn = not frontier_turn  # 先のページと前の抜けとを交互に
+            else:
+                order = missing
             for r in order:
                 open_pages = [p for p in _in_preferred_form(_pages_for(r), prefer_large)
                               if tries.get(p, 0) < max_tries_per_page]
