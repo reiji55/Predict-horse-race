@@ -387,16 +387,41 @@ def test_deleting_a_tracked_file_is_committed(repo) -> None:
     assert "data/keep.json" not in _git(origin.parent, f"--git-dir={origin}", "ls-tree", "-r", "--name-only", "main")
 
 
-def test_rebase_stops_when_other_changes_cannot_be_put_back(repo, tmp_path) -> None:
+def test_publishing_never_rewrites_the_working_tree(repo, tmp_path) -> None:
+    """公開のための作り直しは作業ツリーの外で行う。後の手順は、作業の定義と同じ版のモジュールで動き続ける。"""
     origin, wt = repo
-    _other_pushes(tmp_path, origin, "raw/2026-W50.json", "theirs")       # 作業ツリーの未公開の変更と同じファイル
-    published = _head(origin)
+    _other_pushes(tmp_path, origin, "raw/2026-W50.json", "theirs: a newer module or data")
     (wt / "raw" / "2026-W50.json").write_text("mine, not published")
     (wt / "data" / "predictions.json").write_text("{}")
-    with pytest.raises(lj.Unrecovered, match="戻せない"):             # 戻せなければ NotSent ではない（後へ進まない）
+    head_before = _git(wt, "rev-parse", "HEAD").strip()
+    commit = lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert _head(origin) == commit
+    assert _files(origin) == ["data/predictions.json"]
+    assert _git(origin.parent, f"--git-dir={origin}", "show", "main:raw/2026-W50.json") == \
+        "theirs: a newer module or data"                                 # ほかの変更は消さない
+    assert (wt / "raw" / "2026-W50.json").read_text() == "mine, not published"   # 作業ツリーはそのまま
+    assert _git(wt, "rev-parse", "HEAD~1").strip() == head_before      # 自分のコミットだけを積む（作り直さない）
+
+
+def test_a_conflicting_change_is_not_sent_and_the_commit_is_undone(repo, tmp_path) -> None:
+    origin, wt = repo
+    base = _git(wt, "rev-parse", "HEAD").strip()
+    _other_pushes(tmp_path, origin, "data/keep.json", "theirs")
+    published = _head(origin)
+    (wt / "data" / "keep.json").write_text("mine")
+    with pytest.raises(lj.NotSent, match="ぶつかる"):
         lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
-    assert _head(origin) == published                                   # 送っていない
-    assert not _git(wt, "stash", "list").strip()                        # refs/stash（開発と共有）には積まない
+    assert _head(origin) == published and _git(wt, "rev-parse", "HEAD").strip() == base
+    assert (wt / "data" / "keep.json").read_text() == "mine"
+
+
+def test_published_checks_the_remote(repo) -> None:
+    origin, wt = repo
+    (wt / "data" / "p.json").write_text("{}")
+    commit = lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert lj._published(wt, commit)
+    _git(wt, "commit", "-q", "--allow-empty", "-m", "local only")
+    assert not lj._published(wt, _git(wt, "rev-parse", "HEAD").strip())
 
 
 def test_undo_never_drops_a_published_commit_with_the_same_subject(repo, tmp_path) -> None:
@@ -407,19 +432,18 @@ def test_undo_never_drops_a_published_commit_with_the_same_subject(repo, tmp_pat
     _git(tmp_path / "other", "push", "-q", "-f", "origin", "HEAD:main")
     published = _head(origin)
     (wt / "data" / "predictions.json").write_text("same")
-    assert lj.commit_and_push(wt, ("data",), "auto: x", log=_log()) is None   # 載せ直すと空：送るものが無い
-    assert _git(wt, "rev-parse", "HEAD").strip() == published and _head(origin) == published
+    assert lj.commit_and_push(wt, ("data",), "auto: x", log=_log()) is None   # 作り直すと空：送るものが無い
+    assert _head(origin) == published                                     # 公開済みのコミットはそのまま
 
 
-def test_rebase_keeps_other_untracked_changes(repo, tmp_path) -> None:
+def test_other_untracked_changes_are_left_alone(repo, tmp_path) -> None:
     origin, wt = repo
     _other_pushes(tmp_path, origin, "data/odds_history/x.json", "{}")
     (wt / "data" / "predictions.json").write_text("{}")
     (wt / "raw" / "new.json").write_text("untracked, not published")
     commit = lj.commit_and_push(wt, ("data/predictions.json",), "auto: x", log=_log())
     assert _head(origin) == commit and (wt / "raw" / "new.json").read_text() == "untracked, not published"
-    assert "raw/new.json" in _git(wt, "status", "--porcelain")          # 未追跡のまま戻る（index に置かない）
-    assert not _git(wt, "stash", "list").strip()
+    assert "raw/new.json" in _git(wt, "status", "--porcelain")          # 未追跡のまま（触らない）
 
 
 def test_commit_and_push_commits_only_the_paths(repo) -> None:
@@ -455,7 +479,7 @@ def test_guard_does_not_overwrite_predictions_published_by_another_path(repo, tm
     assert _head(origin) == published and _git(wt, "rev-parse", "HEAD").strip() == base
 
 
-def test_push_rebases_over_unrelated_changes_with_a_dirty_tree(repo, tmp_path) -> None:
+def test_push_goes_on_top_of_unrelated_changes_with_a_dirty_tree(repo, tmp_path) -> None:
     origin, wt = repo
     base = _git(wt, "rev-parse", "HEAD").strip()
     _other_pushes(tmp_path, origin, "data/odds_history/x.json", "{}")   # 直前オッズの観測など

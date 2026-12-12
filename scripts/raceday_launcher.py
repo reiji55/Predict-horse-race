@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import fcntl
+import json
 import os
 import shutil
 import subprocess
@@ -42,9 +43,14 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
     with lock.open("w") as f:
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
-            subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", "main"], capture_output=True,
-                           timeout=120)
+            try:
+                fetched = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", "main"],
+                                         capture_output=True, timeout=120).returncode == 0
+            except subprocess.TimeoutExpired:
+                fetched = False             # 失敗でも時間切れでも、手元の origin/main の版で続ける
             sha = _git(repo, "rev-parse", "origin/main").strip()
+            print(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S%z"), "event": "launcher_code",
+                              "sha": sha, "fetched": fetched}), file=sys.stderr, flush=True)
             dest = root / sha
             if not dest.exists():
                 tmp = Path(tempfile.mkdtemp(prefix=".tmp-", dir=root))

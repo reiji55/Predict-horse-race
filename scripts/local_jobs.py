@@ -469,19 +469,22 @@ def bot_env() -> dict[str, str]:
 class NotSent(RuntimeError):
     """送れなかったが、このコミットを取り消し、作業ツリーを送る前の状態に戻せた（後の手順へ進んでよい）。
 
-    これ以外の例外（戻せなかった）は、作業を止める。
+    これ以外の例外（戻せなかった・送れたかどうか確かめられない）は、作業を止める。
     """
 
 
 def commit_and_push(wt: Path, paths: tuple[str, ...], message: str, *, log: Callable[..., None],
                     guard: tuple[str, tuple[str, ...]] | None = None) -> str | None:
-    """paths だけをコミットして main に push する。変更が無ければ None。
+    """paths だけをコミットして main に push する。公開したコミットの SHA（変更が無い・すでに同じ中身なら None）。
 
-    push が重なったら、fetch した origin/main を1つの版（tip）に固定し、guard＝（固定した版, パス）があれば、その版から
-    tip までにそのパスがほかの経路で変わっていないかを確かめ（変わっていれば送らない：新しい予想を古い予想で上書きしない）、
-    同じ tip に載せ直して送り直す。作業ツリーのほかの変更は、載せ直しの間だけ退けて戻す（refs/stash は使わない）。
-    送れなかったとき（どの理由でも）は、このコミット（SHA で追う）を取り消す。取り消して元に戻せたら NotSent、
-    戻せなかったら RuntimeError。
+    **作業ツリーは書き換えない**（載せ直しをしない）。作業ツリーは、作業の定義と同じ版に固定したまま、自分のコミット
+    （mine）を積むだけ。push が重なったら、fetch した origin/main を1つの版（tip）に固定し、guard＝（固定した版, パス）
+    があれば、その版から tip までにそのパスがほかの経路で変わっていないかを確かめ（変わっていれば送らない：新しい予想を
+    古い予想で上書きしない）、mine の変更だけを tip の上に作り直したコミット（git merge-tree・commit-tree）を送る。
+    後の手順は、作業ツリーの同じ版のモジュールと、自分のコミットの上で動く。
+
+    送れなかったら、mine を取り消して NotSent（作業ツリーの中身は残る）。push が時間切れになったときは、公開先に入ったかを
+    fetch で確かめ、入っていれば成功、入っていなければ NotSent、確かめられなければ止める（RuntimeError）。
     """
     _git(wt, "reset", "-q")                                   # 前の checkpoint で index に置いたものを外す
     if addable := _addable(wt, paths):
@@ -489,76 +492,68 @@ def commit_and_push(wt: Path, paths: tuple[str, ...], message: str, *, log: Call
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode == 0:
         return None
     _git(wt, "commit", "-q", "-m", message)
-    mine: str | None = _git(wt, "rev-parse", "HEAD").strip()     # 取り消すときは、このコミットだけを取り消す
+    mine = _git(wt, "rev-parse", "HEAD").strip()
+    parent = _git(wt, "rev-parse", "HEAD~1").strip()
+    target = mine                                             # 送るコミット（mine か、tip の上に作り直したもの）
     try:
         for attempt in range(PUSH_RETRIES):
-            out = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=wt, capture_output=True,
-                                 text=True, timeout=120)
+            try:
+                out = subprocess.run(["git", "push", "-q", "origin", f"{target}:refs/heads/main"], cwd=wt,
+                                     capture_output=True, text=True, timeout=120)
+            except subprocess.TimeoutExpired:
+                if _published(wt, target):
+                    return target
+                raise NotSent(f"{message}: push が時間切れ（公開先には入っていない）") from None
             if out.returncode == 0:
-                return _git(wt, "rev-parse", "HEAD").strip()
+                return target
             log("push_retry", message=message, attempt=attempt + 1)
-            _git(wt, "fetch", "-q", "origin", "main")
+            # push は断られた（何も送っていない）。fetch できなければ、送らずにやめる
+            if subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=wt, capture_output=True,
+                              timeout=120).returncode != 0:
+                raise NotSent(f"{message}: push が断られ、origin/main も読めない")
             tip = _git(wt, "rev-parse", "origin/main").strip()
             if guard is not None:
                 base, guarded = guard
                 if subprocess.run(["git", "diff", "--quiet", base, tip, "--", *guarded], cwd=wt).returncode != 0:
                     raise NotSent("予想の生成物がほかの経路で先に更新された（送らない）")
-            mine = _rebase_keeping_changes(wt, tip, message)
-            if mine is None:                                  # 同じ中身がすでに main にある（載せ直しで空になった）
+            target = _replay(wt, parent, mine, tip, message)
+            if target is None:                                # 同じ中身がすでに main にある
                 return None
         raise NotSent(f"{message}: push に失敗した")
+    except NotSent:
+        _undo_commit(wt, mine, parent)                        # 失敗すれば RuntimeError（止める）
+        raise
     except Exception as exc:
         try:
-            _undo_commit(wt, mine)
-        except Exception as undo_exc:                         # noqa: BLE001
-            raise RuntimeError(f"{message}: 送れず、コミットも取り消せない（{undo_exc}）") from exc
-        if isinstance(exc, NotSent):
-            raise
-        if isinstance(exc, (RuntimeError, subprocess.TimeoutExpired, OSError)) and not isinstance(exc, Unrecovered):
-            raise NotSent(f"{message}: 送れなかった（{str(exc)[-200:]}）") from exc
-        raise
+            _undo_commit(wt, mine, parent)
+        except Exception:                                     # noqa: BLE001
+            pass
+        raise RuntimeError(f"{message}: 送れず、確かめられない（{str(exc)[-200:]}）") from exc
 
 
-class Unrecovered(RuntimeError):
-    """作業ツリーを元に戻せなかった（後の手順へ進まない）。"""
+def _replay(wt: Path, parent: str, mine: str, tip: str, message: str) -> str | None:
+    """mine の変更（parent → mine）だけを tip の上に作り直したコミット。作業ツリー・HEAD は触らない。
 
-
-def _rebase_keeping_changes(wt: Path, tip: str, message: str) -> str | None:
-    """HEAD（このコミット）を tip に載せ直し、載せ直したコミットの SHA を返す（中身がすでに tip にあれば None）。
-
-    作業ツリーのほかの変更は、stash のオブジェクト（git stash create。refs/stash には積まない：開発の作業ツリーと
-    共有なので）に退けて、載せ直した後にその ID で戻す。戻せなければ Unrecovered。
+    tip にすでに同じ中身があれば None。ほかの変更とぶつかれば NotSent。
     """
-    saved = None
-    if _git(wt, "status", "--porcelain").strip():
-        _git(wt, "add", "-A")                                 # 未追跡も含めて退ける
-        saved = _git(wt, "stash", "create", "local_jobs: rebase").strip() or None
-        _git(wt, "reset", "-q", "--hard")
-    if subprocess.run(["git", "rebase", "-q", tip], cwd=wt, capture_output=True).returncode != 0:
-        subprocess.run(["git", "rebase", "--abort"], cwd=wt, capture_output=True)
-        _restore(wt, saved, message)
-        raise NotSent(f"{message}: origin/main に載せ直せない")
-    head = _git(wt, "rev-parse", "HEAD").strip()
-    _restore(wt, saved, message)
-    return None if head == tip else head
+    out = subprocess.run(["git", "merge-tree", "--write-tree", f"--merge-base={parent}", tip, mine], cwd=wt,
+                         capture_output=True, text=True)
+    if out.returncode != 0:
+        raise NotSent(f"{message}: origin/main の変更とぶつかる（{out.stdout.splitlines()[1:3]}）")
+    tree = out.stdout.splitlines()[0].strip()
+    if tree == _git(wt, "rev-parse", f"{tip}^{{tree}}").strip():
+        return None
+    return _git(wt, "commit-tree", tree, "-p", tip, "-m", message).strip()
 
 
-def _restore(wt: Path, saved: str | None, message: str) -> None:
-    if saved is None:
-        return
-    out = subprocess.run(["git", "stash", "apply", "-q", saved], cwd=wt, capture_output=True, text=True)
-    unmerged = _git(wt, "diff", "--name-only", "--diff-filter=U").strip()
-    if out.returncode != 0 or unmerged:
-        _git(wt, "reset", "-q", "--hard", "HEAD")
-        raise Unrecovered(f"{message}: 載せ直した後、作業ツリーの変更を戻せない（退けた変更 {saved[:12]}・{unmerged[:200]}）")
-    _git(wt, "reset", "-q")                                   # 退ける前と同じく、index には置かない
+def _published(wt: Path, commit: str) -> bool:
+    """commit が公開先の main に入ったか。fetch できなければ RuntimeError（確かめられない）。"""
+    _git(wt, "fetch", "-q", "origin", "main")
+    return subprocess.run(["git", "merge-base", "--is-ancestor", commit, "origin/main"], cwd=wt).returncode == 0
 
 
-def _undo_commit(wt: Path, mine: str | None) -> None:
-    """送れなかったこのコミット（SHA）を取り消す（作業ツリーと index に中身を残す）。載せ直しの途中なら、まずやめる。
-
-    HEAD がこのコミットでなければ（載せ直しで空になった・すでに戻した）何もしない。
-    """
-    subprocess.run(["git", "rebase", "--abort"], cwd=wt, capture_output=True)
-    if mine is not None and _git(wt, "rev-parse", "HEAD").strip() == mine:
-        _git(wt, "reset", "-q", "--soft", "HEAD~1")
+def _undo_commit(wt: Path, mine: str, parent: str) -> None:
+    """送れなかった mine を取り消す（作業ツリーと index に中身を残す）。HEAD は mine のまま動かしていない。"""
+    if _git(wt, "rev-parse", "HEAD").strip() != mine:
+        raise RuntimeError("取り消すコミットが HEAD に無い")
+    _git(wt, "reset", "-q", "--soft", parent)
