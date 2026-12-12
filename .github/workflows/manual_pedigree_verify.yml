@@ -6,13 +6,8 @@ name: 血統の並びの確認（手動）
 # アクセスは3ページ（約15秒）。手順は docs/PEDIGREE.md。
 # PR でも動かす（マージ前に実ページで確かめるため）。PR では結果を表示・保存するだけでコミットしない。
 on:
+  # 2026-12-13 から取得は Mac mini で行う（scripts/raceday_auto.py manual …）。PR での自動の取得は外した。
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scraper/fetchers/pedigree.py'
-      - 'scraper/fetchers/c2_shutuba_past.py'
-      - 'scripts/verify_pedigree_layout.py'
-      - '.github/workflows/manual_pedigree_verify.yml'
 
 permissions:
   contents: write

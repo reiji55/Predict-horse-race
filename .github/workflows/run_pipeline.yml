@@ -4,10 +4,10 @@ name: 週末3CARDS パイプライン
 # 土日朝、スマホからRunボタンをポチする運用（引き継ぎ書v1 §6）
 
 on:
-  # 2026-12-13 から、開催日の予想は手元の Mac mini の launchd で作る（scripts/local_pipeline.py・docs/RACEDAY_AUTO.md）。
-  # GitHub Actions から頼むとリーディング（騎手・調教師）の API が 403 を返すため（2026-12-12）。
-  # 定時（schedule）は外した。このワークフローは、Mac mini が作れなかったときに scripts/kick_pipeline.py が
-  # 起動する保険（10:50・13:50）と、手での実行のために残す。ここで作るとリーディングは欠ける。
+  # 2026-12-13 から、取得と記録は手元の Mac mini（launchd）で行う（scripts/raceday_auto.py・scripts/local_jobs.py・
+  # docs/RACEDAY_AUTO.md）。GitHub Actions からはリーディングの API が 403 になり（2026-12-12）、定時実行も遅れるため。
+  # 定時（schedule）は外した。このワークフローは、Mac mini が使えないときに手で動かす非常用（workflow_dispatch）。
+  # ここで作ると騎手・調教師のリーディングは欠ける。
   workflow_dispatch:
     inputs:
       week_id:

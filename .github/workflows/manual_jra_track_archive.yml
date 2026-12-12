@@ -4,11 +4,8 @@ name: JRA馬場データの過去分（手動）
 # data/track/jra_track_archive.csv（1日1行）にする。PDFは保存しない。間隔は3〜5秒。
 # PRでは3ファイルだけ読み、1行目が正しく読めるかをPRにコメントする（コミットしない）。
 on:
+  # 2026-12-13 から取得は Mac mini で行う（scripts/raceday_auto.py manual …）。PR での自動の取得は外した。
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/backfill_jra_track_archive.py'
-      - '.github/workflows/manual_jra_track_archive.yml'
 
 permissions:
   contents: write

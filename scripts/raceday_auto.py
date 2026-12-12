@@ -1,41 +1,41 @@
-"""開催日の決まった作業を、手元の Mac（launchd）から時刻どおりに動かす。
+"""開催日の取得と記録の作業を、手元の Mac mini（launchd）から時刻どおりに動かす。
 
-GitHub の定時実行（schedule）は数時間遅れることがある（2026-11-14・15、11-28・29、12-06 の朝の odds-live は
-定時に動かず、手で起動した）。手元の Mac のタイマーは時刻どおりに動くので、次の作業をここから行う。
+2026-12-13 から、データの取得と記録は全部この Mac mini で行う（docs/RACEDAY_AUTO.md）。GitHub Actions から頼むと
+リーディング（騎手・調教師）の API が 403 を返し（2026-12-12）、GitHub の定時実行は数時間遅れることもあるため。
+作業の手順は、もとのワークフローを写した scripts/local_jobs.py の定義に従う。GitHub に残すのは CI と Pages だけ。
 
-- ``ensure-odds-live``：**今日を対象にして進んでいる** odds-live の実行が無ければ、workflow_dispatch で起動する。
-  実行は、始めに ``{日付}/runs/{run_id}-{attempt}.started.json`` を、観測のたびに ``odds-live: {日付} の記録
-  (run {run_id}-{attempt})`` というコミットを odds-live ブランチに残す（run_odds_live.yml）。実行は run id と
-  attempt の組で見分ける（同じ実行のやり直しを、前の attempt の印と混ぜない）。実行中（in_progress）の実行のうち、
-  今日の開始の印があり、終わりの印が無く、最後の進み（開始の印か、その実行のコミット）が PROGRESS_WINDOW 以内の
-  ものがあれば「動いている」。それ以外（待ちだけ・止まっている・前日の対象・印が無い・Git が読めない）は起動する。
-  odds-live は concurrency で1つずつ動き、どの実行も「その日の、まだ取っていない予定」を続けるだけなので、
-  重ねて起動しても取り直しにはならない（多めに起動する側に倒す）。
+- ``odds-live``：全レースのオッズ記録（もとの run_odds_live.yml）。専用の作業ツリー（コード：ODDS_CODE、記録：ODDS_DATA
+  ＝ odds-live ブランチ）と専用のロック（ODDS_LOCK）で、その日の予定が終わるまで1つの実行で取り続け、取るたびに
+  odds-live ブランチにコミット・push する。実行の始めと終わりに ``{日付}/runs/{run_id}-1.started.json``・
+  ``{run_id}-1.json`` を残す（run_id は始めた時刻 YYYYmmddHHMMSS）。すでに動いていれば何もしない。
+- ``pipeline``：予想パイプライン（もとの run_pipeline.yml）。今の時刻の分（9:47・12:47）の凍結版が対象の全レースに
+  そろっていれば何もしない（取り直しの時刻の 10:15・13:15 用）。対象は odds-live の今日の一覧から予想パイプラインと
+  同じ規則で決める。観測だけの手順が失敗したら、その書きかけを捨てて進む。公開の前に、対象の全レースがこの実行で取れ
+  （取得記録 built・失敗なし）、凍結版がこの実行の中・今以前・発走前にできたかを確かめ、足りなければ公開しない。
+  push が重なったとき、予想の生成物がほかの経路で先に変わっていたら送らない。公開できたら、続けて ``tickets`` を行う。
+  対象が分からない・手順が失敗した・公開しなかったときは終了コード 1。
 - ``tickets``：**レースごとに** main の版（SHA）を1つ取り直して作業ツリーをそこに固定し、その版だけで判定
   （凍結版・発走時刻・既存の記録）と券の計算（chat_tickets make --rev SHA）を行い、作った記録がその判定と同じ
   レース・版・凍結版・発走時刻かを照合してから、メインレースの本線の券（chat-ticket-v1）を **レースごとに** commit・push
   する。push が競合したら、固定した版から origin/main までに、そのレースの凍結版か券の記録が変わっていないかを見て、
   変わっていれば古い券を送らずにやめる（終了コード 1）。変わっていなければ載せ直して送る。
-  対象は odds-live の今日の一覧から予想パイプラインと同じ規則で決める（scripts/kick_pipeline.expected_races）。一覧が分からない・凍結版の無いレースがある・凍結版がおかしいときは
-  報告して終了コード 1。最後の記録と同じ凍結版・発走まで TICKET_MARGIN を切ったレースは作らない（正常な見送り）。
-  commit と push（やり直しを含む）の直前に時計を見直し、発走まで PUSH_MARGIN を切っていたら送らずにやめる。
-  push の後、main に入った時刻が発走前かを確かめ直す。
-- ``results``：成績集計（run_results.yml）を workflow_dispatch で起動する。
-- ``pipeline``：予想パイプライン（run_pipeline.yml と同じ手順。scripts/local_pipeline.py）を、この Mac で動かして
-  main に push する（2026-12-12 から GitHub Actions ではリーディングが 403 になるため）。今の時刻の分
-  （9:47・12:47）の凍結版が対象の全レースにそろっていれば何もしない（取り直しの時刻の 10:15・13:15 用）。
-  公開の前に、対象の全レースがこの実行で取れ（取得記録 built）、凍結版がこの実行の中（発走前）にできたかを確かめ、
-  足りなければ公開しない。観測だけの手順が失敗したら、その書きかけを捨てて進む。時刻の分の PUBLISH_DEADLINE
-  （9:47 の分は 10:45、12:47 の分は 13:45）を過ぎたら公開しない（GitHub 側の保険と重ねない）。push が重なったとき、
-  予想の生成物がほかの経路で先に変わっていたら送らない。公開できたら、続けて ``tickets`` を行う。
-  対象が分からない・手順が失敗した・公開しなかったときは終了コード 1。
+  対象は odds-live の今日の一覧から予想パイプラインと同じ規則で決める（local_jobs.expected_races）。一覧が分からない・
+  凍結版の無いレースがある・凍結版がおかしいときは報告して終了コード 1。最後の記録と同じ凍結版・発走まで TICKET_MARGIN
+  を切ったレースは作らない（正常な見送り）。commit と push（やり直しを含む）の直前に時計を見直し、発走まで PUSH_MARGIN
+  を切っていたら送らずにやめる。push の後、main に入った時刻が発走前かを確かめ直す。
+- ``late-odds``：直前の単勝オッズ観測（もとの run_late_odds.yml）。
+- ``results``：成績集計（もとの run_results.yml）。``--week`` で週を指定できる（もとの週指定の再実行）。
+  ``-- --refetch`` で取得済みのレースも取り直す。研究の手順（失敗しても進む手順）が失敗したときも終了コード 1。
+- ``manual NAME``：もとの手動のワークフロー（local_jobs.MANUAL：base-times・history-inventory・jra-track-archive・
+  pedigree-backfill・pedigree-verify・training-backfill・training-check・quality-reaudit）。``-- 引数`` で
+  モジュールに渡す引数を変える（渡さなければ、もとのワークフローの既定）。
 
 scenario-frame/v1 の記録は自動では作らない。固定の規則（rule_v1 §2.4–5）は、公式の取消・除外の確認を求め、疑わしいときは
 作らないことを求める。オッズの欠けは取消の証拠にならないので、v1 は人が取消を確かめてから作る（docs/RACEDAY_AUTO.md）。
 
-記録の作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー（WORKTREE）で行い、全部の作業を1つのロック（LOCK）で
-順番にする。履歴の浅いクローンでは作業しない。予想・正式成績・UI・事前登録した評価は変えない。
-結果は JSON で1行ずつ標準出力（launchd のログ）に書く。
+main への記録の作業は、利用者の作業ツリーを触らないよう、専用の作業ツリー（WORKTREE）で行い、1つのロック（LOCK）で
+順番にする。odds-live だけは1日じゅう動くので、別の作業ツリーとロックを使う。履歴の浅いクローンでは作業しない。
+予想の式・正式成績・UI・事前登録した評価は変えない。結果は JSON で1行ずつ標準出力（launchd のログ）に書く。
 """
 from __future__ import annotations
 
@@ -44,7 +44,6 @@ import contextlib
 import datetime
 import fcntl
 import json
-import re
 import subprocess
 import sys
 import time
@@ -52,33 +51,23 @@ from pathlib import Path
 from typing import Any, Iterator
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts import local_pipeline as lp  # noqa: E402
+from scripts import local_jobs as lj  # noqa: E402
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 REPO = Path(__file__).resolve().parents[1]
 WORKTREE = REPO.parent / "Predict-horse-race-auto"
 LOCK = REPO.parent / ".predict-horse-race-auto.lock"
-LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（最長で締め切りまで）を待てるように
+LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（ふつう10分ほど）を待てるように
+ODDS_CODE = REPO.parent / "Predict-horse-race-odds"        # odds-live のコード（始めた時の main）
+ODDS_DATA = REPO.parent / "Predict-horse-race-odds-data"   # odds-live ブランチ
+ODDS_LOCK = REPO.parent / ".predict-horse-race-odds.lock"
 PYTHON = REPO / ".venv" / "bin" / "python"
 TICKET_MARGIN = datetime.timedelta(minutes=15)
 PUSH_MARGIN = datetime.timedelta(minutes=5)
-PROGRESS_WINDOW = datetime.timedelta(minutes=90)
 PUSH_RETRIES = 3
 SNAPSHOT_DIR = "data/snapshots"
 TICKETS_DIR = "data/chat_tickets"
 NORMAL_SKIPS = {"same_freeze_already_recorded", "too_close_to_post"}
-RUN_IN_MESSAGE = re.compile(r"\(run (\d+)(?:-(\d+))?\)")
-CLOCK_SKEW = datetime.timedelta(minutes=5)
-
-
-def run_key(run_id: Any, attempt: Any = None) -> str:
-    """実行の見分け：run id と attempt の組（attempt が書かれていない古いコミットは 1）。"""
-    return f"{run_id}-{attempt or 1}"
-
-
-def key_in_message(subject: str) -> str | None:
-    m = RUN_IN_MESSAGE.search(subject)
-    return run_key(m.group(1), m.group(2)) if m else None
 
 
 def log(event: str, **fields: Any) -> None:
@@ -110,33 +99,6 @@ def today_main_races(snapshot_names: list[str], day: datetime.date) -> list[str]
     """data/snapshots/ のファイル名から、今日のメインレース（11R）の race_id。"""
     prefix = day.strftime("%Y%m%d") + "-"
     return sorted(n[:-5] for n in snapshot_names if n.startswith(prefix) and n.endswith("-11.json"))
-
-
-def odds_live_state(active_ids: list[str], started: dict[str, datetime.datetime], ended: set[str],
-                    progress: dict[str, datetime.datetime], now: datetime.datetime) -> tuple[str, dict[str, Any]]:
-    """（running か、起動すべき理由, 内訳）。
-
-    active_ids：実行中（in_progress）の実行（run_key）。started：今日の開始の印（run_key → 開始時刻）。
-    ended：今日の終わりの印。progress：今日の記録のコミットのうち、その実行のもの（run_key → 最後の時刻）。
-    今より先の時刻（時計のずれを超える）の進みは、動いている証拠にしない。
-    """
-    detail: dict[str, Any] = {}
-    for rid in active_ids:
-        if rid not in started:
-            detail[rid] = "no_start_marker_for_today"
-            continue
-        if rid in ended:
-            detail[rid] = "ended"
-            continue
-        last = max([started[rid], *([progress[rid]] if rid in progress else [])])
-        if last > now + CLOCK_SKEW:
-            detail[rid] = f"progress_in_future_{last.isoformat(timespec='minutes')}"
-            continue
-        if now - last > PROGRESS_WINDOW:
-            detail[rid] = f"stale_since_{last.isoformat(timespec='minutes')}"
-            continue
-        return "running", {rid: f"progress_at_{last.isoformat(timespec='minutes')}"}
-    return ("no_active_run" if not active_ids else "no_healthy_run_for_today"), detail
 
 
 def ticket_needed(snapshot: dict[str, Any], last_record: dict[str, Any] | None, now: datetime.datetime,
@@ -207,18 +169,19 @@ def locked() -> Iterator[None]:
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def prepare_worktree() -> tuple[Path, str]:
-    """専用の作業ツリーを、いまの origin/main に固定する。（作業ツリー, 固定した SHA）。"""
-    run(["git", "fetch", "-q", "origin", "main"])
+def prepare_worktree(path: Path | None = None, branch: str = "main") -> tuple[Path, str]:
+    """専用の作業ツリーを、いまの origin/{branch} に固定する。（作業ツリー, 固定した SHA）。"""
+    wt = path or WORKTREE
+    run(["git", "fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"])
     if run(["git", "rev-parse", "--is-shallow-repository"]).strip() != "false":
         raise RuntimeError("履歴の浅いクローン。git fetch --unshallow origin を先に実行する")
-    sha = run(["git", "rev-parse", "origin/main"]).strip()
-    if not WORKTREE.exists():
-        run(["git", "worktree", "add", "-q", "--detach", str(WORKTREE), sha])
-    run(["git", "rebase", "--abort"], cwd=WORKTREE, check=False)
-    run(["git", "checkout", "-q", "--detach", "-f", sha], cwd=WORKTREE)
-    run(["git", "clean", "-fdq", "data/chat_tickets"], cwd=WORKTREE, check=False)
-    return WORKTREE, sha
+    sha = run(["git", "rev-parse", f"origin/{branch}"]).strip()
+    if not wt.exists():
+        run(["git", "worktree", "add", "-q", "--detach", str(wt), sha])
+    run(["git", "rebase", "--abort"], cwd=wt, check=False)
+    run(["git", "checkout", "-q", "--detach", "-f", sha], cwd=wt)
+    run(["git", "clean", "-fdq", "data/chat_tickets"], cwd=wt, check=False)
+    return wt, sha
 
 
 def expected_today(wt: Path, day: datetime.date) -> list[str] | None:
@@ -226,8 +189,6 @@ def expected_today(wt: Path, day: datetime.date) -> list[str] | None:
 
     main は動かさない（odds-live だけ取りに行く）。規則（config/scraper.json の main_race）は固定した版のもの。
     """
-    sys.path.insert(0, str(REPO))
-    from scripts import kick_pipeline   # noqa: PLC0415
     run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], check=False)
     names = sorted(n for n in run(["git", "ls-tree", "--name-only", "origin/odds-live",
                                    f"{day.strftime('%Y%m%d')}/races/"], check=False).split() if n.endswith(".json"))
@@ -238,7 +199,7 @@ def expected_today(wt: Path, day: datetime.date) -> list[str] | None:
         main_race = json.loads((wt / "config" / "scraper.json").read_text(encoding="utf-8"))["main_race"]
     except (RuntimeError, json.JSONDecodeError, KeyError):
         return None
-    return kick_pipeline.expected_races(race_list, main_race)
+    return lj.expected_races(race_list, main_race)
 
 
 def race_snapshot(wt: Path, rid: str) -> dict[str, Any]:
@@ -291,41 +252,6 @@ def make_ticket(wt: Path, race_id: str, sha: str) -> str:
 
 # ------------------------------------------------------------------ 作業
 
-def cmd_ensure_odds_live() -> int:
-    now = now_jst()
-    day = now.strftime("%Y%m%d")
-    runs = json.loads(run(["gh", "run", "list", "--workflow", "run_odds_live.yml", "--limit", "15",
-                           "--json", "databaseId,attempt,createdAt,status,event"]))
-    active = [run_key(r["databaseId"], r.get("attempt")) for r in runs if r.get("status") == "in_progress"]
-    git_ok = subprocess.run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"],
-                            cwd=REPO, capture_output=True).returncode == 0
-    started: dict[str, datetime.datetime] = {}
-    ended: set[str] = set()
-    progress: dict[str, datetime.datetime] = {}
-    if git_ok:
-        for name in run(["git", "ls-tree", "--name-only", "origin/odds-live", f"{day}/runs/"], check=False).split():
-            base = Path(name).name
-            rid = base.split(".")[0]                      # {run_id}-{attempt}
-            if base.endswith(".started.json"):
-                body = json.loads(run(["git", "show", f"origin/odds-live:{name}"], check=False) or "{}")
-                if (t := _dt(body.get("started_at"))) is not None:
-                    started[rid] = t
-            elif base.endswith(".json"):
-                ended.add(rid)
-        for line in run(["git", "log", "-50", "--format=%cI%x09%s", "origin/odds-live", "--", f"{day}/"],
-                        check=False).splitlines():
-            stamp, _, subject = line.partition("\t")
-            if (key := key_in_message(subject)) and (t := _dt(stamp)) is not None:
-                progress[key] = max(t, progress.get(key, t))
-    state, detail = ("unknown_git_unreadable", {}) if not git_ok else \
-        odds_live_state(active, started, ended, progress, now)
-    log("odds_live_state", state=state, detail=detail, active=active)
-    if state != "running":
-        run(["gh", "workflow", "run", "run_odds_live.yml", "--ref", "main", "-f", f"date={now.date().isoformat()}"])
-        log("odds_live_dispatched", date=now.date().isoformat(), reason=state)
-    return 0
-
-
 def cmd_tickets() -> int:
     wt, sha = prepare_worktree()
     now = now_jst()
@@ -377,67 +303,186 @@ def cmd_tickets() -> int:
     return rc
 
 
-def cmd_results() -> int:
-    run(["gh", "workflow", "run", "run_results.yml", "--ref", "main"])
-    log("results_dispatched")
-    return 0
+def _clean(wt: Path, paths: tuple[str, ...]) -> None:
+    """前の失敗の書きかけを残さない（tracked は prepare_worktree の checkout -f で戻っている）。失敗なら止める。"""
+    run(["git", "clean", "-fdq", "--", *paths], cwd=wt)
 
 
 def cmd_pipeline() -> int:
     now = now_jst()
-    slot = lp.current_slot(now)
+    slot = lj.current_slot(now)
     if slot is None:
         log("pipeline_skip", reason="before_first_slot")
         return 0
-    deadline = slot + lp.PUBLISH_DEADLINE
-    if now >= deadline:
-        log("pipeline_skip", reason="past_publish_deadline", slot=slot.isoformat())
-        return 0
     wt, sha = prepare_worktree()
-    run(["git", "clean", "-fdq", "--", *lp.COMMIT_PATHS], cwd=wt)   # 前の失敗の書きかけを残さない（失敗なら止める）
+    _clean(wt, lj.PIPELINE.paths)
     targets = expected_today(wt, now.date())
-    missing = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot - lp.FRESH_MARGIN, now)
+    missing = lj.missing_races(targets, lj.read_snapshots(wt, targets), slot - lj.FRESH_MARGIN, now)
     if missing == []:
         log("pipeline_skip", reason="already_done", slot=slot.isoformat(), targets=targets, main=sha)
         return 0
-    week, dates = lp.target(now)
+    week, dates = lj.target(now)
     started = now_jst().replace(microsecond=0)
+    ctx = {"week": week, "dates": dates, "date": dates[0]}
     log("pipeline_start", slot=slot.isoformat(), week=week, dates=dates, targets=targets, missing=missing, main=sha)
-    ok, results = lp.run_steps(wt, PYTHON, week, dates, log, deadline=deadline, now_fn=now_jst)
+    ok, results = lj.run_job(lj.PIPELINE, wt, PYTHON, ctx, log)
     if not ok:
         log("pipeline_failed", week=week, failed=results[-1]["step"])
         return 1
-    raw = lp.read_raw(wt, week)
-    checked = lp.publish_targets(targets, raw, started)
-    problems = lp.publish_problems(targets, raw, lp.read_snapshots(wt, checked), started, now_jst())
+    raw = lj.read_raw(wt, week)
+    checked = lj.publish_targets(targets, raw, started)
+    problems = lj.publish_problems(targets, raw, lj.read_snapshots(wt, checked), started, now_jst())
     if problems:
         log("pipeline_not_published", week=week, targets=targets, problems=problems)
         return 1
-    commit = lp.commit_and_push(wt, week, sha, deadline, run, log, now_fn=now_jst)
-    warned = [r["step"] for r in results if r["rc"] != 0]
+    guard = (sha, tuple(lj.fill(p, ctx) for p in lj.PIPELINE_PUBLISHED))
+    commit = lj.commit_and_push(wt, lj.PIPELINE_COMMIT.paths, lj.fill(lj.PIPELINE_COMMIT.message, ctx), log=log,
+                                guard=guard)
     leading = ((raw or {}).get("collection_report") or {}).get("leading") or {}
-    log("pipeline_done", week=week, commit=commit, targets=checked, keep_going_failed=warned,
+    log("pipeline_done", week=week, commit=commit, targets=checked, failed_steps=_failed(results),
         leading_entries=leading.get("entries"))
     if commit is None:
         return 0 if targets is not None else 1
-    # 公開できたら、そのまま券を作る（10:05・13:05 の tickets を待たない。再試行で作れたときも拾える）
+    # 公開できたら、そのまま券を作る（10:05・13:05 の tickets を待たない。取り直しで作れたときも拾える）
     rc = cmd_tickets()
     return rc or (0 if targets is not None else 1)    # 対象が分からなかったときは失敗として残す
 
 
-COMMANDS = {"ensure-odds-live": cmd_ensure_odds_live, "tickets": cmd_tickets, "results": cmd_results,
-            "pipeline": cmd_pipeline}
+def _failed(results: list[dict[str, Any]]) -> list[str]:
+    return [r["step"] for r in results if r.get("rc") not in (0, None)]
+
+
+def _run_main_job(job: lj.Job, ctx: dict[str, Any], stream: bool = False) -> int:
+    """main に記録する作業を、専用の作業ツリーで動かす。止める失敗が無く、どの手順も失敗しなければ 0。"""
+    wt, sha = prepare_worktree()
+    _clean(wt, job.paths)
+    log("job_start", job=job.name, main=sha, **{k: v for k, v in ctx.items() if v})
+    ok, results = lj.run_job(job, wt, PYTHON, ctx, log, stream=stream)
+    failed = _failed(results)
+    log("job_done" if ok else "job_failed", job=job.name, failed_steps=failed)
+    return 0 if ok and not failed else 1
+
+
+def cmd_late_odds() -> int:
+    week, dates = lj.target(now_jst())
+    return _run_main_job(lj.LATE_ODDS, {"week": week, "date": dates[0]})
+
+
+def cmd_results(week: str | None = None, args: list[str] | None = None) -> int:
+    return _run_main_job(lj.RESULTS, {"week": week or lj.target(now_jst())[0], "args": list(args or [])})
+
+
+def cmd_manual(name: str, week: str | None = None, args: list[str] | None = None) -> int:
+    job = lj.MANUAL[name]
+    if name in lj.MANUAL_NEEDS_WEEK and not week:
+        raise RuntimeError(f"{name} には --week が要る")
+    ctx = {"week": week or "", "args": list(args) if args else list(job.default_args)}
+    return _run_main_job(job, ctx, stream=True)
+
+
+# ------------------------------------------------------------------ odds-live
+
+def cmd_odds_live(date: str | None = None) -> int:
+    """その日の odds-live を、予定が終わるまで取り続ける。すでに動いていれば何もしない（ODDS_LOCK）。"""
+    ODDS_LOCK.parent.mkdir(parents=True, exist_ok=True)
+    with ODDS_LOCK.open("w") as f:
+        try:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            log("odds_live_running")
+            return 0
+        try:
+            return _odds_live(date or now_jst().date().isoformat())
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def _utc(t: datetime.datetime) -> str:
+    return t.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def odds_live_test(code: Path) -> None:
+    run([str(PYTHON), "-m", *lj.ODDS_LIVE_TEST], cwd=code)
+
+
+def odds_live_capture(code: Path, day: str, data: Path, deadline: str) -> int:
+    """1回の取得（scraper/capture_odds_live.py）。出力は launchd のログにそのまま流す。"""
+    return subprocess.run([str(PYTHON), "-m", "scraper.capture_odds_live", "--date", day, "--out", str(data),
+                           "--deadline", deadline], cwd=code).returncode
+
+
+def _odds_live(day: str) -> int:
+    code, code_sha = prepare_worktree(ODDS_CODE)
+    data, _ = prepare_worktree(ODDS_DATA, branch="odds-live")
+    run(["git", "clean", "-fdq"], cwd=data)
+    odds_live_test(code)
+    started = now_jst()
+    key = f"{started.strftime('%Y%m%d%H%M%S')}-1"
+    runs = data / day.replace("-", "") / "runs"
+    runs.mkdir(parents=True, exist_ok=True)
+    marker = {"run_id": key[:-2], "run_attempt": "1", "event": "launchd", "started_at": _utc(started)}
+    (runs / f"{key}.started.json").write_text(json.dumps(marker) + "\n", encoding="utf-8")
+    log("odds_live_start", date=day, run=key, main=code_sha)
+    odds_commit_push(data, day, key)
+    while True:
+        rc = odds_live_capture(code, day, data, _utc(now_jst() + lj.ODDS_LIVE_DEADLINE))
+        odds_commit_push(data, day, key)
+        if rc not in (lj.EXIT_MORE, lj.EXIT_TIMEOUT):   # 0＝まだある、4＝区切り（この実行の中で続ける）
+            break
+    ended = {**marker, "ended_at": _utc(now_jst()), "exit_code": rc}
+    (runs / f"{key}.json").write_text(json.dumps(ended) + "\n", encoding="utf-8")
+    odds_commit_push(data, day, key)
+    log("odds_live_done", date=day, run=key, exit_code=rc)
+    return 0 if rc == lj.EXIT_DONE else 1
+
+
+def odds_commit_push(data: Path, day: str, key: str) -> None:
+    """odds-live ブランチに、取ったものをコミットして push する。重なったら載せ直して送り直す。"""
+    if not run(["git", "status", "--porcelain"], cwd=data).strip():
+        return
+    run(["git", "add", "-A"], cwd=data)
+    run(["git", "commit", "-q", "-m", f"odds-live: {day} の記録 (run {key})"], cwd=data)
+    for attempt in range(4):
+        out = subprocess.run(["git", "push", "-q", "origin", "HEAD:refs/heads/odds-live"], cwd=data,
+                             capture_output=True, text=True, timeout=120)
+        if out.returncode == 0:
+            return
+        log("push_retry", what="odds-live", attempt=attempt + 1)
+        time.sleep((attempt + 1) * 5)
+        run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], cwd=data)
+        if subprocess.run(["git", "rebase", "-q", "origin/odds-live"], cwd=data, capture_output=True).returncode:
+            run(["git", "rebase", "--abort"], cwd=data, check=False)
+            raise RuntimeError("odds-live の記録を載せ直せない")
+    raise RuntimeError("odds-live への push に失敗した")
+
+
+COMMANDS = {"pipeline": cmd_pipeline, "tickets": cmd_tickets, "late-odds": cmd_late_odds, "results": cmd_results,
+            "manual": cmd_manual, "odds-live": cmd_odds_live}
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="開催日の決まった作業（手元の Mac の launchd から）")
+    p = argparse.ArgumentParser(description="取得と記録の作業（手元の Mac mini の launchd から・手で）",
+                                epilog="-- のあとはモジュールに渡す引数（例：results -- --refetch）")
     p.add_argument("command", choices=sorted(COMMANDS))
-    args = p.parse_args(argv)
+    p.add_argument("name", nargs="?", choices=sorted(lj.MANUAL), help="manual のときの作業の名前")
+    p.add_argument("--week", help="results・manual の週（例 2026-W50）")
+    p.add_argument("--date", help="odds-live の対象日（YYYY-MM-DD。祝日の開催など）")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    extra = argv[argv.index("--") + 1:] if "--" in argv else []      # -- のあと：モジュールに渡す引数
+    a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
+    if (a.command == "manual") != (a.name is not None):
+        p.error("manual のときだけ、作業の名前を書く")
     try:
+        if a.command == "odds-live":
+            return cmd_odds_live(a.date)        # 1日じゅう動くので、ほかの作業とは別のロック
         with locked():
-            return COMMANDS[args.command]()
+            if a.command == "manual":
+                return cmd_manual(a.name, a.week, extra)
+            if a.command == "results":
+                return cmd_results(a.week, extra)
+            return COMMANDS[a.command]()
     except Exception as exc:  # noqa: BLE001 — launchd のログに残して失敗で終わる
-        log("failed", command=args.command, error=str(exc)[-500:])
+        log("failed", command=a.command, error=str(exc)[-500:])
         return 1
 
 

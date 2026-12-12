@@ -7,6 +7,7 @@
 
 登録先は ~/Library/LaunchAgents/com.weekend3cards.raceday.*.plist。ログは ~/Library/Logs/weekend3cards/。
 時刻は Mac の時計（日本時間）で、土曜・日曜だけ動く。月曜の祝日開催は登録しない（その日は手で動かす）。
+status は、ジョブごとに読み込まれているか・動いているか・最後の終了コードを出す。
 """
 from __future__ import annotations
 
@@ -23,12 +24,14 @@ LOGS = Path.home() / "Library" / "Logs" / "weekend3cards"
 PREFIX = "com.weekend3cards.raceday"
 WEEKDAYS = (6, 0)   # launchd の曜日：0 と 7 が日曜、6 が土曜
 JOBS = {
-    # 名前: (コマンド, [(時, 分), ...])
-    "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
-    "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
-    "results": ("results", [(17, 0)]),
-    # 予想の生成（run_pipeline.yml の代わり）。10:15・13:15 は、その時刻の分がそろっていなければ作り直す
+    # 名前: (コマンド, [(時, 分), ...])。時刻はもとのワークフローの定時（GitHub の遅れが無い場合の時刻）
+    # odds-live は1つの実行で1日じゅう取り続ける。後の時刻は、止まっていたときのつなぎ直し（動いていれば何もしない）
+    "odds-live": ("odds-live", [(6, 40), (8, 10), (9, 40), (11, 10), (12, 40), (14, 10), (15, 40), (17, 10)]),
+    # 予想。10:15・13:15 は、その時刻の分がそろっていなければ作り直す
     "pipeline": ("pipeline", [(9, 47), (10, 15), (12, 47), (13, 15)]),
+    "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
+    "late-odds": ("late-odds", [(10, 15), (10, 35), (10, 55), (15, 10)]),
+    "results": ("results", [(17, 0), (19, 17)]),
 }
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 
@@ -86,12 +89,27 @@ def uninstall() -> int:
     return 0
 
 
+def list_state(listed: str) -> dict[str, tuple[str, str]]:
+    """launchctl list の出力から（ラベル → (PID, 最後の終了コード)）。"""
+    out = {}
+    for line in listed.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3:
+            out[parts[2]] = (parts[0], parts[1])
+    return out
+
+
 def status() -> int:
-    listed = _launchctl("list").stdout
+    state = list_state(_launchctl("list").stdout)
     for name in JOBS:
         label = f"{PREFIX}.{name}"
-        print(f"{name}: {'loaded' if label in listed else 'not loaded'}  log={LOGS / (name + '.log')}")
-    return 0 if all(f"{PREFIX}.{n}" in listed for n in JOBS) else 1
+        if label not in state:
+            print(f"{name}: not loaded  log={LOGS / (name + '.log')}")
+            continue
+        pid, last = state[label]
+        running = f"running (pid {pid})" if pid != "-" else "idle"
+        print(f"{name}: loaded  {running}  last_exit={last}  log={LOGS / (name + '.log')}")
+    return 0 if all(f"{PREFIX}.{n}" in state for n in JOBS) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

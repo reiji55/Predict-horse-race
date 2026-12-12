@@ -5,9 +5,9 @@ name: 週末3CARDS 成績集計
 # 予想だけ回して成績集計を回さないと、いつまで経っても振り返りの材料が揃わない。
 
 on:
-  # 土日の夜に自動実行。GitHub Actionsの毎時0分付近の混雑を避け、10:17 UTC = 19:17 JSTに実行。
-  schedule:
-    - cron: '17 10 * * 6,0'
+  # 2026-12-13 から、取得と記録は手元の Mac mini（launchd）で行う（scripts/raceday_auto.py・scripts/local_jobs.py・
+  # docs/RACEDAY_AUTO.md）。GitHub Actions からはリーディングの API が 403 になり（2026-12-12）、定時実行も遅れるため。
+  # 定時（schedule）は外した。このワークフローは、Mac mini が使えないときに手で動かす非常用（workflow_dispatch）。
   workflow_dispatch:
     inputs:
       week_id:

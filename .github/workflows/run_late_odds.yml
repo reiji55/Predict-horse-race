@@ -13,11 +13,9 @@ name: 直前単勝オッズ観測
 #     01:15 / 01:35 / 01:55 UTC … 遅延4〜5時間なら 14:30〜15:50 JST 前後に着地
 #     06:10 UTC（15:10 JST）     … 遅延が小さい日の直前枠
 on:
-  schedule:
-    - cron: '15 1 * * 6,0'
-    - cron: '35 1 * * 6,0'
-    - cron: '55 1 * * 6,0'
-    - cron: '10 6 * * 6,0'
+  # 2026-12-13 から、取得と記録は手元の Mac mini（launchd）で行う（scripts/raceday_auto.py・scripts/local_jobs.py・
+  # docs/RACEDAY_AUTO.md）。GitHub Actions からはリーディングの API が 403 になり（2026-12-12）、定時実行も遅れるため。
+  # 定時（schedule）は外した。このワークフローは、Mac mini が使えないときに手で動かす非常用（workflow_dispatch）。
   workflow_dispatch:
     inputs:
       week_id:
