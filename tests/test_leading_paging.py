@@ -236,7 +236,8 @@ def _row_without_ref(rank: int, href: str) -> str:
                                   "/jockey/detail/?next=/jockey/99999/",              # クエリの中は見ない
                                   "/jockey/99999-invalid/",                           # ID の後ろに続き
                                   "/jockey/00020/extra/",
-                                  "/horse/jockey/00020/"])
+                                  "/horse/jockey/00020/",
+                                  "https://[broken/jockey/00020/"])                   # urlsplit が ValueError
 def test_ranked_row_with_broken_link_is_partial(href):
     html = "\n".join(_row(r) for r in range(1, 20)) + _row_without_ref(20, href)
     seen = leading_api._read_page(html, 1, "2026", "jockey")
@@ -347,6 +348,21 @@ def test_request_budget_is_respected_and_reported(source):
     assert len(fake.calls) == 3
     assert not report["complete"] and report["stopped"] == "request_limit"
     assert len(stats) == report["rows"] > 0
+
+
+def test_a_full_page_beyond_the_confirmed_total_is_a_conflict(source):
+    """100件の形の2ページ目が 101〜184位 → 101〜200位 → 101〜184位 と変わった。complete にせず、理由も合わせる。"""
+    fake = FakeSource(184, modes=[100] * 20)
+    original = fake.__call__
+
+    def wobble(*args, **kwargs):
+        n = len(fake.calls)
+        fake.order = list(range(1, 201)) if n == 2 else list(range(1, 185))
+        return original(*args, **kwargs)
+    source(wobble)
+    stats, report = _fetch()
+    assert report["rank_conflicts"] >= 1 and not report["complete"]
+    assert report["stopped"] != "complete"
 
 
 def test_completed_on_the_last_allowed_request(source):

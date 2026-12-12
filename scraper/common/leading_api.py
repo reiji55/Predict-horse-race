@@ -266,7 +266,10 @@ def _rank_of(item: Any) -> int | None:
 
 def _person_ref(href: str, category: str | None) -> str | None:
     """リンクの人のID。category（jockey／trainer）を渡せば、その種類のページへのリンクだけを認める。"""
-    path = urlsplit(href.strip()).path
+    try:
+        path = urlsplit(href.strip()).path
+    except ValueError:                    # ホスト部が壊れたリンクなど。人のページとはみなさない（行は partial に回る）
+        return None
     for cat in ((category,) if category else ("jockey", "trainer")):
         m = _PERSON_PATH_RE[cat].fullmatch(path)
         if m:
@@ -539,12 +542,16 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             rank_to_ref[rank] = ref
             ref_to_rank[ref] = rank
             merged[ref] = record
+        last = max(rank for rank, _, _ in seen["rows"])
         if seen["kind"] == PAGE_OK and seen["short"]:
-            last = max(rank for rank, _, _ in seen["rows"])
             if short_totals and last != short_totals[-1]:
                 conflicts.append({"total": last, "was_total": short_totals[-1]})
                 short_totals = []                 # 人数が変わった：根拠を数え直す
             short_totals.append(last)
+        elif short_totals and last > short_totals[-1]:
+            # 確かめた人数より後ろの順位が見えた（人数が増えた）。食い違いとして記録し、根拠を数え直す
+            conflicts.append({"total_exceeded": last, "was_total": short_totals[-1]})
+            short_totals = []
         ranks = [rank for rank, _, _ in seen["rows"]]
         logger.info("%s リーディング page=%d: %d〜%d位（%d件・うち新規 %d件・累計 %d件）%s",
                     category, page, min(ranks), max(ranks), len(ranks), new, len(rank_to_ref),
