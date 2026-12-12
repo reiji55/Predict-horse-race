@@ -333,12 +333,6 @@ def _person_items(soup: Any) -> list[Any]:
             or item.select_one('[class*="ContentsBoxRanking_Num"]') is not None]
 
 
-def max_person_rank(html: str) -> int | None:
-    """断片の人の行（解析できなかった行も含む）から読める順位の最大。人数の照合に使う。"""
-    ranks = [r for r in map(_rank_of, _person_items(BeautifulSoup(unwrap_response(html), "lxml"))) if r is not None]
-    return max(ranks) if ranks else None
-
-
 def count_person_rows(html: str) -> int:
     """断片の中の「人の行」の数。解析できた行数と比べて、読めなかった行を見つける。
 
@@ -510,7 +504,10 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 page = pages[0]
                 end_tries += 1
         else:
-            for r in missing:
+            # 人数が未確定の間は、見えた順位の次（missing の最後）を先に試す。読めない行のページを取り直し続けて、
+            # その先の正常なページを一度も頼まずに回数を使い切ることを防ぐ
+            order = [missing[-1], *missing[:-1]] if total is None and missing else missing
+            for r in order:
                 open_pages = [p for p in _in_preferred_form(_pages_for(r), prefer_large)
                               if tries.get(p, 0) < max_tries_per_page]
                 if open_pages:

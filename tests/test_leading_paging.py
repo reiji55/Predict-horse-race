@@ -411,6 +411,16 @@ def test_a_page_with_no_parsable_rows_does_not_hide_later_pages(source):
     assert report["missing_ranks"] == [[21, 40]]
 
 
+def test_large_form_unreadable_middle_page_does_not_hide_the_last_page(source):
+    """100件の形で、233人のうち101〜200位の成績だけいつも読めない。201〜233位は取りに行く。"""
+    def row(rank, ref):
+        return _row(rank, ref, wins=not 101 <= rank <= 200)
+    source(FakeSource(233, modes=[100] * 200, row=row))
+    stats, report = _fetch()
+    assert not report["complete"] and len(stats) == 133 and report["total"] == 233
+    assert report["missing_ranks"] == [[101, 200]]
+
+
 def test_a_short_page_below_ranks_already_seen_is_a_conflict(source):
     """1〜100位を取った後に、20件の形で 21〜38位が最終ページとして2回返った。complete にせず、理由も合わせる。"""
     fake = FakeSource(184)
