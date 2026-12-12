@@ -27,6 +27,8 @@ JOBS = {
     "odds-live": ("ensure-odds-live", [(8, 30), (9, 20), (10, 0)]),
     "tickets": ("tickets", [(10, 5), (13, 5), (14, 40)]),
     "results": ("results", [(17, 0)]),
+    # 予想の生成（run_pipeline.yml の代わり）。10:15・13:15 は、その時刻の分がそろっていなければ作り直す
+    "pipeline": ("pipeline", [(9, 47), (10, 15), (12, 47), (13, 15)]),
 }
 PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 

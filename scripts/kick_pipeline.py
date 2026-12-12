@@ -38,9 +38,11 @@ from pathlib import Path
 from typing import Any, Callable
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
-TARGETS = ("09:50", "12:50")
+# 予想は手元の Mac mini で 9:47・12:47 に作り、10:15・13:15 に作り直す（scripts/local_pipeline.py）。
+# ここ（GitHub Actions の run_pipeline.yml を起動する）は、Mac mini が2回とも作れなかったときの遅めの保険
+TARGETS = ("10:25", "13:25")
 CUTOFF = "14:45"
-DONE_WINDOW = datetime.timedelta(minutes=20)
+DONE_WINDOW = datetime.timedelta(minutes=45)   # 9:47・12:47 に Mac mini で凍結した版を数える
 POLL = datetime.timedelta(minutes=3)
 KICK_GRACE = datetime.timedelta(minutes=5)   # 起動した直後は gh run list に出ないことがあるので、この間は動いているとみなす
 MAX_KICKS = 3

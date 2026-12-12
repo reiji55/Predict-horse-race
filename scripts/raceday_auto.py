@@ -21,6 +21,10 @@ GitHub の定時実行（schedule）は数時間遅れることがある（2026-
   commit と push（やり直しを含む）の直前に時計を見直し、発走まで PUSH_MARGIN を切っていたら送らずにやめる。
   push の後、main に入った時刻が発走前かを確かめ直す。
 - ``results``：成績集計（run_results.yml）を workflow_dispatch で起動する。
+- ``pipeline``：予想パイプライン（run_pipeline.yml と同じ手順。scripts/local_pipeline.py）を、この Mac で動かして
+  main に push する（2026-12-12 から GitHub Actions ではリーディングが 403 になるため）。今の時刻の分
+  （9:47・12:47）の凍結版が対象の全レースにそろっていれば何もしない（取り直しの時刻の 10:15・13:15 用）。
+  対象が分からない・手順が失敗した・終わってもそろわないときは終了コード 1。
 
 scenario-frame/v1 の記録は自動では作らない。固定の規則（rule_v1 §2.4–5）は、公式の取消・除外の確認を求め、疑わしいときは
 作らないことを求める。オッズの欠けは取消の証拠にならないので、v1 は人が取消を確かめてから作る（docs/RACEDAY_AUTO.md）。
@@ -42,6 +46,9 @@ import sys
 import time
 from pathlib import Path
 from typing import Any, Iterator
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts import local_pipeline as lp  # noqa: E402
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
 REPO = Path(__file__).resolve().parents[1]
@@ -372,7 +379,34 @@ def cmd_results() -> int:
     return 0
 
 
-COMMANDS = {"ensure-odds-live": cmd_ensure_odds_live, "tickets": cmd_tickets, "results": cmd_results}
+def cmd_pipeline() -> int:
+    now = now_jst()
+    slot = lp.current_slot(now)
+    if slot is None:
+        log("pipeline_skip", reason="before_first_slot")
+        return 0
+    wt, sha = prepare_worktree()
+    run(["git", "clean", "-fdq", "raw", "data"], cwd=wt, check=False)   # 前の失敗の書きかけを残さない
+    targets = expected_today(wt, now.date())
+    missing = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot)
+    if missing == []:
+        log("pipeline_skip", reason="already_done", slot=slot.isoformat(), targets=targets, main=sha)
+        return 0
+    week, dates = lp.target(now)
+    log("pipeline_start", slot=slot.isoformat(), week=week, dates=dates, targets=targets, missing=missing, main=sha)
+    ok, results = lp.run_steps(wt, PYTHON, week, dates, log)
+    if not ok:
+        log("pipeline_failed", week=week, failed=results[-1]["step"])
+        return 1
+    commit = lp.commit_and_push(wt, week, run, log)
+    after = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot)
+    warned = [r["step"] for r in results if r["rc"] != 0]
+    log("pipeline_done", week=week, commit=commit, targets=targets, missing=after, keep_going_failed=warned)
+    return 0 if after == [] else 1     # 対象が分からない（None）・そろわないは失敗として残す
+
+
+COMMANDS = {"ensure-odds-live": cmd_ensure_odds_live, "tickets": cmd_tickets, "results": cmd_results,
+            "pipeline": cmd_pipeline}
 
 
 def main(argv: list[str] | None = None) -> int:
