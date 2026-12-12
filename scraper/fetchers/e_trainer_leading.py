@@ -22,12 +22,14 @@ from scraper.common import leading_api
 CATEGORY = "trainer"
 
 
-def fetch_trainer_leading(period: str = "2026") -> dict[str, dict[str, Any]]:
+def fetch_trainer_leading(period: str = "2026", *, deadline: float | None = None,
+                          report: dict[str, Any] | None = None) -> dict[str, dict[str, Any]]:
     """
     調教師リーディング（全厩舎分・全体成績）を一括取得する。
 
     period: 集計期間（年）
+    deadline / report: leading_api.fetch_leading にそのまま渡す（時間の締切と、取得の様子の記録）
     戻り値: {trainer_ref: trainer_stats(dict)} のマップ
             trainer_stats は 取得項目仕様§2.6 の型（scope="overall"）
     """
-    return leading_api.fetch_leading(CATEGORY, period)
+    return leading_api.fetch_leading(CATEGORY, period, deadline=deadline, report=report)

@@ -128,7 +128,7 @@ def test_build_week_records_collection_completeness():
     original = (
         build_raw.a_race_list.fetch_race_list,
         build_raw.build_race,
-        build_raw.fetch_leading_stats,
+        build_raw.fetch_leading_source,
         build_raw.OUTPUT_DIR,
     )
 
@@ -147,7 +147,7 @@ def test_build_week_records_collection_completeness():
     with tempfile.TemporaryDirectory() as tmp:
         build_raw.a_race_list.fetch_race_list = lambda _date: entries
         build_raw.build_race = fake_build_race
-        build_raw.fetch_leading_stats = lambda venues, period: ({}, {})
+        build_raw.fetch_leading_source = lambda kind, period, deadline=None: ({}, {"complete": False})
         build_raw.OUTPUT_DIR = Path(tmp)
         sleep = build_raw.LEADING_RETRY_SLEEP
         build_raw.LEADING_RETRY_SLEEP = 0
@@ -158,7 +158,7 @@ def test_build_week_records_collection_completeness():
             (
                 build_raw.a_race_list.fetch_race_list,
                 build_raw.build_race,
-                build_raw.fetch_leading_stats,
+                build_raw.fetch_leading_source,
                 build_raw.OUTPUT_DIR,
             ) = original
 
@@ -304,7 +304,7 @@ def test_past5_results_feed_the_week_cache():
 # --- D・E が取れなくても止まらないこと ---------------------------------
 
 def test_leading_stats_tolerate_fetch_failure():
-    """リーディングの取得に失敗しても例外を投げず、空マップで続行すること。"""
+    """リーディングの取得に失敗しても例外を投げず、空の表と「揃っていない」記録で続行すること。"""
     from scraper.fetchers import d_jockey_leading, e_trainer_leading
     original = (d_jockey_leading.fetch_jockey_leading, e_trainer_leading.fetch_trainer_leading)
 
@@ -314,29 +314,30 @@ def test_leading_stats_tolerate_fetch_failure():
     d_jockey_leading.fetch_jockey_leading = _boom
     e_trainer_leading.fetch_trainer_leading = _boom
     try:
-        jockey_stats, trainer_stats = build_raw.fetch_leading_stats(["小倉", "福島"], "2026")
-        assert jockey_stats == {} and trainer_stats == {}
+        for kind in build_raw.LEADING_SOURCES:
+            rows, report = build_raw.fetch_leading_source(kind, "2026")
+            assert rows == {} and report["complete"] is False
     finally:
         d_jockey_leading.fetch_jockey_leading, e_trainer_leading.fetch_trainer_leading = original
     print("test_leading_stats_tolerate_fetch_failure: OK")
 
 
-def test_leading_stats_spread_overall_to_all_venues():
-    """場別リーディングは存在しないので、全場に同じ全国成績が入ること（OPEN_QUESTIONS B-3）。"""
+def test_leading_source_passes_the_deadline_and_report_through():
     from scraper.fetchers import d_jockey_leading, e_trainer_leading
     original = (d_jockey_leading.fetch_jockey_leading, e_trainer_leading.fetch_trainer_leading)
+    seen = []
 
-    overall = {"05339": {"scope": "overall", "period": "2026", "starts": 372,
-                         "wins": 103, "seconds": 63, "thirds": None}}
-    d_jockey_leading.fetch_jockey_leading = lambda *a, **k: overall
-    e_trainer_leading.fetch_trainer_leading = lambda *a, **k: {}
+    def fake(*, period, deadline, report):
+        seen.append((period, deadline))
+        report.update({"complete": True, "total": 1})
+        return {"05339": {"wins": 1}}
+
+    d_jockey_leading.fetch_jockey_leading = e_trainer_leading.fetch_trainer_leading = fake
     try:
-        jockey_stats, _ = build_raw.fetch_leading_stats(["小倉", "福島"], "2026")
-        assert set(jockey_stats) == {"小倉", "福島"}
-        assert jockey_stats["小倉"] is jockey_stats["福島"] is overall
+        rows, report = build_raw.fetch_leading_source("jockey", "2026", deadline=123.0)
     finally:
         d_jockey_leading.fetch_jockey_leading, e_trainer_leading.fetch_trainer_leading = original
-    print("test_leading_stats_spread_overall_to_all_venues: OK")
+    assert seen == [("2026", 123.0)] and report == {"complete": True, "total": 1} and len(rows) == 1
 
 
 def test_attach_stats_matches_by_ref():
@@ -359,51 +360,144 @@ def test_attach_stats_matches_by_ref():
     print("test_attach_stats_matches_by_ref: OK")
 
 
-# --- リーディングが途中で切れたときの取り直しと、前の実行からの補い（2026-11-07 の件） ---------
+# --- リーディングの取り直し・時間の上限・前の実行からの補い（2026-11-07 の件と PR #63） ---------
 
 def _rows(prefix: str, n: int, period: str = "2026") -> dict:
     return {f"{prefix}{i:03d}": {"scope": "overall", "period": period, "starts": 100, "wins": n - i,
                                   "seconds": 5, "thirds": None} for i in range(n)}
 
 
-def test_complete_leading_stats_retries_until_enough_and_merges():
-    calls = []
-    answers = [({"小倉": _rows("j", 20)}, _rows("t", 20)),            # 1回目：途中で切れた
-               ({"小倉": _rows("j", 40)}, _rows("t", 221))]           # 2回目：そろった
-    original, sleep = build_raw.fetch_leading_stats, build_raw.LEADING_RETRY_SLEEP
-    build_raw.fetch_leading_stats = lambda venues, period: (calls.append(1), answers[len(calls) - 1])[1]
-    build_raw.LEADING_RETRY_SLEEP = 0
-    try:
+class _FakeLeading:
+    """build_raw.fetch_leading_source の代わり。表ごとに (rows, report) を順に返し、呼ばれた順を残す。"""
+
+    def __init__(self, answers: dict, clock: dict | None = None, cost: float = 0.0) -> None:
+        self.answers = {kind: list(seq) for kind, seq in answers.items()}
+        self.calls: list[str] = []
+        self.deadlines: list = []
+        self.clock, self.cost = clock, cost
+
+    def __call__(self, kind, period, deadline=None):
+        self.calls.append(kind)
+        self.deadlines.append(deadline)
+        if self.clock is not None:
+            self.clock["t"] += self.cost
+        seq = self.answers[kind]
+        rows, report = seq.pop(0) if len(seq) > 1 else seq[0]
+        return rows, dict(report)
+
+
+class _Patched:
+    """build_raw の属性を一時的に差し替える（pytest の外でも動くように with で使う）。"""
+
+    def __init__(self, **attrs) -> None:
+        self.attrs, self.saved = attrs, {}
+
+    def __enter__(self):
+        for name, value in self.attrs.items():
+            self.saved[name] = getattr(build_raw, name)
+            setattr(build_raw, name, value)
+        return self
+
+    def __exit__(self, *exc):
+        for name, value in self.saved.items():
+            setattr(build_raw, name, value)
+
+
+COMPLETE = {"complete": True, "stopped": "complete", "total": 184}
+PARTIAL = {"complete": False, "stopped": "pages_exhausted", "total": 184, "missing_ranks": [[41, 60]]}
+UNKNOWN = {"complete": False, "stopped": "pages_exhausted", "total": None}
+
+
+def test_leading_spreads_overall_jockeys_to_all_venues():
+    """場別リーディングは存在しないので、全場に同じ全国成績が入ること（OPEN_QUESTIONS B-3）。"""
+    fake = _FakeLeading({"jockey": [(_rows("j", 5), COMPLETE)], "trainer": [(_rows("t", 5), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
         jockeys, trainers, report = build_raw.complete_leading_stats(["小倉", "福島"], "2026")
-    finally:
-        build_raw.fetch_leading_stats, build_raw.LEADING_RETRY_SLEEP = original, sleep
-    assert len(calls) == 2 and report["complete"] is True
-    assert report["jockey_rows"] == 40 and report["trainer_rows"] == 221
-    assert report["attempts"] == [{"jockey_rows": 20, "trainer_rows": 20}, {"jockey_rows": 40, "trainer_rows": 221}]
-    assert jockeys["小倉"] is jockeys["福島"] and len(trainers) == 221
+    assert jockeys["小倉"] is jockeys["福島"] and len(jockeys["小倉"]) == 5 and len(trainers) == 5
+    assert report["complete"] is True and fake.calls == ["jockey", "trainer"]
+    assert all(d is not None for d in fake.deadlines)            # 時間の締切を取得部品まで渡す
 
 
-def test_complete_leading_stats_uses_the_previous_row_count_and_stops_early():
-    calls = []
-    original = build_raw.fetch_leading_stats
-    build_raw.fetch_leading_stats = lambda venues, period: (calls.append(1), ({"小倉": _rows("j", 38)}, _rows("t", 200)))[1]
-    try:
-        _, _, report = build_raw.complete_leading_stats(["小倉"], "2026", baseline={"jockey_rows": 40, "trainer_rows": 221})
-    finally:
-        build_raw.fetch_leading_stats = original
-    assert len(calls) == 1 and report["complete"] is True      # 前の実行の 9 割以上なら取り直さない
+def test_complete_table_is_not_fetched_again_and_partial_one_is_retried():
+    fake = _FakeLeading({"jockey": [(_rows("j", 40), PARTIAL), (_rows("j", 184), COMPLETE)],
+                         "trainer": [(_rows("t", 233), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        jockeys, trainers, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    assert fake.calls == ["jockey", "trainer", "jockey"]          # 揃った調教師は取り直さない
+    assert report["complete"] is True
+    assert report["sources"]["jockey"]["from"] == "one_fetch"     # 揃った1回分を使う（和ではない）
+    assert report["sources"]["jockey"]["fetches"] == 2 and len(jockeys["小倉"]) == 184
+    assert report["attempts"][1] == {"jockey": {"rows": 184, "complete": True, "stopped": "complete", "total": 184}}
+
+
+def test_enough_rows_but_not_complete_is_not_reported_as_complete():
+    """行数は前の実行の9割を超えている（騎手 170・調教師 230）が、取得部品は揃ったと言っていない。"""
+    fake = _FakeLeading({"jockey": [(_rows("j", 170), PARTIAL)], "trainer": [(_rows("t", 230), UNKNOWN)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        jockeys, trainers, report = build_raw.complete_leading_stats(
+            ["小倉"], "2026", baseline={"jockey_rows": 184, "trainer_rows": 233})
+    assert report["rows_enough"] is True and report["complete"] is False
+    assert fake.calls.count("jockey") == build_raw.LEADING_ATTEMPTS     # 揃うまで取り直す（上限まで）
+    for kind in build_raw.LEADING_SOURCES:
+        src = report["sources"][kind]
+        assert src["complete"] is False and src["from"] == "union_of_fetches"
+    assert report["sources"]["trainer"]["last_fetch"]["total"] is None  # 人数の根拠が無いことも残す
+
+
+def test_one_side_complete_other_side_partial():
+    fake = _FakeLeading({"jockey": [(_rows("j", 184), COMPLETE)], "trainer": [(_rows("t", 100), PARTIAL)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        _, _, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    assert report["sources"]["jockey"]["complete"] is True and report["sources"]["trainer"]["complete"] is False
+    assert report["complete"] is False
+    assert fake.calls == ["jockey"] + ["trainer"] * build_raw.LEADING_ATTEMPTS
+
+
+def test_minimum_rows_still_apply_when_the_previous_run_was_small():
+    """前の実行の行数が少なくても、目安は最低行数を下回らない（max を取る）。"""
+    assert build_raw._leading_enough({"jockey": 20, "trainer": 160}, {"jockey_rows": 20, "trainer_rows": 160}) is False
+    assert build_raw._leading_enough({"jockey": 30, "trainer": 160}, {"jockey_rows": 20, "trainer_rows": 160}) is True
+
+
+def test_failures_in_a_row_are_not_retried_in_the_same_run():
+    down = {"complete": False, "stopped": "consecutive_failures", "total": None}
+    fake = _FakeLeading({"jockey": [({}, down)], "trainer": [(_rows("t", 233), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        _, _, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    assert fake.calls == ["jockey", "trainer"]                    # 取得元を休ませる
+    assert report["sources"]["jockey"]["gave_up"] == "consecutive_failures"
+
+
+def test_time_budget_moves_on_to_the_required_fetches():
+    """1回の取得に290秒かかる取得元。上限300秒では2つ目の表を頼む時間が残らないので、頼まずに先へ進む。"""
+    clock = {"t": 0.0}
+    fake = _FakeLeading({"jockey": [(_rows("j", 40), PARTIAL)], "trainer": [(_rows("t", 233), COMPLETE)]},
+                        clock=clock, cost=290.0)
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0, _now=lambda: clock["t"]):
+        state = build_raw.new_leading_state("2026", budget_sec=300.0)
+        _, _, report = build_raw.complete_leading_stats(["小倉"], "2026", state=state)
+    assert fake.calls == ["jockey"]                               # 2つ目の表は時間が足りないので頼まない
+    assert report["attempts"][0]["trainer"] == {"skipped": "time_budget"}
+    assert report["complete"] is False and clock["t"] <= 300.0
+    assert report["time_budget_sec"] == 300.0
+
+
+def test_state_is_shared_across_dates():
+    """土曜分で揃った表は、日曜分でも取り直さない。揃わなかった表の取り直しも日付をまたいで数える。"""
+    fake = _FakeLeading({"jockey": [(_rows("j", 184), COMPLETE)], "trainer": [(_rows("t", 100), PARTIAL)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        state = build_raw.new_leading_state("2026")
+        build_raw.complete_leading_stats(["中山"], "2026", state=state)
+        jockeys, _, report = build_raw.complete_leading_stats(["中山", "阪神"], "2026", state=state)
+    assert fake.calls == ["jockey"] + ["trainer"] * build_raw.LEADING_ATTEMPTS
+    assert set(jockeys) == {"中山", "阪神"} and len(jockeys["阪神"]) == 184
 
 
 def test_complete_leading_stats_gives_up_after_the_last_attempt():
-    calls = []
-    original, sleep = build_raw.fetch_leading_stats, build_raw.LEADING_RETRY_SLEEP
-    build_raw.fetch_leading_stats = lambda venues, period: (calls.append(1), ({}, {}))[1]
-    build_raw.LEADING_RETRY_SLEEP = 0
-    try:
+    fake = _FakeLeading({"jockey": [({}, {"complete": False})], "trainer": [({}, {"complete": False})]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
         jockeys, trainers, report = build_raw.complete_leading_stats(["小倉"], "2026")
-    finally:
-        build_raw.fetch_leading_stats, build_raw.LEADING_RETRY_SLEEP = original, sleep
-    assert len(calls) == build_raw.LEADING_ATTEMPTS and report["complete"] is False
+    assert len(fake.calls) == 2 * build_raw.LEADING_ATTEMPTS and report["complete"] is False
     assert jockeys == {"小倉": {}} and trainers == {}
 
 
@@ -432,7 +526,8 @@ def test_carry_forward_fills_only_missing_stats_and_marks_them():
     assert e1["trainer_stats"] is None and e2["jockey_stats"] is None
 
 
-def test_build_week_carries_stats_from_the_previous_build_when_the_table_is_short():
+def test_build_week_carries_stats_and_keeps_the_table_marked_incomplete():
+    """表が揃わなかった週：前の実行の成績で補うが、collection_report では揃っていないことを隠さない。"""
     entries = [_entry("小倉", 11)]
     prev = {"fetched_at": "2026-07-05T10:31:00+09:00", "collection_report": {"leading": {"jockey_rows": 40, "trainer_rows": 221}},
             "races": [{"id": "20260705-kokura-11", "entries": [
@@ -442,26 +537,29 @@ def test_build_week_carries_stats_from_the_previous_build_when_the_table_is_shor
     def fake_build_race(entry, cache, n_runs):
         return {"id": "20260705-kokura-11", "venue": entry.venue, "race_no": entry.race_no,
                 "entries": [{"num": 1, "jockey": _person("j1"), "trainer": _person("t1"),
+                             "jockey_stats": None, "trainer_stats": None},
+                            {"num": 2, "jockey": _person("x000"), "trainer": _person("t9"),
                              "jockey_stats": None, "trainer_stats": None}]}
 
-    original = (build_raw.a_race_list.fetch_race_list, build_raw.build_race, build_raw.fetch_leading_stats,
-                build_raw.OUTPUT_DIR, build_raw.LEADING_RETRY_SLEEP)
+    fake = _FakeLeading({"jockey": [(_rows("x", 5), PARTIAL)], "trainer": [(_rows("y", 5), PARTIAL)]})
+    original = (build_raw.a_race_list.fetch_race_list, build_raw.OUTPUT_DIR)
     with tempfile.TemporaryDirectory() as tmp:
         (Path(tmp) / "2026-W27.json").write_text(json.dumps(prev, ensure_ascii=False), encoding="utf-8")
         build_raw.a_race_list.fetch_race_list = lambda _date: entries
-        build_raw.build_race = fake_build_race
-        build_raw.fetch_leading_stats = lambda venues, period: ({v: _rows("x", 5) for v in venues}, _rows("y", 5))
         build_raw.OUTPUT_DIR = Path(tmp)
-        build_raw.LEADING_RETRY_SLEEP = 0
         try:
-            data = build_raw.build_week("2026-W27", ["2026-07-05"], config={**build_raw.load_config(), "leading_period": "2026"})
+            with _Patched(build_race=fake_build_race, fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+                data = build_raw.build_week("2026-W27", ["2026-07-05"],
+                                            config={**build_raw.load_config(), "leading_period": "2026"})
         finally:
-            (build_raw.a_race_list.fetch_race_list, build_raw.build_race, build_raw.fetch_leading_stats,
-             build_raw.OUTPUT_DIR, build_raw.LEADING_RETRY_SLEEP) = original
+            build_raw.a_race_list.fetch_race_list, build_raw.OUTPUT_DIR = original
     leading = data["collection_report"]["leading"]
     assert leading["complete"] is False and len(leading["attempts"]) == build_raw.LEADING_ATTEMPTS
     assert leading["baseline"] == {"jockey": 40, "trainer": 221}
     assert leading["carried_forward"] == {"jockey": 1, "trainer": 1}
+    # 2頭のうち：騎手は x000 が今回の表から・j1 を前の実行から補い、調教師は t1 を補って t9 が抜けたまま
+    assert leading["entries"] == {"jockey": {"entries": 2, "from_table": 1, "carried": 1, "missing": 0},
+                                  "trainer": {"entries": 2, "from_table": 0, "carried": 1, "missing": 1}}
     entry = data["races"][0]["entries"][0]
     assert entry["jockey_stats"]["wins"] == 9 and entry["jockey_stats"]["carried_from"] == "2026-07-05T10:31:00+09:00"
 
@@ -493,3 +591,14 @@ def test_win_odds_fetch_failure_keeps_a_fetch_failed_record_for_any_parse_error(
         assert markets["win"]["status"] == "fetch_failed", type(error).__name__
         assert markets["win"]["source_time"] is None
         assert markets["wide"]["status"] == "not_fetched"
+
+
+def test_rate_limited_stops_the_other_leading_table_too():
+    """騎手で取得元が 429（頼みすぎ）と答えたら、同じ取得元の調教師もこの実行では頼まない。"""
+    limited = {"complete": False, "stopped": "rate_limited", "total": None}
+    fake = _FakeLeading({"jockey": [({}, limited)], "trainer": [(_rows("t", 233), COMPLETE)]})
+    with _Patched(fetch_leading_source=fake, LEADING_RETRY_SLEEP=0):
+        jockeys, trainers, report = build_raw.complete_leading_stats(["小倉"], "2026")
+    assert fake.calls == ["jockey"]
+    assert report["complete"] is False
+    assert report["sources"]["jockey"]["gave_up"] == report["sources"]["trainer"]["gave_up"] == "rate_limited"
