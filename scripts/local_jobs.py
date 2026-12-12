@@ -44,6 +44,7 @@ class Step:
 class Commit:
     paths: tuple[str, ...]
     message: str                    # {week} {date} {args} を置き換える
+    on_fail: str = "stop"           # stop／keep（送れなくても、送らなかったコミットを取り消して次へ進む）
 
 
 Item = Union[Step, Commit]
@@ -145,13 +146,13 @@ RESULTS = Job("results", (
     Commit(("data",), "auto: {week} 成績集計"),
     # 以下は、成績集計の生成物をコミットした版を読むので、その後に動かす（ワークフローと同じ順）
     Step("market-mix-v1 の評価", ("research.market_mix",), on_fail="keep"),
-    Commit(("data/research/market_mix",), "auto: {week} market-mix-v1 評価"),
+    Commit(("data/research/market_mix",), "auto: {week} market-mix-v1 評価", on_fail="keep"),
     Step("portfolio-shadow-v1 の記録", ("research.portfolio_shadow",), on_fail="keep"),
-    Commit(("data/research/portfolio_shadow",), "auto: {week} portfolio-shadow-v1 記録"),
+    Commit(("data/research/portfolio_shadow",), "auto: {week} portfolio-shadow-v1 記録", on_fail="keep"),
     Step("edge-v1 の記録", ("research.edge_trial",), on_fail="keep"),
-    Commit(("data/research/edge_loop",), "auto: {week} edge-v1 記録"),
+    Commit(("data/research/edge_loop",), "auto: {week} edge-v1 記録", on_fail="keep"),
     Step("チャットの券の記録の確認", ("research.chat_tickets", "audit"), on_fail="keep"),
-    Commit(("data/research/chat_tickets",), "auto: {week} チャットの券の記録の確認"),
+    Commit(("data/research/chat_tickets",), "auto: {week} チャットの券の記録の確認", on_fail="keep"),
 ), paths=("data",))
 
 # ------------------------------------------------------------------ 手で動かす作業（もとの手動のワークフロー）
@@ -194,8 +195,7 @@ MANUAL: dict[str, Job] = {j.name: j for j in (
     Job("quality-reaudit", (                                              # manual_quality_reaudit.yml
         _pytest("tests/test_data_quality.py"),
         Step("品質の再監査", ("logic.data_quality", "--raw", "raw/{week}.json", "--predictions",
-                            "data/predictions.json", "--output", "data/quality_report.json", "--fail-on", "never"),
-             requires=("raw/{week}.json",)),
+                            "data/predictions.json", "--output", "data/quality_report.json", "--fail-on", "never")),
         Commit(("data/quality_report.json",), "audit: refresh runner coverage for {week}"),
     ), paths=("data/quality_report.json",)),
 )}
@@ -381,10 +381,15 @@ def _existing(wt: Path, paths: tuple[str, ...]) -> list[str]:
     return [p for p in paths if (wt / p).exists()]
 
 
+def _addable(wt: Path, paths: tuple[str, ...]) -> list[str]:
+    """git add できるパス：あるもの、または追跡済み（消したことも記録する）。まだ無いものは除く。"""
+    return [p for p in paths if (wt / p).exists() or _git(wt, "ls-files", "--", p).strip()]
+
+
 def checkpoint(wt: Path, paths: tuple[str, ...]) -> None:
-    """ここまでの生成物を index に置く（rollback の手順が失敗したときに、ここへ戻す）。"""
-    if existing := _existing(wt, paths):
-        _git(wt, "add", "-A", "--", *existing)
+    """ここまでの生成物を index に置く（rollback の手順が失敗したときに、ここへ戻す）。消したファイルも含む。"""
+    if addable := _addable(wt, paths):
+        _git(wt, "add", "-A", "--", *addable)
 
 
 def rollback(wt: Path, paths: tuple[str, ...]) -> None:
@@ -408,7 +413,15 @@ def run_job(job: Job, wt: Path, python: Path, ctx: dict[str, Any], log: Callable
     checkpoint(wt, job.paths)
     for item in job.items:
         if isinstance(item, Commit):
-            sha = commit(item) if commit else commit_and_push(wt, item.paths, fill(item.message, ctx), log=log)
+            try:
+                sha = commit(item) if commit else commit_and_push(wt, item.paths, fill(item.message, ctx), log=log)
+            except RuntimeError as exc:
+                if item.on_fail == "stop":
+                    raise
+                # 送れなかったコミットは commit_and_push が取り消している（次の区切りに混ざらない）。次へ進む
+                results.append({"step": f"commit: {fill(item.message, ctx)}", "rc": 1, "on_fail": "keep"})
+                log("job_commit_failed", job=job.name, paths=list(item.paths), error=str(exc)[-300:])
+                continue
             log("job_commit", job=job.name, paths=list(item.paths), commit=sha)
             checkpoint(wt, job.paths)
             continue
@@ -443,36 +456,72 @@ def run_job(job: Job, wt: Path, python: Path, ctx: dict[str, Any], log: Callable
     return True, results
 
 
+BOT = ("weekend3cards-bot", "actions@users.noreply.github.com")   # 公開のコミットの名義（もとの Actions と同じ）
+
+
+def bot_env() -> dict[str, str]:
+    """自動の作業のコミットの名義。この Mac の git の設定（利用者の名前・メール）を公開のコミットに入れない。"""
+    name, email = BOT
+    return {"GIT_AUTHOR_NAME": name, "GIT_AUTHOR_EMAIL": email, "GIT_COMMITTER_NAME": name,
+            "GIT_COMMITTER_EMAIL": email}
+
+
 def commit_and_push(wt: Path, paths: tuple[str, ...], message: str, *, log: Callable[..., None],
                     guard: tuple[str, tuple[str, ...]] | None = None) -> str | None:
     """paths だけをコミットして main に push する。変更が無ければ None。
 
-    push が重なったら origin/main に載せ直して送り直す。guard＝（固定した版, パス）を渡すと、その版から origin/main
-    までにそのパスがほかの経路で変わっていたら送らずにやめる（新しい予想を古い予想で上書きしない）。
-    送らなかったときは commit を取り消す（作業ツリーの中身は残す）。
+    push が重なったら、fetch した origin/main を1つの版（tip）に固定し、guard＝（固定した版, パス）があれば、その版から
+    tip までにそのパスがほかの経路で変わっていないかを確かめ（変わっていれば送らない：新しい予想を古い予想で上書きしない）、
+    同じ tip に載せ直して送り直す。作業ツリーのほかの変更は、載せ直しの間だけ退けて戻す（戻せなければ止める）。
+    送れなかったとき（どの理由でも）は、このコミットを取り消す（作業ツリーの中身は残す）。
     """
     _git(wt, "reset", "-q")                                   # 前の checkpoint で index に置いたものを外す
-    if existing := _existing(wt, paths):
-        _git(wt, "add", "-A", "--", *existing)
+    if addable := _addable(wt, paths):
+        _git(wt, "add", "-A", "--", *addable)
     if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=wt).returncode == 0:
         return None
     _git(wt, "commit", "-q", "-m", message)
-    for attempt in range(PUSH_RETRIES):
-        out = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=wt, capture_output=True, text=True,
-                             timeout=120)
-        if out.returncode == 0:
-            return _git(wt, "rev-parse", "HEAD").strip()
-        log("push_retry", message=message, attempt=attempt + 1)
-        _git(wt, "fetch", "-q", "origin", "main")
-        if guard is not None:
-            base, guarded = guard
-            if subprocess.run(["git", "diff", "--quiet", base, "origin/main", "--", *guarded],
-                              cwd=wt).returncode != 0:
-                _git(wt, "reset", "-q", "--soft", "HEAD~1")
-                raise RuntimeError("予想の生成物がほかの経路で先に更新された（送らない）")
-        if subprocess.run(["git", "rebase", "-q", "--autostash", "origin/main"], cwd=wt,
-                          capture_output=True).returncode != 0:
-            subprocess.run(["git", "rebase", "--abort"], cwd=wt, capture_output=True)
-            _git(wt, "reset", "-q", "--soft", "HEAD~1")
-            raise RuntimeError(f"{message}: origin/main に載せ直せない")
-    raise RuntimeError(f"{message}: push に失敗した")
+    try:
+        for attempt in range(PUSH_RETRIES):
+            out = subprocess.run(["git", "push", "-q", "origin", "HEAD:main"], cwd=wt, capture_output=True,
+                                 text=True, timeout=120)
+            if out.returncode == 0:
+                return _git(wt, "rev-parse", "HEAD").strip()
+            log("push_retry", message=message, attempt=attempt + 1)
+            _git(wt, "fetch", "-q", "origin", "main")
+            tip = _git(wt, "rev-parse", "origin/main").strip()
+            if guard is not None:
+                base, guarded = guard
+                if subprocess.run(["git", "diff", "--quiet", base, tip, "--", *guarded], cwd=wt).returncode != 0:
+                    raise RuntimeError("予想の生成物がほかの経路で先に更新された（送らない）")
+            _rebase_keeping_changes(wt, tip, message)
+        raise RuntimeError(f"{message}: push に失敗した")
+    except Exception:
+        _undo_commit(wt, message)
+        raise
+
+
+def _rebase_keeping_changes(wt: Path, tip: str, message: str) -> None:
+    """HEAD（このコミット）を tip に載せ直す。作業ツリーのほかの変更は退けて戻し、戻せなければ止める。"""
+    dirty = bool(_git(wt, "status", "--porcelain").strip())
+    if dirty:
+        _git(wt, "stash", "push", "-q", "--include-untracked", "-m", "local_jobs: rebase")
+    if subprocess.run(["git", "rebase", "-q", tip], cwd=wt, capture_output=True).returncode != 0:
+        subprocess.run(["git", "rebase", "--abort"], cwd=wt, capture_output=True)
+        if dirty:
+            _git(wt, "stash", "pop", "-q")
+        raise RuntimeError(f"{message}: origin/main に載せ直せない")
+    if dirty:
+        out = subprocess.run(["git", "stash", "pop", "-q"], cwd=wt, capture_output=True, text=True)
+        unmerged = _git(wt, "diff", "--name-only", "--diff-filter=U").strip()
+        if out.returncode != 0 or unmerged:
+            # 戻しかけを片付ける（退けた変更は stash に残る）。この作業は失敗として止める
+            _git(wt, "reset", "-q", "--hard", "HEAD")
+            raise RuntimeError(f"{message}: 載せ直した後、作業ツリーの変更を戻せない（{unmerged[:200]}）")
+
+
+def _undo_commit(wt: Path, message: str) -> None:
+    """送れなかったこのコミットを取り消す（作業ツリーと index に中身を残す）。載せ直しの途中なら、まずやめる。"""
+    subprocess.run(["git", "rebase", "--abort"], cwd=wt, capture_output=True)
+    if _git(wt, "log", "-1", "--format=%s").strip() == message:
+        _git(wt, "reset", "-q", "--soft", "HEAD~1")

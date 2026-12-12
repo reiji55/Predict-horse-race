@@ -7,7 +7,8 @@
 - ``odds-live``：全レースのオッズ記録（もとの run_odds_live.yml）。専用の作業ツリー（コード：ODDS_CODE、記録：ODDS_DATA
   ＝ odds-live ブランチ）と専用のロック（ODDS_LOCK）で、その日の予定が終わるまで1つの実行で取り続け、取るたびに
   odds-live ブランチにコミット・push する。実行の始めと終わりに ``{日付}/runs/{run_id}-1.started.json``・
-  ``{run_id}-1.json`` を残す（run_id は始めた時刻 YYYYmmddHHMMSS）。すでに動いていれば何もしない。
+  ``{run_id}-1.json`` を残す（run_id は始めた時刻 YYYYmmddHHMMSS）。すでに動いている・その日をすでに取り終えた
+  （終了コード 3 の終わりの印がある）なら何もしない。途中で止まった実行は終わりの印が無いので、次の時刻が続きを取る。
 - ``pipeline``：予想パイプライン（もとの run_pipeline.yml）。今の時刻の分（9:47・12:47）の凍結版が対象の全レースに
   そろっていれば何もしない（取り直しの時刻の 10:15・13:15 用）。対象は odds-live の今日の一覧から予想パイプラインと
   同じ規則で決める。観測だけの手順が失敗したら、その書きかけを捨てて進む。公開の前に、対象の全レースがこの実行で取れ
@@ -23,7 +24,7 @@
   凍結版の無いレースがある・凍結版がおかしいときは報告して終了コード 1。最後の記録と同じ凍結版・発走まで TICKET_MARGIN
   を切ったレースは作らない（正常な見送り）。commit と push（やり直しを含む）の直前に時計を見直し、発走まで PUSH_MARGIN
   を切っていたら送らずにやめる。push の後、main に入った時刻が発走前かを確かめ直す。
-- ``late-odds``：直前の単勝オッズ観測（もとの run_late_odds.yml）。
+- ``late-odds``：直前の単勝オッズ観測（もとの run_late_odds.yml）。``--week``・``--date`` で対象を指定できる。
 - ``results``：成績集計（もとの run_results.yml）。``--week`` で週を指定できる（もとの週指定の再実行）。
   ``-- --refetch`` で取得済みのレースも取り直す。研究の手順（失敗しても進む手順）が失敗したときも終了コード 1。
 - ``manual NAME``：もとの手動のワークフロー（local_jobs.MANUAL：base-times・history-inventory・jra-track-archive・
@@ -55,7 +56,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts import local_jobs as lj  # noqa: E402
 
 JST = datetime.timezone(datetime.timedelta(hours=9))
-REPO = Path(__file__).resolve().parents[1]
+# リポジトリ（Git）の場所。launchd からは、版ごとの写し（scripts/raceday_launcher.py）から動くので環境変数で受け取る
+REPO = Path(os.environ.get("WEEKEND3CARDS_REPO") or Path(__file__).resolve().parents[1])
 WORKTREE = REPO.parent / "Predict-horse-race-auto"
 LOCK = REPO.parent / ".predict-horse-race-auto.lock"
 LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（ふつう10分ほど）を待てるように
@@ -63,7 +65,6 @@ ODDS_CODE = REPO.parent / "Predict-horse-race-odds"        # odds-live のコー
 ODDS_DATA = REPO.parent / "Predict-horse-race-odds-data"   # odds-live ブランチ
 ODDS_LOCK = REPO.parent / ".predict-horse-race-odds.lock"
 PYTHON = Path(sys.executable)   # launchd は利用者のリポジトリの .venv の python で動かす（raceday_launchd.py）
-RUNNER_NAME = "Predict-horse-race-runner"   # launchd が動かす、このスクリプトの置き場（origin/main に追従する）
 TICKET_MARGIN = datetime.timedelta(minutes=15)
 PUSH_MARGIN = datetime.timedelta(minutes=5)
 PUSH_RETRIES = 3
@@ -235,10 +236,11 @@ def send_race(wt: Path, rel: str, post: datetime.datetime, message: str, sha: st
             return "pushed", run(["git", "rev-parse", "HEAD"], cwd=wt).strip(), now_jst()
         log("push_retry", record=rel, attempt=attempt + 1)
         run(["git", "fetch", "-q", "origin", "main"], cwd=wt)
-        if subprocess.run(["git", "diff", "--quiet", sha, "origin/main", "--", *inputs], cwd=wt).returncode != 0:
+        tip = run(["git", "rev-parse", "origin/main"], cwd=wt).strip()   # 比べた版に載せる（間に進んでも混ぜない）
+        if subprocess.run(["git", "diff", "--quiet", sha, tip, "--", *inputs], cwd=wt).returncode != 0:
             run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=wt)
             return "inputs_changed", None, None
-        if subprocess.run(["git", "rebase", "-q", "origin/main"], cwd=wt, capture_output=True).returncode != 0:
+        if subprocess.run(["git", "rebase", "-q", tip], cwd=wt, capture_output=True).returncode != 0:
             run(["git", "rebase", "--abort"], cwd=wt, check=False)
             raise RuntimeError(f"{rel}: origin/main に載せ直せない")
     raise RuntimeError(f"{rel}: push に失敗した")
@@ -365,9 +367,9 @@ def _run_main_job(job: lj.Job, ctx: dict[str, Any], stream: bool = False) -> int
     return 0 if ok and not failed else 1
 
 
-def cmd_late_odds() -> int:
-    week, dates = lj.target(now_jst())
-    return _run_main_job(lj.LATE_ODDS, {"week": week, "date": dates[0]})
+def cmd_late_odds(week: str | None = None, date: str | None = None) -> int:
+    today_week, dates = lj.target(now_jst())
+    return _run_main_job(lj.LATE_ODDS, {"week": week or today_week, "date": date or dates[0]})
 
 
 def cmd_results(week: str | None = None, args: list[str] | None = None) -> int:
@@ -413,7 +415,28 @@ def odds_live_capture(code: Path, day: str, data: Path, deadline: str) -> int:
                            "--deadline", deadline], cwd=code).returncode
 
 
+def odds_live_done(day: str) -> bool:
+    """その日の odds-live が、すでに最後まで取り終えたか（odds-live ブランチの runs に、終了コード 3 の終わりの印）。
+
+    例外などで途中で止まった実行は終わりの印を残さないので、次の時刻の起動が続きを取る。
+    """
+    run(["git", "fetch", "-q", "origin", "+refs/heads/odds-live:refs/remotes/origin/odds-live"], check=False)
+    names = run(["git", "ls-tree", "--name-only", "origin/odds-live", f"{day.replace('-', '')}/runs/"],
+                check=False).split()
+    for name in names:
+        if name.endswith(".json") and not name.endswith(".started.json"):
+            try:
+                if json.loads(run(["git", "show", f"origin/odds-live:{name}"])).get("exit_code") == lj.EXIT_DONE:
+                    return True
+            except (RuntimeError, json.JSONDecodeError):
+                continue
+    return False
+
+
 def _odds_live(day: str) -> int:
+    if odds_live_done(day):
+        log("odds_live_skip", reason="already_done", date=day)
+        return 0
     code, code_sha = prepare_worktree(ODDS_CODE)
     data, _ = prepare_worktree(ODDS_DATA, branch="odds-live")
     run(["git", "clean", "-fdq"], cwd=data)
@@ -462,36 +485,15 @@ COMMANDS = {"pipeline": cmd_pipeline, "tickets": cmd_tickets, "late-odds": cmd_l
             "manual": cmd_manual, "odds-live": cmd_odds_live}
 
 
-def self_update(argv: list[str]) -> None:
-    """launchd の置き場（RUNNER）で動いているとき、origin/main に追従してから動く（新しい版なら入れ替えて起動し直す）。
-
-    利用者の作業ツリーのブランチを切り替えても、本番の作業はいつも main の版で動く。失敗したら今の版のまま進む。
-    """
-    if REPO.name != RUNNER_NAME or os.environ.get("RACEDAY_SELF_UPDATED"):
-        return
-    try:
-        run(["git", "fetch", "-q", "origin", "main"])
-        head, main_sha = run(["git", "rev-parse", "HEAD", "origin/main"]).split()
-        if head == main_sha:
-            return
-        run(["git", "checkout", "-q", "--detach", "-f", main_sha])
-    except RuntimeError as exc:
-        log("self_update_failed", error=str(exc)[-300:])
-        return
-    log("self_updated", old=head, new=main_sha)
-    os.environ["RACEDAY_SELF_UPDATED"] = "1"
-    os.execv(sys.executable, [sys.executable, str(REPO / "scripts" / "raceday_auto.py"), *argv])
-
-
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description="取得と記録の作業（手元の Mac mini の launchd から・手で）",
                                 epilog="-- のあとはモジュールに渡す引数（例：results -- --refetch）")
     p.add_argument("command", choices=sorted(COMMANDS))
     p.add_argument("name", nargs="?", choices=sorted(lj.MANUAL), help="manual のときの作業の名前")
-    p.add_argument("--week", help="results・manual の週（例 2026-W50）")
-    p.add_argument("--date", help="odds-live の対象日（YYYY-MM-DD。祝日の開催など）")
+    p.add_argument("--week", help="results・late-odds・manual の週（例 2026-W50）")
+    p.add_argument("--date", help="odds-live・late-odds の対象日（YYYY-MM-DD。祝日の開催など）")
     argv = list(sys.argv[1:] if argv is None else argv)
-    self_update(argv)
+    os.environ.update(lj.bot_env())    # 公開のコミットの名義は bot（この Mac の git の設定を入れない）
     extra = argv[argv.index("--") + 1:] if "--" in argv else []      # -- のあと：モジュールに渡す引数
     a = p.parse_args(argv[:argv.index("--")] if "--" in argv else argv)
     if (a.command == "manual") != (a.name is not None):
@@ -504,6 +506,8 @@ def main(argv: list[str] | None = None) -> int:
                 return cmd_manual(a.name, a.week, extra)
             if a.command == "results":
                 return cmd_results(a.week, extra)
+            if a.command == "late-odds":
+                return cmd_late_odds(a.week, a.date)
             return COMMANDS[a.command]()
     except Exception as exc:  # noqa: BLE001 — launchd のログに残して失敗で終わる
         log("failed", command=a.command, error=str(exc)[-500:])

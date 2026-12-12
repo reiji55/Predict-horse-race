@@ -53,6 +53,22 @@ def _workflow(name: str) -> tuple[list[tuple[list[str], bool]], list[str]]:
     return steps, commits
 
 
+def _workflow_commits(name: str) -> list[tuple[tuple[str, ...], bool]]:
+    """ワークフローのコミットの（git add するパス, continue-on-error の中か）。"""
+    text = (WF / name).read_text(encoding="utf-8")
+    out = []
+    for block in text.split("steps:", 1)[1].split("- name:")[1:]:
+        if "git commit" not in block:
+            continue
+        added = re.search(r"git add ([^\n|]+)", block).group(1).replace("|| exit 0", "").split()
+        out.append((tuple(a.rstrip("/") for a in added), "continue-on-error: true" in block))
+    return out
+
+
+def _job_commits(job: lj.Job) -> list[tuple[tuple[str, ...], bool]]:
+    return [(c.paths, c.on_fail != "stop") for c in job.items if isinstance(c, lj.Commit)]
+
+
 def _job(job: lj.Job) -> tuple[list[tuple[list[str], bool]], list[str]]:
     steps = []
     for item in job.items:
@@ -74,6 +90,20 @@ def test_pipeline_follows_run_pipeline_yml() -> None:
 
 def test_late_odds_follows_run_late_odds_yml() -> None:
     assert _workflow("run_late_odds.yml") == _job(lj.LATE_ODDS)
+    assert _workflow_commits("run_late_odds.yml") == _job_commits(lj.LATE_ODDS)
+
+
+def test_commit_paths_and_failure_handling_follow_the_workflows() -> None:
+    assert _workflow_commits("run_pipeline.yml") == [(lj.PIPELINE_COMMIT.paths, False)]
+    # 成績集計：最初のコミットの失敗は止める。後の4つは continue-on-error の中（送れなくても次へ進む）
+    assert _workflow_commits("run_results.yml") == _job_commits(lj.RESULTS)
+    for name, workflow in (("base-times", "run_base_times.yml"), ("history-inventory", "run_history_inventory.yml"),
+                           ("jra-track-archive", "manual_jra_track_archive.yml"),
+                           ("pedigree-backfill", "manual_pedigree_backfill.yml"),
+                           ("pedigree-verify", "manual_pedigree_verify.yml"),
+                           ("training-backfill", "manual_training_backfill.yml"),
+                           ("quality-reaudit", "manual_quality_reaudit.yml")):
+        assert [w[0] for w in _workflow_commits(workflow)] == [c[0] for c in _job_commits(lj.MANUAL[name])], name
 
 
 def test_results_follows_run_results_yml_including_commit_points() -> None:
@@ -299,6 +329,56 @@ def test_requires_skips_a_step_without_failing(repo, tmp_path) -> None:
     assert ok and results[0]["skipped"] == ["raw/2026-W99.json"]
 
 
+def test_a_failed_keep_commit_is_undone_and_the_job_goes_on(repo, tmp_path) -> None:
+    """成績集計の後半：1つの区切りが送れなくても、そのコミットを次に混ぜずに、後の手順へ進む。"""
+    origin, wt = repo
+    job = lj.Job("t", (
+        _step(tmp_path, "mix", "import os; os.makedirs('data/mix', exist_ok=True); open('data/mix/a','w').write('1')"),
+        lj.Commit(("data/mix",), "mix", on_fail="keep"),
+        _step(tmp_path, "edge", "import os; os.makedirs('data/edge', exist_ok=True); open('data/edge/b','w').write('2')"),
+        lj.Commit(("data/edge",), "edge", on_fail="keep"),
+    ), paths=("data",))
+
+    def commit(c: lj.Commit):
+        if c.message == "mix":
+            raise RuntimeError("push に失敗した")
+        return lj.commit_and_push(wt, c.paths, c.message, log=_log())
+
+    ok, results = lj.run_job(job, wt, Path(sys.executable), {}, _log(), commit=commit)
+    assert ok and [r["step"] for r in results] == ["mix", "commit: mix", "edge"]
+    assert _files(origin) == ["data/edge/b"]                      # mix は混ざらない
+
+
+def test_a_commit_that_cannot_be_sent_is_undone(repo) -> None:
+    origin, wt = repo
+    base = _git(wt, "rev-parse", "HEAD").strip()
+    _git(wt, "remote", "set-url", "origin", str(origin.parent / "missing.git"))   # 送れない・fetch もできない
+    (wt / "data" / "predictions.json").write_text("{}")
+    with pytest.raises(RuntimeError):
+        lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert _git(wt, "rev-parse", "HEAD").strip() == base
+    assert (wt / "data" / "predictions.json").read_text() == "{}"
+
+
+def test_deleting_a_tracked_file_is_committed(repo) -> None:
+    origin, wt = repo
+    (wt / "data" / "keep.json").unlink()
+    commit = lj.commit_and_push(wt, ("data/keep.json",), "auto: rm", log=_log())
+    assert commit == _head(origin)
+    assert "data/keep.json" not in _git(origin.parent, f"--git-dir={origin}", "ls-tree", "-r", "--name-only", "main")
+
+
+def test_rebase_stops_when_other_changes_cannot_be_put_back(repo, tmp_path) -> None:
+    origin, wt = repo
+    _other_pushes(tmp_path, origin, "raw/2026-W50.json", "theirs")       # 作業ツリーの未公開の変更と同じファイル
+    published = _head(origin)
+    (wt / "raw" / "2026-W50.json").write_text("mine, not published")
+    (wt / "data" / "predictions.json").write_text("{}")
+    with pytest.raises(RuntimeError, match="戻せない"):
+        lj.commit_and_push(wt, ("data",), "auto: x", log=_log())
+    assert _head(origin) == published                                   # 送っていない
+
+
 def test_commit_and_push_commits_only_the_paths(repo) -> None:
     origin, wt = repo
     (wt / "data" / "predictions.json").write_text("{}")
@@ -435,9 +515,11 @@ def test_results_defaults_to_this_week_and_reports_research_failures(monkeypatch
     assert f.seen[0][1] == {"week": "2026-W42", "args": ["--refetch"]}
 
 
-def test_late_odds_uses_today(monkeypatch) -> None:
+def test_late_odds_uses_today_unless_given(monkeypatch) -> None:
     f = _JobFake(monkeypatch, [])
     assert ra.cmd_late_odds() == 0 and f.seen == [("late-odds", {"week": "2026-W50", "date": "2026-12-13"}, False)]
+    ra.cmd_late_odds("2026-W51", "2026-12-14")
+    assert f.seen[-1][1] == {"week": "2026-W51", "date": "2026-12-14"}
 
 
 def test_manual_uses_default_args_unless_given_and_streams(monkeypatch) -> None:
@@ -452,6 +534,7 @@ def test_manual_uses_default_args_unless_given_and_streams(monkeypatch) -> None:
 
 def test_cli_parses_manual_results_and_odds_live(monkeypatch) -> None:
     seen: list = []
+    monkeypatch.setattr(lj, "bot_env", lambda: {})
     monkeypatch.setattr(ra, "locked", lambda: __import__("contextlib").nullcontext())
     monkeypatch.setattr(ra, "cmd_manual", lambda n, w, a: seen.append(("manual", n, w, a)) or 0)
     monkeypatch.setattr(ra, "cmd_results", lambda w, a: seen.append(("results", w, a)) or 0)
@@ -536,9 +619,10 @@ def test_launchd_registers_every_job_at_the_original_times() -> None:
     assert jobs["odds-live"][1][0] == (6, 40) and jobs["results"][1] == [(17, 0), (19, 17)]
     plist = raceday_launchd.plist("late-odds", *jobs["late-odds"])
     assert plist["ProgramArguments"][-1] == "late-odds"
-    # 動かすのは開発の作業ツリーではなく、origin/main に追従する置き場（RUNNER）のスクリプト。python は .venv
-    assert plist["ProgramArguments"][1] == str(raceday_launchd.RUNNER / "scripts" / "raceday_auto.py")
-    assert raceday_launchd.RUNNER.name == ra.RUNNER_NAME and plist["WorkingDirectory"] == str(raceday_launchd.RUNNER)
+    # 動かすのはリポジトリの外に写した入口（版ごとの写しから raceday_auto.py を動かす）。python は .venv
+    assert plist["ProgramArguments"][1] == str(raceday_launchd.LAUNCHER)
+    assert not str(raceday_launchd.LAUNCHER).startswith(str(REPO))
+    assert plist["EnvironmentVariables"]["WEEKEND3CARDS_REPO"] == str(raceday_launchd.REPO)
     assert plist["ProgramArguments"][0].endswith(".venv/bin/python")
     assert {"Weekday": 6, "Hour": 15, "Minute": 10} in plist["StartCalendarInterval"]
 
@@ -549,19 +633,57 @@ def test_launchd_status_reads_pid_and_last_exit() -> None:
     assert raceday_launchd.list_state(listed)["com.weekend3cards.raceday.odds-live"] == ("123", "0")
 
 
-def test_self_update_only_in_the_runner_and_only_once(monkeypatch, tmp_path) -> None:
-    calls: list = []
-    monkeypatch.setattr(ra, "run", lambda args, **k: calls.append(args) or "a\nb\n")
-    monkeypatch.setattr(ra, "log", lambda *a, **k: None)
-    monkeypatch.setattr(ra.os, "execv", lambda *a: calls.append(("execv", a[1][1:])))
-    monkeypatch.setenv("RACEDAY_SELF_UPDATED", "")      # 後で元に戻るように（中で "1" にする）
-    monkeypatch.setattr(ra, "REPO", tmp_path / "Predict-horse-race")          # 開発の作業ツリー：何もしない
-    ra.self_update(["tickets"])
-    assert calls == []
-    monkeypatch.setattr(ra, "REPO", tmp_path / ra.RUNNER_NAME)                # 置き場：新しい main なら入れ替えて起動し直す
-    ra.self_update(["tickets"])
-    assert calls[-2] == ["git", "checkout", "-q", "--detach", "-f", "b"]
-    assert calls[-1][0] == "execv" and calls[-1][1][-1] == "tickets"
-    n = len(calls)
-    ra.self_update(["tickets"])                                                 # 起動し直した後は繰り返さない
-    assert len(calls) == n
+def test_launcher_runs_an_immutable_snapshot_of_origin_main(tmp_path, monkeypatch) -> None:
+    """入口は origin/main の版ごとの写しを作り、写しは書き換えない（開発のブランチ・同時の起動に左右されない）。"""
+    from scripts import raceday_launcher as rl
+    for k in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{k}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{k}_EMAIL", "t@example.invalid")
+    origin = tmp_path / "origin.git"
+    _git(tmp_path, "init", "-q", "--bare", "-b", "main", str(origin))
+    _git(tmp_path, "clone", "-q", str(origin), "dev")
+    dev = tmp_path / "dev"
+    (dev / "scripts").mkdir()
+    (dev / "scripts" / "raceday_auto.py").write_text("v1")
+    _git(dev, "add", "-A")
+    _git(dev, "commit", "-q", "-m", "v1")
+    _git(dev, "push", "-q", "origin", "HEAD:main")
+    _git(dev, "checkout", "-q", "-b", "feature")                 # 開発のブランチ（本番には出ない）
+    (dev / "scripts" / "raceday_auto.py").write_text("dev")
+    _git(dev, "commit", "-qam", "dev")
+    root, lock = tmp_path / "code", tmp_path / "launch.lock"
+    first = rl.snapshot(dev, root, lock)
+    assert (first / "scripts" / "raceday_auto.py").read_text() == "v1"
+    assert rl.snapshot(dev, root, lock) == first                  # 同じ版なら同じ写し
+    other = tmp_path / "other"                                    # main が進む
+    _git(tmp_path, "clone", "-q", str(origin), str(other))
+    (other / "scripts" / "raceday_auto.py").write_text("v2")
+    _git(other, "commit", "-qam", "v2")
+    _git(other, "push", "-q", "origin", "HEAD:main")
+    second = rl.snapshot(dev, root, lock)
+    assert second != first and (second / "scripts" / "raceday_auto.py").read_text() == "v2"
+    assert (first / "scripts" / "raceday_auto.py").read_text() == "v1"     # 前の写しは書き換えない
+    assert not [d for d in root.iterdir() if d.name.startswith(".tmp-")]
+
+
+def test_bot_identity_for_public_commits() -> None:
+    env = lj.bot_env()
+    assert env["GIT_AUTHOR_NAME"] == env["GIT_COMMITTER_NAME"] == "weekend3cards-bot"
+    assert env["GIT_AUTHOR_EMAIL"] == "actions@users.noreply.github.com"
+
+
+def test_odds_live_skips_a_day_that_already_finished(monkeypatch) -> None:
+    shown = {"20261213/runs/1-1.started.json": "{}", "20261213/runs/1-1.json": json.dumps({"exit_code": 1}),
+             "20261213/runs/2-1.json": json.dumps({"exit_code": 3})}
+
+    def run(args, cwd=None, check=True):
+        if args[1] == "ls-tree":
+            return "\n".join(shown)
+        if args[1] == "show":
+            return shown[args[2].split(":", 1)[1]]
+        return ""
+
+    monkeypatch.setattr(ra, "run", run)
+    assert ra.odds_live_done("2026-12-13")
+    del shown["20261213/runs/2-1.json"]
+    assert not ra.odds_live_done("2026-12-13")             # 途中で止まった（3 で終わっていない）なら続きを取る
