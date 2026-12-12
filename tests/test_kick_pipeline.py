@@ -43,9 +43,9 @@ def test_expected_races_follow_the_pipeline_rule_and_fail_closed() -> None:
 
 def test_race_done_checks_window_cutoff_and_post() -> None:
     cut = _t("14:45")
-    # 保険の時刻 10:25 は、Mac mini が 9:47 に作った版（9:40 以降の凍結）を数える
-    assert kp.race_done([_v("09:52")], DATE, _t("10:25"), cut)
-    assert not kp.race_done([_v("09:29")], DATE, _t("10:25"), cut)                 # 古い
+    # 保険の時刻 10:50 は、Mac mini が 9:47 に作った版（9:40 以降の凍結）を数える
+    assert kp.race_done([_v("09:52")], DATE, _t("10:50"), cut)
+    assert not kp.race_done([_v("09:29")], DATE, _t("10:50"), cut)                 # 古い
     assert not kp.race_done([_v("15:42", post="15:45")], DATE, _t("12:50"), cut)   # CUTOFF より後（11/7 京都の 15:42）
     assert not kp.race_done([_v("13:00", post="12:55")], DATE, _t("12:50"), cut)   # 発走後
     assert not kp.race_done([_v("13:00", pre_race=False)], DATE, _t("12:50"), cut)
@@ -112,7 +112,7 @@ def test_each_target_needs_all_races() -> None:
     log, code = w.go()
     assert code == 0 and [e["result"] for e in log] == ["done", "done"]
     assert [t for t, _ in w.kicked] == [_t(h) for h in kp.TARGETS] and all(d == DATE for _, d in w.kicked)
-    assert kp.TARGETS == ("10:25", "13:25")      # Mac mini の 9:47・12:47 と取り直しの 10:15・13:15 のあと
+    assert kp.TARGETS == ("10:50", "13:50")      # Mac mini の公開の締め切り（10:45・13:45）のあと
 
 
 def test_one_venue_only_is_not_done_and_is_retried() -> None:
@@ -144,11 +144,11 @@ def test_a_late_freeze_does_not_count_for_earlier_targets() -> None:
 
 
 def test_a_running_pipeline_is_waited_for_not_stacked() -> None:
-    w = _World("09:50", [None], build=40)                 # 長い実行：終わるまで重ねない
-    w.runs.append({"status": "in_progress", "_end": _t("10:20"), "_ok": set()})   # 9:47 の定時が動いている（失敗する）
-    log, code = w.go(deadline="11:30")
+    w = _World("10:50", [None], build=40)                 # 長い実行：終わるまで重ねない
+    w.runs.append({"status": "in_progress", "_end": _t("11:20"), "_ok": set()})   # 手で起動した実行が動いている（失敗する）
+    log, code = w.go(deadline="12:30")
     assert code == 4 and log[0]["result"] == "done"
-    assert w.kicked and w.kicked[0][0] >= _t("10:20")    # 先の実行が終わってから起動した
+    assert w.kicked and w.kicked[0][0] >= _t("11:20")    # 先の実行が終わってから起動した
 
 
 def test_deadline_and_gh_failures() -> None:

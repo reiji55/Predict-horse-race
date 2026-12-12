@@ -24,7 +24,11 @@ GitHub の定時実行（schedule）は数時間遅れることがある（2026-
 - ``pipeline``：予想パイプライン（run_pipeline.yml と同じ手順。scripts/local_pipeline.py）を、この Mac で動かして
   main に push する（2026-12-12 から GitHub Actions ではリーディングが 403 になるため）。今の時刻の分
   （9:47・12:47）の凍結版が対象の全レースにそろっていれば何もしない（取り直しの時刻の 10:15・13:15 用）。
-  対象が分からない・手順が失敗した・終わってもそろわないときは終了コード 1。
+  公開の前に、対象の全レースがこの実行で取れ（取得記録 built）、凍結版がこの実行の中（発走前）にできたかを確かめ、
+  足りなければ公開しない。観測だけの手順が失敗したら、その書きかけを捨てて進む。時刻の分の PUBLISH_DEADLINE
+  （9:47 の分は 10:45、12:47 の分は 13:45）を過ぎたら公開しない（GitHub 側の保険と重ねない）。push が重なったとき、
+  予想の生成物がほかの経路で先に変わっていたら送らない。公開できたら、続けて ``tickets`` を行う。
+  対象が分からない・手順が失敗した・公開しなかったときは終了コード 1。
 
 scenario-frame/v1 の記録は自動では作らない。固定の規則（rule_v1 §2.4–5）は、公式の取消・除外の確認を求め、疑わしいときは
 作らないことを求める。オッズの欠けは取消の証拠にならないので、v1 は人が取消を確かめてから作る（docs/RACEDAY_AUTO.md）。
@@ -54,7 +58,7 @@ JST = datetime.timezone(datetime.timedelta(hours=9))
 REPO = Path(__file__).resolve().parents[1]
 WORKTREE = REPO.parent / "Predict-horse-race-auto"
 LOCK = REPO.parent / ".predict-horse-race-auto.lock"
-LOCK_WAIT = datetime.timedelta(minutes=10)
+LOCK_WAIT = datetime.timedelta(minutes=30)   # 予想パイプライン（最長で締め切りまで）を待てるように
 PYTHON = REPO / ".venv" / "bin" / "python"
 TICKET_MARGIN = datetime.timedelta(minutes=15)
 PUSH_MARGIN = datetime.timedelta(minutes=5)
@@ -385,24 +389,40 @@ def cmd_pipeline() -> int:
     if slot is None:
         log("pipeline_skip", reason="before_first_slot")
         return 0
+    deadline = slot + lp.PUBLISH_DEADLINE
+    if now >= deadline:
+        log("pipeline_skip", reason="past_publish_deadline", slot=slot.isoformat())
+        return 0
     wt, sha = prepare_worktree()
-    run(["git", "clean", "-fdq", "raw", "data"], cwd=wt, check=False)   # 前の失敗の書きかけを残さない
+    run(["git", "clean", "-fdq", "--", *lp.COMMIT_PATHS], cwd=wt)   # 前の失敗の書きかけを残さない（失敗なら止める）
     targets = expected_today(wt, now.date())
-    missing = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot)
+    missing = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot - lp.FRESH_MARGIN, now)
     if missing == []:
         log("pipeline_skip", reason="already_done", slot=slot.isoformat(), targets=targets, main=sha)
         return 0
     week, dates = lp.target(now)
+    started = now_jst().replace(microsecond=0)
     log("pipeline_start", slot=slot.isoformat(), week=week, dates=dates, targets=targets, missing=missing, main=sha)
-    ok, results = lp.run_steps(wt, PYTHON, week, dates, log)
+    ok, results = lp.run_steps(wt, PYTHON, week, dates, log, deadline=deadline, now_fn=now_jst)
     if not ok:
         log("pipeline_failed", week=week, failed=results[-1]["step"])
         return 1
-    commit = lp.commit_and_push(wt, week, run, log)
-    after = lp.missing_races(targets, lp.read_snapshots(wt, targets), slot)
+    raw = lp.read_raw(wt, week)
+    selected = lp.built_this_run(raw, started)[0]
+    problems = lp.publish_problems(targets, raw, lp.read_snapshots(wt, targets or selected), started, now_jst())
+    if problems:
+        log("pipeline_not_published", week=week, targets=targets, problems=problems)
+        return 1
+    commit = lp.commit_and_push(wt, week, sha, deadline, run, log, now_fn=now_jst)
     warned = [r["step"] for r in results if r["rc"] != 0]
-    log("pipeline_done", week=week, commit=commit, targets=targets, missing=after, keep_going_failed=warned)
-    return 0 if after == [] else 1     # 対象が分からない（None）・そろわないは失敗として残す
+    leading = ((raw or {}).get("collection_report") or {}).get("leading") or {}
+    log("pipeline_done", week=week, commit=commit, targets=targets or selected, keep_going_failed=warned,
+        leading_entries=leading.get("entries"))
+    if commit is None:
+        return 0 if targets is not None else 1
+    # 公開できたら、そのまま券を作る（10:05・13:05 の tickets を待たない。再試行で作れたときも拾える）
+    rc = cmd_tickets()
+    return rc or (0 if targets is not None else 1)    # 対象が分からなかったときは失敗として残す
 
 
 COMMANDS = {"ensure-odds-live": cmd_ensure_odds_live, "tickets": cmd_tickets, "results": cmd_results,

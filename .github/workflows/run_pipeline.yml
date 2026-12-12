@@ -7,7 +7,7 @@ on:
   # 2026-12-13 から、開催日の予想は手元の Mac mini の launchd で作る（scripts/local_pipeline.py・docs/RACEDAY_AUTO.md）。
   # GitHub Actions から頼むとリーディング（騎手・調教師）の API が 403 を返すため（2026-12-12）。
   # 定時（schedule）は外した。このワークフローは、Mac mini が作れなかったときに scripts/kick_pipeline.py が
-  # 起動する保険（10:25・13:25）と、手での実行のために残す。ここで作るとリーディングは欠ける。
+  # 起動する保険（10:50・13:50）と、手での実行のために残す。ここで作るとリーディングは欠ける。
   workflow_dispatch:
     inputs:
       week_id:
