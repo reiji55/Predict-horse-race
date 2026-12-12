@@ -314,7 +314,7 @@ def complete_leading_stats(venues: list[str], period: str, baseline: dict[str, A
             attempt[kind] = state["last"][kind]
             if report.get("complete"):
                 state["complete"][kind] = rows
-            elif report.get("stopped") in ("consecutive_failures", "no_rank"):
+            elif report.get("stopped") in ("consecutive_failures", "no_rank", "rate_limited"):
                 state["gave_up"][kind] = report["stopped"]
         state["attempts"].append(attempt)
         if all(isinstance(a, dict) and a.get("skipped") for a in attempt.values()):

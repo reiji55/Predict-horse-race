@@ -44,6 +44,8 @@ def _request(method: str, url: str, **kwargs) -> requests.Response | None:
     # 取り直しも含めて頼まない（呼び出し側の時間の上限を、http の取り直しで越えないため）
     deadline = kwargs.pop("deadline", None)
 
+    global _last_status
+    _last_status = None
     attempts = MAX_RETRIES + 1
     for attempt in range(1, attempts + 1):
         if deadline is not None and time.monotonic() + MIN_INTERVAL_SEC + JITTER_SEC + TIMEOUT_SEC > deadline:
@@ -59,12 +61,21 @@ def _request(method: str, url: str, **kwargs) -> requests.Response | None:
         except requests.RequestException as exc:
             logger.warning("取得失敗 (試行%d/%d) %s url=%s error=%s", attempt, attempts, method, url, exc)
             status = getattr(getattr(exc, "response", None), "status_code", None)
+            _last_status = status
             if status == 429:
                 # 取得元が「頼みすぎ」と言っている。すぐには取り直さない
                 logger.error("取得元から頼みすぎの応答 (429)。取り直さずに諦めます %s url=%s", method, url)
                 return None
     logger.error("取得を諦めました %s url=%s", method, url)
     return None
+
+
+_last_status: int | None = None
+
+
+def last_status() -> int | None:
+    """直前の取得が失敗したときの HTTP の状態（429 など）。成功・通信の失敗・まだ頼んでいないなら None。"""
+    return _last_status
 
 
 def get(url: str, **kwargs) -> requests.Response | None:

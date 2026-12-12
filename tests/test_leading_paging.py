@@ -429,7 +429,9 @@ def test_an_early_gap_is_retried_even_while_the_next_page_errors(source):
     assert len(stats) == 200
 
 
-@pytest.mark.parametrize("modes", [[100, 20] * 40, [20, 100] * 40])
+@pytest.mark.parametrize("modes", [[100, 20] * 40, [20, 100] * 40, [20, 20, 100, 100] * 20,
+                                   [100, 100, 20, 20] * 20, [100, 100] + [20, 100] * 40,
+                                   [20, 20, 20, 100, 100, 100] * 15])
 def test_a_source_that_alternates_forms_every_time(source, modes):
     """取得元が100件の形と20件の形を1回ごとに交互に返す。番号の選び方が形と逆に固定されず、184人が揃う。"""
     source(FakeSource(184, modes=list(modes)))
@@ -501,3 +503,16 @@ def test_rows_without_rank_stop_and_keep_what_was_read(source):
     stats, report = _fetch()
     assert len(stats) == 20 and len(fake.calls) == 1
     assert not report["complete"] and report["stopped"] == "no_rank"
+
+
+def test_rate_limited_stops_the_fetch(source, monkeypatch):
+    """取得元が 429（頼みすぎ）と答えたら、すぐに次を頼まずに止める。"""
+    calls: list = []
+
+    def limited(*args, **kwargs):
+        calls.append(1)
+        monkeypatch.setattr(leading_api.http_common, "_last_status", 429)
+        raise RuntimeError("429")
+    source(limited)
+    stats, report = _fetch()
+    assert len(calls) == 1 and report["stopped"] == "rate_limited" and stats is None

@@ -100,6 +100,7 @@ from __future__ import annotations
 
 import json
 import logging
+import random
 import re
 from urllib.parse import urlsplit
 import time
@@ -480,12 +481,12 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
     short_totals: list[int] = []          # 正常な表の満杯でない最終ページで見た、全体の人数
     tries: dict[int, int] = {}
     end_tries = 0
+    end_page_tries: dict[int, int] = {}   # 人数の確かめで、ページごとに頼んだ回数
     # 返事の形はしばらく同じ形が続く（2026-12-09 の確認：同じページを4回続けてエラーのこともある）。
     # エラーや100件の形が来た直後は100件の形での番号を、20件の形が来た直後は20件の形での番号を先に頼む
     prefer_large = False
-    # 取得元が形を交互に変えて答えることもある（12/12 の再レビュー）。直前の形で選んだ番号が外れたら、見立てを
-    # 「直前と同じ形が来る」と「直前と逆の形が来る」の間で切り替える
-    guess_flip = False
+    # 外れた後の番号の選び方のくじ（同じ取得なら同じ並び）
+    rng = random.Random(f"{category}-{year}")
     asked_large: bool | None = None       # 今回の番号が、どちらの形での番号か（両方で同じ番号なら None）
     kinds = {k: 0 for k in (PAGE_OK, PAGE_PARTIAL, PAGE_ERROR, PAGE_UNKNOWN, PAGE_INCONSISTENT, PAGE_NO_RANK)}
     conflicts: list[dict[str, Any]] = []
@@ -509,11 +510,20 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
             break
         if total is not None and not missing:
             # 揃ったが人数の根拠が1回だけ：満杯でない最終ページになり得るページをもう一度見る（別枠の回数）
-            pages = _in_preferred_form(_short_pages_for(total), prefer_large)
+            short_pages = _short_pages_for(total)
+            pages = _in_preferred_form(short_pages, prefer_large)
             if pages and end_tries < MAX_END_TRIES:
-                page = pages[0]
+                # はじめは見立ての順。外れた後は、どちらの形での番号かをくじで選ぶ（取得元の形の切り替わりの周期に、
+                # 番号の選び方が逆に固定されない）
+                page = pages[0] if not end_page_tries or len(pages) == 1 else rng.choice(pages)
                 end_tries += 1
-                asked_large = None
+                end_page_tries[page] = end_page_tries.get(page, 0) + 1
+                if len(short_pages) == 2:
+                    asked_large = page == short_pages[1]
+                elif short_pages and total % PAGE_SIZE == 0:
+                    asked_large = True            # 20の倍数：100件の形でしか確かめられない
+                else:
+                    asked_large = None
         else:
             # 人数が未確定の間は、見えた順位の次（missing の最後）と前の抜けとを交互に先に試す。読めない行のページを
             # 取り直し続けて先の正常なページを頼めなくなることも、範囲外の先のページを頼み続けて前の抜けを取り直せなく
@@ -528,7 +538,10 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
                 open_pages = [p for p in _in_preferred_form(forms, prefer_large)
                               if tries.get(p, 0) < max_tries_per_page]
                 if open_pages:
-                    page = open_pages[0]
+                    # はじめは見立ての順。この順位のページで外れた後は、どちらの形での番号かをくじで選ぶ
+                    # （取得元の形の切り替わりの周期に、番号の選び方が逆に固定されない）
+                    missed = any(tries.get(p, 0) for p in forms)
+                    page = rng.choice(open_pages) if missed and len(open_pages) > 1 else open_pages[0]
                     tries[page] = tries.get(page, 0) + 1   # 新しい順位が取れたら戻す（外れた回だけ数える）
                     counted = True
                     asked_large = None if len(forms) == 1 else page == forms[1]
@@ -550,6 +563,9 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
         except RuntimeError:
             failures += 1
             failures_in_a_row += 1
+            if http_common.last_status() == 429:
+                stopped = "rate_limited"          # 取得元が「頼みすぎ」と言った。すぐには頼まない
+                break
             if failures_in_a_row >= MAX_CONSECUTIVE_FAILURES:
                 stopped = "consecutive_failures"
                 break
@@ -567,9 +583,7 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
         elif seen.get("size"):
             observed_large = seen["size"] == LARGE_PAGE_SIZE
         if observed_large is not None:
-            if asked_large is not None and observed_large != asked_large:
-                guess_flip = not guess_flip       # 見立てが外れた：同じ形／逆の形の見立てを切り替える
-            prefer_large = observed_large != guess_flip
+            prefer_large = observed_large
         if seen["kind"] == PAGE_NO_RANK:
             # 順位の番号が読めない＝表の作りが変わった。抜けを数えられないので、読めた分を残して止める
             logger.warning("%s リーディング page=%d: 順位の番号が読めない行があります。ここで取得を止めます",
