@@ -1,8 +1,8 @@
 {
   "schema": "market-mix-summary-v1",
   "version": "market-mix-v1",
-  "generated_at": "2026-12-07T03:46:11+09:00",
-  "as_of": "2026-12-07",
+  "generated_at": "2026-12-12T17:01:17+09:00",
+  "as_of": "2026-12-12",
   "as_of_mode": "live",
   "used_for_prediction": false,
   "official_results_untouched": true,
@@ -14,9 +14,9 @@
   },
   "status": "checkpoint_30",
   "warnings": [],
-  "races": 61,
-  "training_pool": 43,
-  "evaluated": 32,
+  "races": 64,
+  "training_pool": 46,
+  "evaluated": 35,
   "pending_result": [],
   "eligibility_unverified": [],
   "eligibility_unverified_overdue": [],
@@ -65,10 +65,11 @@
     "20261128",
     "20261129",
     "20261205",
-    "20261206"
+    "20261206",
+    "20261212"
   ],
   "decision": {
-    "counted_races": 33,
+    "counted_races": 36,
     "reached": {
       "30": "20261205"
     },
@@ -129,53 +130,53 @@
         }
       }
     },
-    "resolved_through": "20261206",
+    "resolved_through": "20261212",
     "unresolved": [],
     "status": "checkpoint_30"
   },
   "decision_fixed": null,
   "decision_check": null,
   "to_date": {
-    "races_in_window": 32,
-    "evaluated": 32,
-    "n_day": 13,
+    "races_in_window": 35,
+    "evaluated": 35,
+    "n_day": 14,
     "pending_result": [],
     "excluded_by_result_contract": [],
-    "primary_mean_D": 0.032398,
+    "primary_mean_D": 0.034332,
     "variants_mean_D": {
-      "payout=0.725|shape=harville|cap=on": 0.04101,
-      "payout=0.725|shape=harville|cap=off": 0.037176,
-      "payout=0.725|shape=discounted_harville|cap=on": 0.040735,
-      "payout=0.725|shape=discounted_harville|cap=off": 0.036353,
-      "payout=0.725|shape=uniform|cap=on": 0.03128,
-      "payout=0.725|shape=uniform|cap=off": 0.028377,
-      "payout=0.75|shape=harville|cap=on": 0.032398,
-      "payout=0.75|shape=harville|cap=off": 0.030509,
-      "payout=0.75|shape=discounted_harville|cap=on": 0.031051,
-      "payout=0.75|shape=discounted_harville|cap=off": 0.030532,
-      "payout=0.75|shape=uniform|cap=on": 0.023558,
-      "payout=0.75|shape=uniform|cap=off": 0.023189,
-      "payout=0.775|shape=harville|cap=on": 0.022975,
-      "payout=0.775|shape=harville|cap=off": 0.025174,
-      "payout=0.775|shape=discounted_harville|cap=on": 0.023954,
-      "payout=0.775|shape=discounted_harville|cap=off": 0.023691,
-      "payout=0.775|shape=uniform|cap=on": 0.015762,
-      "payout=0.775|shape=uniform|cap=off": 0.010466
+      "payout=0.725|shape=harville|cap=on": 0.043228,
+      "payout=0.725|shape=harville|cap=off": 0.039528,
+      "payout=0.725|shape=discounted_harville|cap=on": 0.04298,
+      "payout=0.725|shape=discounted_harville|cap=off": 0.038891,
+      "payout=0.725|shape=uniform|cap=on": 0.035071,
+      "payout=0.725|shape=uniform|cap=off": 0.032418,
+      "payout=0.75|shape=harville|cap=on": 0.034332,
+      "payout=0.75|shape=harville|cap=off": 0.032517,
+      "payout=0.75|shape=discounted_harville|cap=on": 0.033158,
+      "payout=0.75|shape=discounted_harville|cap=off": 0.03265,
+      "payout=0.75|shape=uniform|cap=on": 0.027006,
+      "payout=0.75|shape=uniform|cap=off": 0.026668,
+      "payout=0.775|shape=harville|cap=on": 0.024632,
+      "payout=0.775|shape=harville|cap=off": 0.026609,
+      "payout=0.775|shape=discounted_harville|cap=on": 0.025608,
+      "payout=0.775|shape=discounted_harville|cap=off": 0.025363,
+      "payout=0.775|shape=uniform|cap=on": 0.01873,
+      "payout=0.775|shape=uniform|cap=off": 0.016138
     },
     "secondary": {
-      "win_logloss": -0.025196,
-      "top3_brier": 0.000644,
-      "T1_vs_harville_mkt": 0.18275
+      "win_logloss": -0.028981,
+      "top3_brier": 0.000588,
+      "T1_vs_harville_mkt": 0.193009
     },
-    "secondary_p_model_mean_D": 0.054182,
-    "secondary_p_model_n": 32,
+    "secondary_p_model_mean_D": 0.054432,
+    "secondary_p_model_n": 35,
     "champion_segments": [
       {
         "model_id": "win-v1-speed-guard",
         "config_hash": "097972c4afa00737",
         "from_day": "20261024",
-        "n": 32,
-        "mean_D": 0.032398
+        "n": 35,
+        "mean_D": 0.034332
       }
     ]
   },
