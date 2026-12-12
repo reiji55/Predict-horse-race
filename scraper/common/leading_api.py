@@ -99,6 +99,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from urllib.parse import urlsplit
 import time
 from typing import Any
 
@@ -136,8 +137,10 @@ REQUEST_RESERVE_SEC = http_common.MIN_INTERVAL_SEC + http_common.JITTER_SEC + ht
 # refの抽出（5桁ゼロ埋めだが、英字混在の保険で \w+）
 _REF_RE = re.compile(r"/(?:jockey|trainer)/+(\w+)")  # スラッシュ重複にも耐える（人の行を数えるときの、ゆるい形）
 # 人のID：5文字の英数字（英字混在の保険）で、数字を1つ以上含む。detail・result などのパスの語は ID にしない
-_PERSON_ID = r"(?=[0-9A-Za-z]{0,4}[0-9])([0-9A-Za-z]{5})(?![0-9A-Za-z_])"
-_STRICT_REF_RE = {cat: re.compile(rf"/{cat}/+{_PERSON_ID}") for cat in ("jockey", "trainer")}
+# パス全体が「/{種類}/{ID}/」の形のときだけ人のページとみなす（クエリ・フラグメントの中や、ID の後ろに続きがある
+# パスは見ない）。ID は5文字の英数字（英字混在の保険）で、数字を1つ以上含む（detail・result などの語は ID にしない）
+_PERSON_PATH_RE = {cat: re.compile(rf"/+{cat}/+((?=[0-9A-Za-z]{{0,4}}[0-9])[0-9A-Za-z]{{5}})/*")
+                   for cat in ("jockey", "trainer")}
 _WINS_RE = re.compile(r"([\d,]+)\s*勝")
 _WIN_RATE_RE = re.compile(r"勝率[：:]\s*([\d.]+)\s*%")
 _PLACE2_RATE_RE = re.compile(r"連対率[：:]\s*([\d.]+)\s*%")
@@ -263,8 +266,9 @@ def _rank_of(item: Any) -> int | None:
 
 def _person_ref(href: str, category: str | None) -> str | None:
     """リンクの人のID。category（jockey／trainer）を渡せば、その種類のページへのリンクだけを認める。"""
+    path = urlsplit(href.strip()).path
     for cat in ((category,) if category else ("jockey", "trainer")):
-        m = _STRICT_REF_RE[cat].search(href)
+        m = _PERSON_PATH_RE[cat].fullmatch(path)
         if m:
             return m.group(1)
     return None
@@ -552,6 +556,8 @@ def fetch_leading(category: str, year: str, *, bel: str = BEL_ALL,
         stopped = "complete"              # 上限ちょうどの最後の返事で揃った（次のループの頭で確かめる前に抜けた）
     upto = total if total is not None else (max(rank_to_ref) if rank_to_ref else 0)
     missing = _missing_ranges(set(rank_to_ref), upto)
+    if stopped == "complete" and conflicts:
+        stopped = "rank_conflicts"        # 揃ったが、取得の途中で順位・人数が動いた（complete にしない）
     complete = (stopped == "complete" and not conflicts and not missing
                 and len(rank_to_ref) == len(ref_to_rank) == len(merged) == total)
     summary = {

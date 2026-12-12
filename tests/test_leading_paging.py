@@ -232,7 +232,11 @@ def _row_without_ref(rank: int, href: str) -> str:
 
 @pytest.mark.parametrize("href", ["/jockey/", "https://db.sp.netkeiba.com/jockey/", "#",
                                   "https://db.sp.netkeiba.com/jockey/detail/",       # パスの語を ID にしない
-                                  "https://db.sp.netkeiba.com/trainer/00020/"])       # 違う種類のページ
+                                  "https://db.sp.netkeiba.com/trainer/00020/",        # 違う種類のページ
+                                  "/jockey/detail/?next=/jockey/99999/",              # クエリの中は見ない
+                                  "/jockey/99999-invalid/",                           # ID の後ろに続き
+                                  "/jockey/00020/extra/",
+                                  "/horse/jockey/00020/"])
 def test_ranked_row_with_broken_link_is_partial(href):
     html = "\n".join(_row(r) for r in range(1, 20)) + _row_without_ref(20, href)
     seen = leading_api._read_page(html, 1, "2026", "jockey")
@@ -250,13 +254,15 @@ def test_broken_last_link_every_time_is_not_a_short_table(source):
     assert report["missing_ranks"] == [[20, 20]] and len(stats) == 183
 
 
-def test_a_detail_link_on_the_last_row_is_not_complete(source):
-    """184位のリンクが /jockey/detail/。以前は detail を ID と読み、00184 が欠けたまま complete になり得た。"""
+@pytest.mark.parametrize("href", ["https://db.sp.netkeiba.com/jockey/detail/", "/jockey/99999-invalid/",
+                                  "/jockey/detail/?next=/jockey/99999/"])
+def test_a_broken_link_on_the_last_row_is_not_complete(source, href):
+    """184位のリンクが壊れている。以前は detail や 99999 を ID と読み、00184 が欠けたまま complete になり得た。"""
     def row(rank, ref):
-        return _row_without_ref(rank, "https://db.sp.netkeiba.com/jockey/detail/") if rank == 184 else _row(rank, ref)
+        return _row_without_ref(rank, href) if rank == 184 else _row(rank, ref)
     source(FakeSource(184, seed=9, row=row))
     stats, report = _fetch()
-    assert not report["complete"] and "detail" not in stats and "00184" not in stats
+    assert not report["complete"] and not ({"detail", "99999", "00184"} & set(stats))
 
 
 def test_person_ref_accepts_ids_with_letters():
@@ -265,6 +271,8 @@ def test_person_ref_accepts_ids_with_letters():
     assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/01061/", "trainer") is None
     assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/result/", None) is None
     assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/011678/", None) is None
+    assert leading_api._person_ref("/jockey/01061", "jockey") == "01061"
+    assert leading_api._person_ref("https://db.sp.netkeiba.com/jockey/01061/?x=1#y", "jockey") == "01061"
 
 
 def test_broken_last_link_once_then_clean_completes(source):
