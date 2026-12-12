@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import random
+import threading
 import time
 
 import requests
@@ -55,7 +56,29 @@ def _request(method: str, url: str, **kwargs) -> requests.Response | None:
         global _last_request_at
         _last_request_at = time.monotonic()
         try:
-            resp = requests.request(method, url, headers=headers, timeout=TIMEOUT_SEC, **kwargs)
+            if deadline is None:
+                resp = requests.request(method, url, headers=headers, timeout=TIMEOUT_SEC, **kwargs)
+            else:
+                # requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。締切までに返らなければ
+                # 待つのをやめる（呼び出し側の時間の分け方を守る。取り残した通信は自分の timeout で終わる）
+                left = max(0.1, deadline - time.monotonic())
+                box: dict = {}
+
+                def call() -> None:
+                    try:
+                        box["resp"] = requests.request(method, url, headers=headers,
+                                                       timeout=min(TIMEOUT_SEC, left), **kwargs)
+                    except BaseException as exc:  # noqa: BLE001 — 呼び出し側のスレッドで投げ直す
+                        box["exc"] = exc
+                worker = threading.Thread(target=call, name="http-deadline", daemon=True)
+                worker.start()
+                worker.join(left)
+                if worker.is_alive():
+                    logger.warning("締切までに返らないので待つのをやめます %s url=%s", method, url)
+                    return None
+                if "exc" in box:
+                    raise box["exc"]
+                resp = box["resp"]
             resp.raise_for_status()
             return resp
         except requests.RequestException as exc:
