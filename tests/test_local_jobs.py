@@ -450,6 +450,9 @@ def test_refused_reads_porcelain() -> None:
     assert lj._refused("To x\n!\tabc:refs/heads/main\t[rejected] (fetch first)\nDone\n")
     assert lj._refused("To x\n!\tabc:refs/heads/main\t[remote rejected] (pre-receive hook declined)\nDone\n")
     assert not lj._refused("")
+    assert not lj._refused("To x\n!\tabc:refs/heads/main\t[remote failure] (remote failed to report status)\nDone\n")
+    assert not lj._refused("To x\n!\tabc:refs/heads/main-old\t[rejected] (fetch first)\nDone\n")
+    assert not lj._refused("To x\n!\tabc:refs/heads/x/refs/heads/main\t[rejected] (fetch first)\nDone\n")
 
 
 def test_undo_never_drops_a_published_commit_with_the_same_subject(repo, tmp_path) -> None:
@@ -753,6 +756,8 @@ def test_launcher_runs_an_immutable_snapshot_of_origin_main(tmp_path, monkeypatc
     first = rl.snapshot(dev, root, lock)
     assert (first / "scripts" / "raceday_auto.py").read_text() == "v1"
     assert rl.snapshot(dev, root, lock) == first                  # 同じ版なら同じ写し
+    # fetch の設定がほかのブランチだけを追っていても、origin/main を取り直す（refspec を明示）
+    _git(dev, "config", "remote.origin.fetch", "+refs/heads/odds-live:refs/remotes/origin/odds-live")
     other = tmp_path / "other"                                    # main が進む
     _git(tmp_path, "clone", "-q", str(origin), str(other))
     (other / "scripts" / "raceday_auto.py").write_text("v2")

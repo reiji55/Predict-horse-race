@@ -44,7 +44,8 @@ def snapshot(repo: Path, root: Path = CODE_ROOT, lock: Path = LAUNCH_LOCK) -> Pa
         fcntl.flock(f, fcntl.LOCK_EX)
         try:
             try:
-                fetched = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin", "main"],
+                fetched = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "origin",
+                                          "+refs/heads/main:refs/remotes/origin/main"],
                                          capture_output=True, timeout=120).returncode == 0
             except subprocess.TimeoutExpired:
                 fetched = False             # 失敗でも時間切れでも、手元の origin/main の版で続ける

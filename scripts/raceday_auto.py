@@ -239,8 +239,9 @@ def send_race(wt: Path, rel: str, post: datetime.datetime, message: str, sha: st
         if out.returncode == 0:
             return "pushed", run(["git", "rev-parse", "HEAD"], cwd=wt).strip(), now_jst()
         log("push_retry", record=rel, attempt=attempt + 1)
-        run(["git", "fetch", "-q", "origin", "main"], cwd=wt)
-        tip = run(["git", "rev-parse", "origin/main"], cwd=wt).strip()   # 比べた版に載せる（間に進んでも混ぜない）
+        # refspec を明示（remote.origin.fetch の設定によらない）。この fetch が取った版を固定し、比べた版に載せる
+        run(["git", "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main"], cwd=wt)
+        tip = run(["git", "rev-parse", "FETCH_HEAD"], cwd=wt).strip()
         if subprocess.run(["git", "diff", "--quiet", sha, tip, "--", *inputs], cwd=wt).returncode != 0:
             run(["git", "reset", "-q", "--hard", "HEAD~1"], cwd=wt)
             return "inputs_changed", None, None

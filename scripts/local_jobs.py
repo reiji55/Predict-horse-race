@@ -564,7 +564,7 @@ def _fetch_main(wt: Path) -> str:
         ok = False
     if not ok:
         raise RuntimeError("公開先（main）を読めない：送れたかどうか確かめられない")
-    return _git(wt, "rev-parse", "refs/remotes/origin/main").strip()
+    return _git(wt, "rev-parse", "FETCH_HEAD").strip()        # この fetch が取った版（作業ツリーごと。共有の ref によらない）
 
 
 def _contains(wt: Path, commit: str, tip: str) -> bool:
@@ -576,8 +576,20 @@ def _contains(wt: Path, commit: str, tip: str) -> bool:
 
 
 def _refused(porcelain: str) -> bool:
-    """git push --porcelain の出力で、main への更新を公開先がはっきり断ったか（[rejected]・[remote rejected]）。"""
-    return any(line.startswith("!\t") and "refs/heads/main" in line for line in porcelain.splitlines())
+    """git push --porcelain の出力で、main への更新を公開先がはっきり断ったか。
+
+    行は「フラグ TAB 送り元:宛先 TAB 状態 (理由)」。フラグが !、宛先がちょうど refs/heads/main、状態が [rejected] か
+    [remote rejected] のときだけ。[remote failure]（公開先が更新の結果を返さなかった）などは断ったと見なさない。
+    """
+    for line in porcelain.splitlines():
+        parts = line.split("\t")
+        if len(parts) < 3 or parts[0] != "!":
+            continue
+        dest = parts[1].rsplit(":", 1)[-1]
+        status = parts[2].split(" (", 1)[0].strip()
+        if dest == "refs/heads/main" and status in ("[rejected]", "[remote rejected]"):
+            return True
+    return False
 
 
 def _undo_commit(wt: Path, mine: str, parent: str) -> None:
