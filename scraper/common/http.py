@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import logging
 import random
+import socket
 import threading
 import time
 
@@ -87,6 +88,18 @@ def last_status() -> int | None:
     return _last_status
 
 
+def _abort(resp: requests.Response) -> None:
+    """読み取り中のレスポンスの接続を断ち切る（読み取りのロックを取らない）。読み取り中の recv はすぐ終わる。"""
+    sock = getattr(getattr(getattr(resp, "raw", None), "_connection", None), "sock", None)
+    if sock is None:
+        return
+    try:
+        # SSLSocket.shutdown は TLS の状態を書き換えるので、素のソケットの shutdown を呼ぶ
+        socket.socket.shutdown(sock, socket.SHUT_RDWR)
+    except (OSError, TypeError):
+        pass
+
+
 def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                          kwargs: dict) -> requests.Response | None:
     """締切（time.monotonic()）までに通信全体が終わったレスポンス。終わらなければ None。
@@ -142,7 +155,8 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
     if resp.status_code >= 400:
         return resp                           # raise_for_status で扱う（429 は last_status に残る）
     if not done.wait(max(0.0, deadline - time.monotonic())):   # 残りの時間は、待つ直前に計り直す
-        abandoned.set()                       # 読み取り側が次の一切れで気づいて閉じる
+        abandoned.set()
+        _abort(resp)                          # 読み取り中の recv を断ち切る（読み取り側が気づいて閉じる）
         return None
     if "exc" in box:
         raise box["exc"]

@@ -44,15 +44,16 @@ class _SlowBody(requests.Response):
 
 def test_a_slow_response_is_abandoned_at_the_deadline(quick_manners, monkeypatch):
     """接続・読み取りのそれぞれの上限の内側で遅い通信でも、締切で（通信が終わる前に）待つのをやめる。"""
-    release, finished = threading.Event(), threading.Event()
+    release, started, finished = threading.Event(), threading.Event(), threading.Event()
 
     def slow(*a, **k):
+        started.set()
         release.wait(5)
         finished.set()
     monkeypatch.setattr(http.requests, "request", slow)
     start = time.monotonic()
     assert http.get("https://example.invalid/", deadline=start + 0.5) is None
-    assert not finished.is_set()                              # 取得側はまだ終わっていない
+    assert started.is_set() and not finished.is_set()        # 取得側はヘッダーを待っていて、まだ終わっていない
     release.set()
 
 
@@ -123,3 +124,36 @@ def test_a_trickling_body_stops_and_closes_at_the_deadline(quick_manners, monkey
     assert http.get("https://example.invalid/", deadline=start + 0.4) is None
     assert time.monotonic() - start < 0.8
     assert resp.stopped.wait(1) and resp.closed.is_set()      # 読み取りをやめて閉じた（スレッドも終わる）
+
+
+def test_a_real_trickling_connection_is_cut_at_the_deadline(quick_manners):
+    """本物の接続（urllib3）で、ヘッダーの後に本文を 50ms ごとに1バイト送り続ける。締切で戻り、接続も断ち切られる。"""
+    import socket as _socket
+
+    server = _socket.socket()
+    server.bind(("127.0.0.1", 0))
+    server.listen(1)
+    cut = threading.Event()
+
+    def serve() -> None:
+        conn, _ = server.accept()
+        conn.recv(65536)
+        conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 100000\r\n\r\n")
+        try:
+            for _ in range(200):
+                time.sleep(0.05)
+                conn.sendall(b"x")
+        except OSError:
+            cut.set()                                     # 相手（取得側）が接続を断ち切った
+        finally:
+            conn.close()
+    threading.Thread(target=serve, daemon=True).start()
+    start = time.monotonic()
+    assert http.get(f"http://127.0.0.1:{server.getsockname()[1]}/", deadline=start + 0.5) is None
+    assert time.monotonic() - start < 1.0
+    assert cut.wait(2)
+    deadline_threads = [th for th in threading.enumerate() if th.name == "http-deadline"]
+    for th in deadline_threads:
+        th.join(1)
+    assert not any(th.is_alive() for th in deadline_threads)
+    server.close()
