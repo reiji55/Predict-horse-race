@@ -159,3 +159,27 @@ def test_a_real_trickling_connection_is_cut_at_the_deadline(quick_manners, extra
         th.join(1)
     assert not any(th.is_alive() for th in deadline_threads)
     server.close()
+
+
+def test_headers_after_the_deadline_are_closed_without_reading_the_body(quick_manners, monkeypatch):
+    """ヘッダーが締切の後に届いた。呼び出し側はもう戻っている。読み取り側は本文を読まずに閉じる。"""
+    release = threading.Event()
+    resp = _Trickle()
+    read = threading.Event()
+    original = resp.iter_content
+
+    def iter_content(chunk_size=1):
+        read.set()
+        return original(chunk_size)
+    resp.iter_content = iter_content  # type: ignore[method-assign]
+
+    def late(*a, **k):
+        release.wait(5)
+        return resp
+    monkeypatch.setattr(http.requests, "request", late)
+    called = threading.Event()
+    monkeypatch.setattr(http.requests, "request", lambda *a, **k: (called.set(), late())[1])
+    assert http.get("https://example.invalid/", deadline=time.monotonic() + 0.5) is None
+    assert called.is_set()
+    release.set()                                             # 締切の後にヘッダーが届く
+    assert resp.closed.wait(1) and not read.is_set()

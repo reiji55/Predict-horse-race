@@ -61,7 +61,8 @@ def _request(method: str, url: str, **kwargs) -> requests.Response | None:
                 resp = requests.request(method, url, headers=headers, timeout=TIMEOUT_SEC, **kwargs)
             else:
                 # requests の timeout は接続と読み取りのそれぞれの上限で、通信全体の上限ではない。締切までに返らなければ
-                # 待つのをやめる（呼び出し側の時間の分け方を守る。取り残した通信は自分の timeout で終わる）
+                # 待つのをやめる（呼び出し側の時間の分け方を守る）。ヘッダー待ちなら取り残した通信は自分の timeout で
+                # 終わり、本文待ちなら接続を shutdown して読み取りを終わらせる（_request_by_deadline）
                 resp = _request_by_deadline(method, url, headers, deadline, kwargs)
                 if resp is None:
                     logger.warning("締切までに返らないので待つのをやめます %s url=%s", method, url)
@@ -131,6 +132,10 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
                 return
             box["resp"] = resp
             head.set()
+            if abandoned.is_set() or time.monotonic() > deadline:
+                abandoned.set()               # ヘッダーが締切の後に届いた：本文を読まずに閉じる
+                resp.close()
+                return
             # 本文は少しずつ読み、締切を越えたら（少しずつ届き続けても）読むのをやめて閉じる。
             # 1回の読み取りも timeout（締切の残り以下）で終わる
             chunks: list[bytes] = []
@@ -155,6 +160,10 @@ def _request_by_deadline(method: str, url: str, headers: dict, deadline: float,
     threading.Thread(target=call, name="http-deadline", daemon=True).start()
     if not head.wait(max(0.0, deadline - time.monotonic())):
         abandoned.set()
+        # 読み取り側は「レスポンスを置く → abandoned を見る」、こちらは「abandoned を立てる → レスポンスを見る」の順。
+        # 行き違いでレスポンスが置かれた後なら、読み取り側が本文を読み始めていても接続を断ち切る
+        if "resp" in box:
+            _abort(box["resp"])
         return None
     if "resp" not in box:
         raise box["exc"]
