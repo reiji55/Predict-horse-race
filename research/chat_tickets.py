@@ -42,6 +42,14 @@ RESULTS_REL = "data/race_results.json"
 MAIN_VERSION = "edge-v0"
 STRATEGY = "x_out_2"
 UNIT_YEN = 100
+# 不正と分かっていて、理由も確かめた記録（記録は書き換えない）。ここに載った記録は不正のまま数えず（有効な記録にしない）、
+# 問題がここに書いたものと同じ間だけ、警告（invalid_records）と終了コード1の対象から外し、known_invalid_records に残す。
+KNOWN_INVALID: dict[str, dict[str, Any]] = {
+    "data/chat_tickets/20261128-kyoto-11/20261128T152358.json": {
+        "problems": ["engine_commit_differs"],
+        "reason": "履歴の浅いクローンで作った記録で、登録コミットを境目のコミットと取り違えた（PR #61 で浅いクローンを拒むよう修正）",
+    },
+}
 MAX_TICKETS = 5
 TRIO = "3連複"
 NOTE = ("チャットで出した本線（edge-v0 = portfolio-shadow-v1 の x_out_2）の参考券。research/chat_tickets.py make で作り、"
@@ -463,7 +471,10 @@ def audit(repo: Path | None = None, out_dir: Path | None = None, reference: dict
     for r in rows:
         common.write_json(out_dir / "races" / f"{r['race_id']}.json", r)
 
-    invalid = [{"record": i["record"], "problems": i["problems"]} for i in checked if not i["valid"]]
+    invalid_all = [{"record": i["record"], "problems": i["problems"]} for i in checked if not i["valid"]]
+    known_invalid = [{**i, "reason": KNOWN_INVALID[i["record"]]["reason"]} for i in invalid_all
+                     if i["record"] in KNOWN_INVALID and i["problems"] == KNOWN_INVALID[i["record"]]["problems"]]
+    invalid = [i for i in invalid_all if i["record"] not in {k["record"] for k in known_invalid}]
     if invalid:
         warnings.append("invalid_records")
     evaluated = [r for r in rows if r["status"] == "evaluated"]
@@ -477,6 +488,7 @@ def audit(repo: Path | None = None, out_dir: Path | None = None, reference: dict
         "records": len(checked),
         "valid_records": sum(1 for i in checked if i["valid"]),
         "invalid_records": invalid,
+        "known_invalid_records": known_invalid,
         "races": len(rows),
         "bet_races": sum(1 for r in rows if r.get("action") == "bet"),
         "pass_races": sum(1 for r in rows if r.get("action") == "pass"),
@@ -530,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if validate_all(args.repo) else 0
     summary = audit(args.repo, args.out)
     print(json.dumps({k: summary.get(k) for k in ("status", "warnings", "records", "valid_records", "evaluated",
-                                                  "hits", "invalid_records")}, ensure_ascii=False))
+                                                  "hits", "invalid_records", "known_invalid_records")},
+                     ensure_ascii=False))
     if summary.get("warnings"):
         for w in summary["warnings"]:
             logger.warning("chat tickets: %s", w)
