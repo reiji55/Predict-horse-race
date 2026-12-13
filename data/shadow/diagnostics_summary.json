@@ -1,6 +1,6 @@
 {
   "schema": "forward-diagnostics-summary-v1",
-  "generated_at": "2026-12-12T17:01:14+09:00",
+  "generated_at": "2026-12-13T17:01:08+09:00",
   "diagnostics_version": "forward-diagnostics-v1",
   "diagnostics_config_hash": "0e10c9314327c7fecc4386518d242d969f05dbee30fa840b6f2d8b9227e6bdd0",
   "spec": "docs/audit/FORWARD_DIAGNOSTICS_SPEC_20260927.md",
@@ -9,64 +9,64 @@
   "used_for_prediction": false,
   "note": "失敗段階の観測記録。少数標本なので良し悪しの判定には使わない。forward（事前登録後）と retrospective を分ける。予想・選定・買い目・重みには使わない。",
   "forward": {
-    "races": 52,
-    "available_races": 52,
+    "races": 55,
+    "available_races": 55,
     "unavailable": {},
-    "fixed_three_full_races": 52,
+    "fixed_three_full_races": 55,
     "fixed_three_axis_all_same_count": 19,
-    "fixed_three_axis_all_same_rate": 0.3654,
-    "mean_dominant_axis_exposure_ratio": 0.7884,
+    "fixed_three_axis_all_same_rate": 0.3455,
+    "mean_dominant_axis_exposure_ratio": 0.7866,
     "pairwise_mean_spearman": {
       "kei-gen": {
-        "races": 52,
-        "mean": 0.5145
+        "races": 55,
+        "mean": 0.5091
       },
       "kei-tetsu": {
-        "races": 52,
-        "mean": 0.9028
+        "races": 55,
+        "mean": 0.9017
       },
       "tetsu-gen": {
-        "races": 52,
-        "mean": 0.7306
+        "races": 55,
+        "mean": 0.729
       }
     },
     "speed_used_races": 13,
-    "speed_used_rate": 0.25,
+    "speed_used_rate": 0.2364,
     "recall": {
       "base": {
-        "races": 52,
-        "mean_at4": 0.4679,
-        "mean_at6": 0.6346
+        "races": 55,
+        "mean_at4": 0.4667,
+        "mean_at6": 0.6303
       },
       "top3": {
-        "races": 52,
-        "mean_at4": 0.4167,
-        "mean_at6": 0.6026
+        "races": 55,
+        "mean_at4": 0.4242,
+        "mean_at6": 0.6061
       },
       "kei_sel": {
-        "races": 52,
-        "mean_at4": 0.4551,
-        "mean_at6": 0.5962
+        "races": 55,
+        "mean_at4": 0.4545,
+        "mean_at6": 0.6
       },
       "tetsu_sel": {
-        "races": 52,
-        "mean_at4": 0.3397,
-        "mean_at6": 0.5128
+        "races": 55,
+        "mean_at4": 0.3273,
+        "mean_at6": 0.5152
       },
       "gen_sel": {
-        "races": 52,
-        "mean_at4": 0.2179,
-        "mean_at6": 0.3333
+        "races": 55,
+        "mean_at4": 0.2182,
+        "mean_at6": 0.3273
       },
       "chappy_integrated": {
-        "races": 52,
-        "mean_at4": 0.3974,
-        "mean_at6": 0.5641
+        "races": 55,
+        "mean_at4": 0.4061,
+        "mean_at6": 0.5636
       }
     },
     "by_char": {
       "kei": {
-        "cards": 52,
+        "cards": 55,
         "passes": 0,
         "not_evaluated": 0,
         "mean_direct_pair_coverage": 1.0,
@@ -75,7 +75,7 @@
         "winning_trio_selected_but_not_ticketed": 1
       },
       "tetsu": {
-        "cards": 52,
+        "cards": 55,
         "passes": 0,
         "not_evaluated": 0,
         "mean_direct_pair_coverage": 0.5,
@@ -84,16 +84,16 @@
         "winning_trio_selected_but_not_ticketed": 1
       },
       "gen": {
-        "cards": 52,
+        "cards": 55,
         "passes": 0,
         "not_evaluated": 0,
         "mean_direct_pair_coverage": 0.1667,
-        "conversion_loss_count": 6,
-        "winning_pair_present_but_not_ticketed": 6,
+        "conversion_loss_count": 7,
+        "winning_pair_present_but_not_ticketed": 7,
         "winning_trio_selected_but_not_ticketed": 0
       },
       "chappy": {
-        "cards": 51,
+        "cards": 54,
         "passes": 0,
         "not_evaluated": 0,
         "mean_direct_pair_coverage": 0.6667,
@@ -112,28 +112,28 @@
       }
     },
     "chappy_stage": {
-      "races": 52,
+      "races": 55,
       "actual_top3_counts_total": {
-        "integrated_top4": 62,
-        "integrated_top6": 88,
-        "roles": 58,
-        "tickets": 58
+        "integrated_top4": 67,
+        "integrated_top6": 93,
+        "roles": 60,
+        "tickets": 60
       },
       "actual_top3_drops_total": {
-        "integration_cut": 24,
+        "integration_cut": 25,
         "role_added_outside_integrated_top6": 3,
-        "role_cut": 33,
+        "role_cut": 36,
         "role_to_ticket_pairs_missing": 3
       }
     },
     "race_failure_stage_counts": {
-      "feature_miss": 33,
-      "base_rank_cut": 26,
-      "top3_rank_cut": 27,
-      "character_selection_cut": 49,
-      "chappy_integration_cut": 22,
-      "chappy_role_cut": 29,
-      "ticket_conversion_loss": 13
+      "feature_miss": 35,
+      "base_rank_cut": 27,
+      "top3_rank_cut": 28,
+      "character_selection_cut": 52,
+      "chappy_integration_cut": 23,
+      "chappy_role_cut": 32,
+      "ticket_conversion_loss": 14
     }
   },
   "retrospective": {

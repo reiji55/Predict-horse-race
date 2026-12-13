@@ -1,6 +1,6 @@
 {
   "schema": "portfolio-summary-v1",
-  "generated_at": "2026-12-12T17:01:14+09:00",
+  "generated_at": "2026-12-13T17:01:08+09:00",
   "config_version": "portfolio-v1",
   "config_hash": "239d0cc3cb31318fe6761706bfeb3f1682eae5b590e3e7278865850e1c8e8bcc",
   "engine": "market_trio",
@@ -8,13 +8,13 @@
   "used_for_prediction": false,
   "official_results_untouched": true,
   "note": "3連複ポートフォリオ層（observe-only、事前登録ではない）。確率は市場だけの分布で、モデルの優位性を含まない。的中確率は確率の和、期待回収は収録オッズのある組だけで測る市場の値で、構造上ほぼ払戻率になる。発走後の的中・払戻は反実仮想で、正式成績・ROI には入れない。展開のデータは無いので pace_unknown。",
-  "races": 64,
-  "used": 48,
+  "races": 67,
+  "used": 51,
   "errors": [],
   "pending_result": [
-    "20261212-chukyo-11",
-    "20261212-hanshin-11",
-    "20261212-nakayama-11"
+    "20261213-chukyo-11",
+    "20261213-hanshin-11",
+    "20261213-nakayama-11"
   ],
   "excluded": {
     "no_prerace_commit": [
@@ -40,63 +40,63 @@
   },
   "strategies": {
     "top_prob": {
-      "races": 48,
-      "mean_p_hit": 0.18446048269819573,
-      "mean_p_hit_given_x_out": 0.01033843440357014,
-      "mean_p_hit_given_x_in": 0.31490752627604335,
-      "mean_tickets_without_x": 0.20833333333333334,
-      "mean_max_exposure": 4.791666666666667,
-      "mean_expected_return_market": 0.7513128494256566,
+      "races": 51,
+      "mean_p_hit": 0.1866356235026958,
+      "mean_p_hit_given_x_out": 0.009730291203360131,
+      "mean_p_hit_given_x_in": 0.3179508107633151,
+      "mean_tickets_without_x": 0.19607843137254902,
+      "mean_max_exposure": 4.803921568627451,
+      "mean_expected_return_market": 0.7512356229888533,
       "realized_counterfactual": {
-        "races": 45,
-        "hits": 6,
-        "stake": 22500,
-        "payout": 14660
+        "races": 48,
+        "hits": 7,
+        "stake": 24000,
+        "payout": 17130
       }
     },
     "x_out_2": {
-      "races": 48,
-      "mean_p_hit": 0.1642388654936498,
-      "mean_p_hit_given_x_out": 0.08218745414699435,
-      "mean_p_hit_given_x_in": 0.22670687841012085,
+      "races": 51,
+      "mean_p_hit": 0.16557195228763966,
+      "mean_p_hit_given_x_out": 0.08290902884423827,
+      "mean_p_hit_given_x_in": 0.22792321109932986,
       "mean_tickets_without_x": 2.0,
-      "mean_max_exposure": 4.645833333333333,
-      "mean_expected_return_market": 0.7513128494256566,
+      "mean_max_exposure": 4.666666666666667,
+      "mean_expected_return_market": 0.7512356229888533,
       "realized_counterfactual": {
-        "races": 45,
-        "hits": 5,
-        "stake": 22500,
-        "payout": 16030
+        "races": 48,
+        "hits": 6,
+        "stake": 24000,
+        "payout": 18500
       }
     },
     "exposure_cap_3": {
-      "races": 48,
-      "mean_p_hit": 0.14931942209112525,
-      "mean_p_hit_given_x_out": 0.04977698710025145,
-      "mean_p_hit_given_x_in": 0.22403363082958946,
+      "races": 51,
+      "mean_p_hit": 0.15029466663045307,
+      "mean_p_hit_given_x_out": 0.04939936918282224,
+      "mean_p_hit_given_x_in": 0.22534282716242982,
       "mean_tickets_without_x": 2.0,
       "mean_max_exposure": 3.0,
-      "mean_expected_return_market": 0.7513128494256566,
+      "mean_expected_return_market": 0.7512356229888533,
       "realized_counterfactual": {
-        "races": 45,
-        "hits": 4,
-        "stake": 22500,
-        "payout": 51800
+        "races": 48,
+        "hits": 5,
+        "stake": 24000,
+        "payout": 54270
       }
     },
     "cap3_x_out_2": {
-      "races": 48,
-      "mean_p_hit": 0.14931942209112525,
-      "mean_p_hit_given_x_out": 0.04977698710025145,
-      "mean_p_hit_given_x_in": 0.22403363082958946,
+      "races": 51,
+      "mean_p_hit": 0.15029466663045307,
+      "mean_p_hit_given_x_out": 0.04939936918282224,
+      "mean_p_hit_given_x_in": 0.22534282716242982,
       "mean_tickets_without_x": 2.0,
       "mean_max_exposure": 3.0,
-      "mean_expected_return_market": 0.7513128494256566,
+      "mean_expected_return_market": 0.7512356229888533,
       "realized_counterfactual": {
-        "races": 45,
-        "hits": 4,
-        "stake": 22500,
-        "payout": 51800
+        "races": 48,
+        "hits": 5,
+        "stake": 24000,
+        "payout": 54270
       }
     }
   },
@@ -108,31 +108,31 @@
   },
   "constraint_cost_vs_top_prob": {
     "x_out_2": {
-      "races": 48,
-      "mean_delta_p_hit": -0.02022161720454594,
-      "mean_delta_p_hit_given_x_out": 0.07184901974342421
+      "races": 51,
+      "mean_delta_p_hit": -0.02106367121505615,
+      "mean_delta_p_hit_given_x_out": 0.07317873764087814
     },
     "exposure_cap_3": {
-      "races": 48,
-      "mean_delta_p_hit": -0.03514106060707047,
-      "mean_delta_p_hit_given_x_out": 0.03943855269668131
+      "races": 51,
+      "mean_delta_p_hit": -0.03634095687224272,
+      "mean_delta_p_hit_given_x_out": 0.03966907797946211
     },
     "cap3_x_out_2": {
-      "races": 48,
-      "mean_delta_p_hit": -0.03514106060707047,
-      "mean_delta_p_hit_given_x_out": 0.03943855269668131
+      "races": 51,
+      "mean_delta_p_hit": -0.03634095687224272,
+      "mean_delta_p_hit_given_x_out": 0.03966907797946211
     }
   },
   "not_proven_optimal": [],
   "scenario_frame_v1": {
     "all_records": {
-      "races": 23,
-      "mean_p_hit": 0.04593882913167542,
-      "mean_p_hit_given_x_out": 0.03385950003848369,
-      "mean_p_hit_given_x_in": 0.05344424167456803,
-      "mean_tickets_without_x": 2.9130434782608696,
-      "mean_max_exposure": 3.782608695652174,
-      "mean_expected_return_market": 0.7499552840563061,
+      "races": 26,
+      "mean_p_hit": 0.04472993920512253,
+      "mean_p_hit_given_x_out": 0.03139684045122796,
+      "mean_p_hit_given_x_in": 0.05323604299517782,
+      "mean_tickets_without_x": 2.8076923076923075,
+      "mean_max_exposure": 3.6923076923076925,
+      "mean_expected_return_market": 0.7499576375270268,
       "realized_counterfactual": {
         "races": 23,
         "hits": 2,
@@ -141,13 +141,13 @@
       }
     },
     "official_v1_valid_records": {
-      "races": 23,
-      "mean_p_hit": 0.04593882913167542,
-      "mean_p_hit_given_x_out": 0.03385950003848369,
-      "mean_p_hit_given_x_in": 0.05344424167456803,
-      "mean_tickets_without_x": 2.9130434782608696,
-      "mean_max_exposure": 3.782608695652174,
-      "mean_expected_return_market": 0.7499552840563061,
+      "races": 26,
+      "mean_p_hit": 0.04472993920512253,
+      "mean_p_hit_given_x_out": 0.03139684045122796,
+      "mean_p_hit_given_x_in": 0.05323604299517782,
+      "mean_tickets_without_x": 2.8076923076923075,
+      "mean_max_exposure": 3.6923076923076925,
+      "mean_expected_return_market": 0.7499576375270268,
       "realized_counterfactual": {
         "races": 23,
         "hits": 2,
