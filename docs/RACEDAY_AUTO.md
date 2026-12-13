@@ -62,13 +62,21 @@ PR でワークフローが行っていた実ページの確認（血統の並�
 | 調教評価の年ごとの見本 | `.venv/bin/python -m scripts.backfill_training_races --sample 201406040811 201709050911 202006050811 202309050911 202609040811` | manual_training_backfill.yml |
 | 調教ページ | `.venv/bin/python -m scripts.check_training_page 202605040811 202609040811` | manual_training_check.yml |
 
-## scenario-frame/v1 は自動にしない
+## scenario-frame/v1（12:30、Claude が取消・除外を確かめて作る）
 
 固定の規則（`data/chat_experiments/scenario-frame/rule_v1.md` §2.4–5・§6）は、公式の取消・除外の確認を求め、疑わしいときは作らないことを求める。
-単勝オッズの欠けは取消の証拠にならない（取れなかっただけのこともある）ので、v1 は人が取消を確かめてから作る。
+単勝オッズの欠けは取消の証拠にならない（取れなかっただけのこともある）。raw と snapshot の馬番の集合が違うときは、
+公式の発走前の情報で違いを説明できるまで作らない（§2.4）。
 
-- 12:30 ごろ、JRA の出馬表で取消・除外を確かめてから、`reference_v1.py --status-confirmed --scratched <馬番>` で作る（Claude に頼む場合は、取消の有無を伝える）。
-- 12:30 に作れなければ、規則 §2.8 のとおり 15:00 に一度だけ作り直しを試す。発走後のレースは作らない。既存の記録は作り直さない。
+- 2026-12-13 から、公式の確認は Claude が JRA の公式ページ（出馬表・出走取消/競走除外のお知らせ）を読んで行う（運用者の決定）。
+  読めない・疑わしいときは作らない。確認した取消・除外は記録のコミットのメッセージに書く。
+- Mac mini の launchd から Claude を画面なしで動かす（12:30 ごろ）。取消・除外を確かめてから作り、main に push する：
+  `reference_v1.py --repo . --race-id <race_id> --status-confirmed [--scratched <馬番,…>] --author Claude --write`。
+  `--scratched` は、確かめた取消・除外があるときだけ渡す（無ければ省く。§2.5）。
+- 15:00 の再試行は、12:30 に必要なデータが揃わず **JSON を作れなかったレース**だけ、一度だけ、発走前だけ（§2.8）。
+  12:30 に JSON を作れていれば、コミットや push に失敗していても作り直さず、同じ JSON をそのままコミットする。
+  発走前に作れなければ、そのレースは記録欠落。
+- Claude を動かす設定（プロンプトと launchd の登録）は Mac mini の手元にあり、このリポジトリには入れない。
 
 ## 入れ方・外し方
 
