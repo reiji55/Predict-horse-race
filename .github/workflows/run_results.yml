@@ -308,9 +308,9 @@ jobs:
 
       - name: チャットで出した券の記録の確認（observe-only）
         id: chat_tickets
-        # data/chat_tickets/ の記録（チャットで出した本線 edge-v0 の参考券）が、発走前にコミットされ、その後に変えられておらず、
+        # data/chat_tickets/ の記録（チャットで出した本線の参考券。版は edge-v0 = x_out_2・edge-v0-top = top_prob）が、発走前にコミットされ、その後に変えられておらず、
         # 記録が見た main の版から portfolio-shadow-v1 の engine で計算し直した券と同じかを確かめる。結果の出たレースは
-        # 本線の記録（portfolio-shadow-v1 の x_out_2）と比べる。本線の記録をコミット済みの版から読むので、その後に走らせる。
+        # 本線の記録（portfolio-shadow-v1 の、記録の版と同じ組み方）と比べる。本線の記録をコミット済みの版から読むので、その後に走らせる。
         # data/research/chat_tickets/ にだけ書く。予想・正式成績・UI・判定には使わない。
         # 規約に合わない記録・本線との食い違いは終了コード 1（出力はコミットしてから失敗にする）。
         continue-on-error: true
