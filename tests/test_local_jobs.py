@@ -666,6 +666,7 @@ def test_odds_live_runs_the_day_on_its_own_branch_and_lock(tmp_path, monkeypatch
     _git(seed, "push", "-q", "origin", "HEAD:main", "HEAD:odds-live")
     _git(tmp_path, "clone", "-q", str(origin), "repo")
     monkeypatch.setattr(ra, "REPO", tmp_path / "repo")
+    monkeypatch.setattr(ra, "CODE_SHA", None)    # 入口から動いたテスト（WEEKEND3CARDS_CODE_SHA あり）でも、仮の origin の main を使う
     monkeypatch.setattr(ra, "ODDS_CODE", tmp_path / "odds-code")
     monkeypatch.setattr(ra, "ODDS_DATA", tmp_path / "odds-data")
     monkeypatch.setattr(ra, "ODDS_LOCK", tmp_path / "odds.lock")
