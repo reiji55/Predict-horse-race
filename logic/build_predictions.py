@@ -85,6 +85,21 @@ def _overall_rates(raw: dict) -> tuple[float, float]:
     )
 
 
+# 取得元は、取消・除外の馬の単勝を「オッズなし・人気 9999」で返す（2026-11-28 京都11R の◎9番）
+SCRATCHED_POPULARITY = 9999
+
+
+def scratched_nums(race: dict) -> list[int]:
+    """取得元が取消・除外と示している馬番。単勝オッズが無く人気が 9999 で、ほかの馬には単勝オッズがあるとき
+    （単勝の取得そのものに失敗したときは、全馬のオッズが無いので取消とみなさない）。"""
+    entries = race.get("entries", [])
+    if not any(e.get("win_odds") for e in entries):
+        return []
+    return sorted(e["num"] for e in entries
+                  if e.get("num") is not None and not e.get("win_odds")
+                  and e.get("popularity") == SCRATCHED_POPULARITY)
+
+
 def prepare_horses(race: dict, configs: dict, base_times: dict,
                    overall_jockey_rate: float, overall_trainer_rate: float,
                    ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -106,7 +121,10 @@ def prepare_horses(race: dict, configs: dict, base_times: dict,
 
     # --- ①②③ を各馬に計算 -------------------------------------------
     horses: list[dict[str, Any]] = []
+    scratched = set(scratched_nums(race))
     for entry in race.get("entries", []):
+        if entry.get("num") in scratched:
+            continue   # 取消・除外の馬は印・券の対象にしない
         past_runs = entry.get("past_runs") or []
         speed = speed_mod.compute_horse_speed(
             past_runs, speed_config, base_times,
