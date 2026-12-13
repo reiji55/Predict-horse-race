@@ -188,7 +188,8 @@ def test_headers_after_the_deadline_are_closed_without_reading_the_body(quick_ma
 
 def _serve(responses, seen=None, headers=None):
     """127.0.0.1 で、接続ごとに responses の関数を順に1つずつ使って答える。関数は接続を受け取る。
-    seen には、受けた要求のパスとクエリを順に入れる。"""
+    seen には、受けた要求のパスとクエリを順に入れる。答えは接続ごとのスレッドで返す（前の接続へ書き続けていても、
+    次の接続をすぐ受ける。実際のサーバーと同じで、待たされた時間がクライアント側の結果に混ざらない）。"""
     seen = [] if seen is None else seen
     headers = [] if headers is None else headers
     import socket as _socket
@@ -197,18 +198,21 @@ def _serve(responses, seen=None, headers=None):
     server.bind(("127.0.0.1", 0))
     server.listen(4)
 
+    def reply(answer, conn) -> None:
+        try:
+            answer(conn)
+        except OSError:
+            pass
+        finally:
+            conn.close()
+
     def run() -> None:
         for answer in responses:
             conn, _ = server.accept()
             request = conn.recv(65536).decode("latin-1")
             seen.append(request.split("\r\n", 1)[0].split(" ")[1])
             headers.append(request)
-            try:
-                answer(conn)
-            except OSError:
-                pass
-            finally:
-                conn.close()
+            threading.Thread(target=reply, args=(answer, conn), daemon=True).start()
         server.close()
     threading.Thread(target=run, daemon=True).start()
     return f"http://127.0.0.1:{server.getsockname()[1]}"
