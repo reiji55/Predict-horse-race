@@ -379,3 +379,28 @@ def test_a_record_whose_strategy_does_not_match_its_version_is_rejected() -> Non
     assert "version_or_strategy" in ct.validate({**rec, "strategy": "top_prob"}, rel)
     assert "version_or_strategy" in ct.validate({**rec, "version": "edge-v0-top"}, rel)
     assert ct.validate({**rec, "version": "edge-v0-top", "strategy": "top_prob"}, rel) == []
+    for version, strategy in (("unknown", None), ([], "x_out_2"), ({}, None), (None, None), ("edge-v0", None)):
+        assert "version_or_strategy" in ct.validate({**rec, "version": version, "strategy": strategy}, rel)
+
+
+def test_an_edge_v0_only_race_is_compared_with_x_out_2_and_reuses_the_ledger(
+        repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """旧版だけのレースは本線の x_out_2 と比べ、旧形式の台帳（verified.json）があれば計算し直さない。"""
+    monkeypatch.setattr(ct, "MAIN_VERSION", "edge-v0")
+    rel, rec = _make(repo)
+    monkeypatch.undo()
+    _commit(repo, "old", "2026-11-07T14:21:00+09:00")
+    main = {"race_id": RID, "status": "evaluated", "pinned": rec["pinned"],
+            "strategies": {"x_out_2": {"status": "chosen", "tickets": rec["tickets"]},
+                           "top_prob": {"status": "chosen", "tickets": [[1, 2, 3]]}}}
+    _write(repo, f"{ct.SHADOW_RACES_REL}/{RID}.json", main)
+    _commit(repo, "shadow", "2026-11-07T17:10:00+09:00")
+    s = ct.audit(repo, repo / "out", reference=_ref())
+    assert s["warnings"] == [] and s["same_tickets_as_main"] == 1 and s["by_version"]["edge-v0"]["races"] == 1
+    ledger = json.loads((repo / "out/verified.json").read_text(encoding="utf-8"))
+    assert set(ledger[rel]) == {"blob", "engine_commit", "rev", "recomputed", "rule_match", "differs", "verified_on"}
+
+    def boom(*a, **k):
+        raise AssertionError("台帳があるのに計算し直した")
+    monkeypatch.setattr(ct, "compute", boom)
+    assert ct.audit(repo, repo / "out", reference=_ref())["warnings"] == []

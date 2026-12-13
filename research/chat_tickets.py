@@ -1,11 +1,11 @@
 """チャットで出した本線の参考券の記録（chat-ticket-v1、observe-only）。EDGE_LOOP.md §8.1・§9、CHAT_TICKETS.md。
 
-make      本線 edge-v0（portfolio-shadow-v1 の x_out_2）の券を、main の今の版から、portfolio-shadow-v1 の登録コミットの
-          engine で計算し、data/chat_tickets/{race_id}/{YYYYMMDDTHHMMSS}.json に書く。チャットではこの記録の券だけを出し、
+make      本線の今の版（VERSIONS の MAIN_VERSION。edge-v0-top = top_prob）の券を、main の今の版から、
+          portfolio-shadow-v1 の登録コミットの engine で計算し、data/chat_tickets/{race_id}/{YYYYMMDDTHHMMSS}.json に書く。チャットではこの記録の券だけを出し、
           発走前に main にコミットする。
 validate  記録の形と規約だけを確かめる（CI。Git の履歴は見ない）。
-audit     全履歴で、発走前のコミット・コミット後に変えていない・決め方どおり（記録が見た版から計算し直して一致）を確かめ、
-          結果が出たレースは本線の記録（portfolio-shadow-v1）と比べる。data/research/chat_tickets/ にだけ書く。
+audit     全履歴で、発走前のコミット・コミット後に変えていない・決め方どおり（記録が見た版から、記録に書いた版の組み方で
+          計算し直して一致）を確かめ、結果が出たレースは本線の記録（portfolio-shadow-v1 の同じ組み方）と比べる。data/research/chat_tickets/ にだけ書く。
 
 予想・正式成績・UI・Champion には使わない。成績は shadow で、portfolio-shadow-v1・edge-v1 の判定にも入れない
 （本線の成績は、凍結版から portfolio-shadow-v1 が計算する。この記録は「チャットで出した券が決め方どおりで、
@@ -206,7 +206,8 @@ def validate(record: Any, rel: str | None = None) -> list[str]:
     race_id = record["race_id"]
     if not isinstance(race_id, str) or not RACE_ID_RE.match(race_id):
         problems.append("race_id")
-    if VERSIONS.get(record["version"]) != record["strategy"]:
+    version = record["version"]
+    if not (isinstance(version, str) and version in VERSIONS and record["strategy"] == VERSIONS[version]):
         problems.append("version_or_strategy")
     created = common.parse_dt(record["created_at"])
     if created is None or created.tzinfo is None:
