@@ -334,3 +334,16 @@ def test_audit_checks_the_numbers_against_the_recomputation(repo: Path, field: s
     assert "rule_mismatch" in s["invalid_records"][0]["problems"]
     race = json.loads((repo / f"out/races/{RID}.json").read_text(encoding="utf-8"))
     assert race["records"][0]["rule_differs"] == [field]
+
+
+def test_audit_keeps_a_known_invalid_record_out_of_the_warnings(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """理由を確かめた既知の不正な記録は、不正のまま数えず、警告と終了コードの対象から外す。問題が変われば警告に戻す。"""
+    rel, rec = _make(repo)
+    _commit(repo, "late chat ticket", "2026-11-07T15:50:00+09:00")
+    monkeypatch.setattr(ct, "KNOWN_INVALID", {rel: {"problems": ["committed_after_post"], "reason": "テスト"}})
+    s = ct.audit(repo, repo / "out", reference=_ref())
+    assert s["warnings"] == [] and s["invalid_records"] == [] and s["valid_records"] == 0
+    assert s["known_invalid_records"] == [{"record": rel, "problems": ["committed_after_post"], "reason": "テスト"}]
+    monkeypatch.setattr(ct, "KNOWN_INVALID", {rel: {"problems": ["engine_commit_differs"], "reason": "テスト"}})
+    s = ct.audit(repo, repo / "out", reference=_ref())
+    assert "invalid_records" in s["warnings"] and s["known_invalid_records"] == []
