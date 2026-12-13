@@ -268,3 +268,26 @@ def test_broken_context_layer_never_blocks_predictions(monkeypatch):
     race = _build()["races"][0]
     assert race["context_layers"]["status"] == "error"
     assert race["cards"]
+
+
+def test_a_horse_the_source_marks_as_scratched_gets_no_mark():
+    """取得元が「単勝オッズなし・人気 9999」で示す取消の馬は、印・券の対象にしない（2026-11-28 京都の◎9番）。"""
+    raw = json.loads(RAW_SAMPLE.read_text(encoding="utf-8"))
+    base_times = json.loads(BASE_TIMES.read_text(encoding="utf-8"))
+    race = raw["races"][0]
+    before = build_predictions.build_predictions(raw, build_predictions.load_configs(), base_times)
+    top = before["races"][0]["marks"][0]["num"]
+    entry = next(e for e in race["entries"] if e["num"] == top)
+    entry["win_odds"], entry["popularity"] = None, 9999
+    after = build_predictions.build_predictions(raw, build_predictions.load_configs(), base_times)
+    marks = after["races"][0]["marks"]
+    assert top not in [m["num"] for m in marks] and marks[0]["mk"] == "◎"
+    for card in after["races"][0]["cards"]:
+        assert all(top not in b["horses"] for b in card["bets"])
+    assert build_predictions.scratched_nums(race) == [top]
+
+
+def test_missing_odds_for_every_horse_is_not_a_scratch():
+    """単勝の取得に失敗して全馬のオッズが無いときは、取消とみなさない。"""
+    race = {"entries": [{"num": 1, "win_odds": None, "popularity": 9999}, {"num": 2, "win_odds": None, "popularity": 9999}]}
+    assert build_predictions.scratched_nums(race) == []

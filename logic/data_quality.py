@@ -200,7 +200,9 @@ def build_report(raw: dict[str, Any], predictions: dict[str, Any]) -> dict[str, 
             # 評価不能馬も raw.entries には存在する。score=None の馬が
             # assign_marks から消える場合、以前は品質レポート上で見落としていた。
             # Champion の順位・買い目・snapshotには一切影響させない（observe-only）。
-            raw_nums = {e["num"] for e in entries if isinstance(e.get("num"), int)}
+            # 取得元が取消・除外と示す馬（build_predictions.scratched_nums）は、印から外すので数えない
+            from logic.build_predictions import scratched_nums
+            raw_nums = {e["num"] for e in entries if isinstance(e.get("num"), int)} - set(scratched_nums(race))
             mark_nums = {m["num"] for m in marks if isinstance(m.get("num"), int)}
             unscored_nums = sorted(raw_nums - mark_nums)
             extra_mark_nums = sorted(mark_nums - raw_nums)
