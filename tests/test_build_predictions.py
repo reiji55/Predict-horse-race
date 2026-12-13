@@ -279,12 +279,36 @@ def test_a_horse_the_source_marks_as_scratched_gets_no_mark():
     top = before["races"][0]["marks"][0]["num"]
     entry = next(e for e in race["entries"] if e["num"] == top)
     entry["win_odds"], entry["popularity"] = None, 9999
+    # 単勝だけ欠けて人気が普通の値・None の馬は、取消とみなさず印に残す
+    partial = [e for e in race["entries"] if e["num"] != top][:2]
+    partial[0]["win_odds"], partial[0]["popularity"] = None, 5
+    partial[1]["win_odds"], partial[1]["popularity"] = None, None
     after = build_predictions.build_predictions(raw, build_predictions.load_configs(), base_times)
     marks = after["races"][0]["marks"]
-    assert top not in [m["num"] for m in marks] and marks[0]["mk"] == "◎"
-    for card in after["races"][0]["cards"]:
-        assert all(top not in b["horses"] for b in card["bets"])
+    nums = [m["num"] for m in marks]
+    assert top not in nums and marks[0]["mk"] == "◎"
     assert build_predictions.scratched_nums(race) == [top]
+    bets = [b for card in after["races"][0]["cards"] for b in card["bets"]]
+    assert bets and all(top not in b["horses"] for b in bets)
+
+
+def test_quality_counts_a_scratched_horse_neither_unscored_nor_extra():
+    """品質レポート：取消の馬は印に無くても unscored_runners に数えず、凍結時の印に残っていても marks_not_in_raw にしない。"""
+    from logic import data_quality
+    raw = json.loads(RAW_SAMPLE.read_text(encoding="utf-8"))
+    base_times = json.loads(BASE_TIMES.read_text(encoding="utf-8"))
+    race = raw["races"][0]
+    preds = build_predictions.build_predictions(raw, build_predictions.load_configs(), base_times)
+    top = preds["races"][0]["marks"][0]["num"]          # 凍結時の印（取消の前）
+    entry = next(e for e in race["entries"] if e["num"] == top)
+    entry["win_odds"], entry["popularity"] = None, 9999
+    rep = data_quality.build_report(raw, preds)   # 発走後に凍結時の印を復元した形
+    codes = [i["code"] for r in rep["races"] for i in r["issues"]]
+    assert "marks_not_in_raw" not in codes
+    after = build_predictions.build_predictions(raw, build_predictions.load_configs(), base_times)
+    rep = data_quality.build_report(raw, after)
+    codes = [i["code"] for r in rep["races"] for i in r["issues"]]
+    assert "unscored_runners" not in codes
 
 
 def test_missing_odds_for_every_horse_is_not_a_scratch():
