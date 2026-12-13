@@ -91,10 +91,12 @@ def test_make_records_the_main_tickets_from_the_given_version(repo: Path) -> Non
     assert rec["action"] == "bet" and len(rec["tickets"]) == 5 and rec["stake"] == 500
     assert rec["pinned"]["commit"] == _git(repo, "rev-parse", "HEAD") and rec["post_at"] == "2026-11-07T15:45:00+09:00"
     assert rec["computed_from"]["engine_commit"] == ps.registration(repo)["commit"]
-    # 同じ engine・契約の portfolio_race と同じ券（x_out_2：X を含まない組が2点以上）
+    # 同じ engine・契約の portfolio_race と同じ券（edge-v0-top = top_prob：確率の和が最大の5組）
+    assert rec["version"] == "edge-v0-top" and rec["strategy"] == "top_prob"
     base = portfolio.portfolio_race(RID, None, portfolio.load_config(), market_baseline.load_config(), repo)
-    assert rec["tickets"] == sorted(sorted(t["horses"]) for t in base["strategies"]["x_out_2"]["tickets"])
-    assert sum(1 for t in rec["tickets"] if rec["x"]["horse"] not in t) >= 2
+    assert rec["tickets"] == sorted(sorted(t["horses"]) for t in base["strategies"]["top_prob"]["tickets"])
+    assert rec["p_hit"] == round(base["strategies"]["top_prob"]["p_hit"], 6)
+    assert rec["p_hit"] >= round(base["strategies"]["x_out_2"]["p_hit"], 6)
     assert _git(repo, "worktree", "list").count("\n") == 0   # 一時の作業ツリーは残さない
 
 
@@ -233,12 +235,13 @@ def test_audit_compares_with_the_main_record(repo: Path) -> None:
     rel, rec = _make(repo)
     _commit(repo, "chat ticket", "2026-11-07T14:25:00+09:00")
     main = {"race_id": RID, "status": "evaluated", "pinned": rec["pinned"],
-            "strategies": {"x_out_2": {"status": "chosen", "tickets": rec["tickets"]}}}
+            "strategies": {"top_prob": {"status": "chosen", "tickets": rec["tickets"]},
+                           "x_out_2": {"status": "chosen", "tickets": [[1, 2, 3]]}}}
     _write(repo, f"{ct.SHADOW_RACES_REL}/{RID}.json", main)
     _commit(repo, "shadow", "2026-11-07T17:10:00+09:00")
     s = ct.audit(repo, repo / "out", reference=_ref())
     assert s["warnings"] == [] and s["same_tickets_as_main"] == 1 and s["same_pinned_as_main"] == 1
-    main["strategies"]["x_out_2"]["tickets"] = [[1, 2, 3]]
+    main["strategies"]["top_prob"]["tickets"] = [[1, 2, 3]]
     _write(repo, f"{ct.SHADOW_RACES_REL}/{RID}.json", main)
     _commit(repo, "shadow differs", "2026-11-07T17:20:00+09:00")
     assert "differs_from_main_with_same_pinned" in ct.audit(repo, repo / "out", reference=_ref())["warnings"]
@@ -349,3 +352,30 @@ def test_audit_keeps_a_known_invalid_record_out_of_the_warnings(repo: Path, monk
     monkeypatch.setattr(ct, "KNOWN_INVALID", {rel: {"problems": ["engine_commit_differs"], "reason": "テスト"}})
     s = ct.audit(repo, repo / "out", reference=_ref())
     assert "invalid_records" in s["warnings"] and s["known_invalid_records"] == []
+
+
+def test_an_edge_v0_record_is_still_checked_with_x_out_2(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """2026-12-13 までの版（edge-v0 = x_out_2）の記録は書き換えず、その版の組み方で確かめ続ける。"""
+    monkeypatch.setattr(ct, "MAIN_VERSION", "edge-v0")
+    rel_old, old = _make(repo, "2026-11-07T14:20:00+09:00")
+    monkeypatch.undo()
+    assert old["version"] == "edge-v0" and old["strategy"] == "x_out_2"
+    base = portfolio.portfolio_race(RID, None, portfolio.load_config(), market_baseline.load_config(), repo)
+    assert old["tickets"] == sorted(sorted(t["horses"]) for t in base["strategies"]["x_out_2"]["tickets"])
+    _commit(repo, "old", "2026-11-07T14:21:00+09:00")
+    rel_new, new = _make(repo, "2026-11-07T15:00:00+09:00")
+    _commit(repo, "new", "2026-11-07T15:01:00+09:00")
+    _result(repo, new["tickets"][0], 1230)
+    s = ct.audit(repo, repo / "out", reference=_ref())
+    assert s["valid_records"] == 2 and s["warnings"] == []
+    race = json.loads((repo / f"out/races/{RID}.json").read_text(encoding="utf-8"))
+    assert race["shown"] == rel_new and race["version"] == "edge-v0-top" and race["strategy"] == "top_prob"
+    assert s["by_version"]["edge-v0-top"]["hits"] == 1 and s["by_version"]["edge-v0"]["races"] == 0
+
+
+def test_a_record_whose_strategy_does_not_match_its_version_is_rejected() -> None:
+    rel, rec = _valid()
+    assert ct.validate(rec, rel) == []
+    assert "version_or_strategy" in ct.validate({**rec, "strategy": "top_prob"}, rel)
+    assert "version_or_strategy" in ct.validate({**rec, "version": "edge-v0-top"}, rel)
+    assert ct.validate({**rec, "version": "edge-v0-top", "strategy": "top_prob"}, rel) == []

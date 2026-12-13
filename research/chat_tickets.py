@@ -39,8 +39,12 @@ RECORDS_REL = "data/chat_tickets"
 OUT_DIR = common.ROOT / "data" / "research" / "chat_tickets"
 SHADOW_RACES_REL = "data/research/portfolio_shadow/races"
 RESULTS_REL = "data/race_results.json"
-MAIN_VERSION = "edge-v0"
-STRATEGY = "x_out_2"
+# 版ごとの組み方。記録はどれも書き換えず、記録に書いた版の組み方で確かめる。
+# edge-v0：2026-12-13 までの本線（x_out_2）。edge-v0-top：2026-12-14 からの本線。一番の目的の3連複の的中のため、
+# 確率の和が最大の5組（top_prob）にした（docs/research/CHAT_TICKETS.md §版）。
+VERSIONS = {"edge-v0": "x_out_2", "edge-v0-top": "top_prob"}
+MAIN_VERSION = "edge-v0-top"
+STRATEGY = VERSIONS[MAIN_VERSION]
 UNIT_YEN = 100
 # 不正と分かっていて、理由も確かめた記録（記録は書き換えない）。ここに載った記録は不正のまま数えず（有効な記録にしない）、
 # 問題がここに書いたものと同じ間だけ、警告（invalid_records）と終了コード1の対象から外し、known_invalid_records に残す。
@@ -52,7 +56,7 @@ KNOWN_INVALID: dict[str, dict[str, Any]] = {
 }
 MAX_TICKETS = 5
 TRIO = "3連複"
-NOTE = ("チャットで出した本線（edge-v0 = portfolio-shadow-v1 の x_out_2）の参考券。research/chat_tickets.py make で作り、"
+NOTE = ("チャットで出した本線（edge-v0-top = portfolio-shadow-v1 の engine の top_prob）の参考券。research/chat_tickets.py make で作り、"
         "発走前に main にコミットした。予想・正式成績・UI には使わない。")
 
 RACE_ID_RE = re.compile(r"^\d{8}-[a-z]+-\d{2}$")
@@ -100,7 +104,8 @@ def _is_shallow(repo: Path) -> bool:
     return out.returncode != 0 or out.stdout.decode().strip() != "false"
 
 
-def compute(race_id: str, rev: str, repo: Path, reference: dict[str, Any] | None = None) -> dict[str, Any]:
+def compute(race_id: str, rev: str, repo: Path, reference: dict[str, Any] | None = None,
+            strategy: str = STRATEGY) -> dict[str, Any]:
     """rev の時点の main で、本線の券を portfolio-shadow-v1 と同じ engine・契約で計算する。
 
     履歴の浅いクローンでは計算しない。登録コミット（main の first-parent で config を最初に入れたコミット）を
@@ -115,19 +120,19 @@ def compute(race_id: str, rev: str, repo: Path, reference: dict[str, Any] | None
     with _worktree(repo, sha) as wt:
         ref = reference or ps.load_reference(wt, reg["commit"])
         base = ref["pf"].portfolio_race(race_id, None, ref["portfolio"], ref["baseline"], wt)
-    return {"rev": sha, "engine_commit": reg["commit"], **decide(base)}
+    return {"rev": sha, "engine_commit": reg["commit"], **decide(base, strategy)}
 
 
-def decide(base: dict[str, Any]) -> dict[str, Any]:
+def decide(base: dict[str, Any], strategy: str = STRATEGY) -> dict[str, Any]:
     """portfolio_race の出力から、チャットに出す券（または見送り）を決める。"""
     out: dict[str, Any] = {"pinned": base.get("pinned"), "post_at": base.get("post_at")}
     if base.get("status") == "excluded":
         return {**out, "action": "pass", "reason": f"excluded:{base.get('reason')}", "tickets": [], "stake": 0,
                 "p_hit": None}
-    s = (base.get("strategies") or {}).get(STRATEGY) or {}
+    s = (base.get("strategies") or {}).get(strategy) or {}
     tickets = sorted(sorted(int(h) for h in t["horses"]) for t in s.get("tickets") or [])
     if s.get("status") != "chosen" or not tickets:
-        return {**out, "action": "pass", "reason": f"{STRATEGY}:{s.get('status')}", "tickets": [], "stake": 0,
+        return {**out, "action": "pass", "reason": f"{strategy}:{s.get('status')}", "tickets": [], "stake": 0,
                 "p_hit": None}
     p_hit = s.get("p_hit")
     x = base.get("x")
@@ -150,13 +155,13 @@ def make(race_id: str, repo: Path | None = None, rev: str = "origin/main", now: 
     """記録を作って書く。発走時刻が分からないか、もう発走していれば作らない。"""
     repo = repo or common.ROOT
     now = (now or datetime.datetime.now(common.JST)).astimezone(common.JST).replace(microsecond=0)
-    c = compute(race_id, rev, repo, reference)
+    c = compute(race_id, rev, repo, reference, VERSIONS[MAIN_VERSION])
     post = common.parse_dt(c.get("post_at"))
     if post is None:
         raise ValueError(f"{race_id}: 発走時刻が分からない（発走前の版が無い）")
     if now >= post:
         raise ValueError(f"{race_id}: もう発走している（{c['post_at']}）")
-    record = {"schema": RECORD_SCHEMA, "race_id": race_id, "version": MAIN_VERSION, "strategy": STRATEGY,
+    record = {"schema": RECORD_SCHEMA, "race_id": race_id, "version": MAIN_VERSION, "strategy": VERSIONS[MAIN_VERSION],
               "created_at": now.isoformat(timespec="seconds"),
               "computed_from": {"rev": c["rev"], "engine": ps.VERSION, "engine_commit": c["engine_commit"]},
               **{k: c[k] for k in ("pinned", "post_at", "action", "tickets", "stake", "p_hit") if k in c},
@@ -201,7 +206,7 @@ def validate(record: Any, rel: str | None = None) -> list[str]:
     race_id = record["race_id"]
     if not isinstance(race_id, str) or not RACE_ID_RE.match(race_id):
         problems.append("race_id")
-    if record["version"] != MAIN_VERSION or record["strategy"] != STRATEGY:
+    if VERSIONS.get(record["version"]) != record["strategy"]:
         problems.append("version_or_strategy")
     created = common.parse_dt(record["created_at"])
     if created is None or created.tzinfo is None:
@@ -371,12 +376,14 @@ def check_record(rel: str, ref: str, repo: Path, verified: dict[str, Any], engin
         problems.append("computed_from_not_before_commit")
     if rec["computed_from"]["engine_commit"] != engine_commit:
         problems.append("engine_commit_differs")
-    # 決め方どおりか：記録が見た版から計算し直す。main に初めて現れた版の中身は変わらないので、一度確かめた結果は台帳から使う
+    # 決め方どおりか：記録が見た版から、記録の版の組み方で計算し直す。main に初めて現れた版の中身は変わらないので、
+    # 一度確かめた結果は台帳から使う
+    info.update(version=rec["version"], strategy=rec["strategy"])
     cached = verified.get(rel)
     if not (isinstance(cached, dict) and cached.get("blob") == first_blob and cached.get("engine_commit") == engine_commit
             and cached.get("rev") == rev):
         try:
-            c = compute(rec["race_id"], rev, repo, reference)
+            c = compute(rec["race_id"], rev, repo, reference, VERSIONS[rec["version"]])
         except Exception as exc:  # 計算の失敗は台帳に入れない（直れば次の実行で確かめる）
             logger.exception("chat ticket の計算し直しに失敗: %s", rel)
             problems.append(f"recompute_error:{type(exc).__name__}")
@@ -410,11 +417,11 @@ def _realized(tickets: list[list[int]], result: dict[str, Any] | None) -> tuple[
     return "evaluated", {"top3": top3, "hit": hit, "payout": payout, "dividend_found": div is not None}
 
 
-def _main(race_id: str, repo: Path) -> dict[str, Any] | None:
+def _main(race_id: str, repo: Path, strategy: str = STRATEGY) -> dict[str, Any] | None:
     rec = ps._head_json(f"{SHADOW_RACES_REL}/{race_id}.json", repo)
     if not isinstance(rec, dict):
         return None
-    s = (rec.get("strategies") or {}).get(STRATEGY) or {}
+    s = (rec.get("strategies") or {}).get(strategy) or {}
     return {"status": rec.get("status"), "pinned_commit": (rec.get("pinned") or {}).get("commit"),
             "tickets": sorted(sorted(t) for t in s.get("tickets") or []), "strategy_status": s.get("status")}
 
@@ -454,9 +461,9 @@ def audit(repo: Path | None = None, out_dir: Path | None = None, reference: dict
             rows.append({**row, "status": "no_valid_record"})
             continue
         shown = valid[-1]   # 発走前に最後に出した券
-        row.update(shown=shown["record"], action=shown["action"], tickets=shown["tickets"],
-                   stake=UNIT_YEN * len(shown["tickets"]))
-        main = _main(race_id, repo)
+        row.update(shown=shown["record"], version=shown["version"], strategy=shown["strategy"],
+                   action=shown["action"], tickets=shown["tickets"], stake=UNIT_YEN * len(shown["tickets"]))
+        main = _main(race_id, repo, shown["strategy"])
         if main is not None:
             main["same_pinned"] = main["pinned_commit"] == shown["pinned_commit"]
             main["same_tickets"] = main["tickets"] == shown["tickets"]
@@ -502,8 +509,14 @@ def audit(repo: Path | None = None, out_dir: Path | None = None, reference: dict
         "compared_with_main": len(with_main),
         "same_tickets_as_main": sum(1 for r in with_main if r["main"]["same_tickets"]),
         "same_pinned_as_main": sum(1 for r in with_main if r["main"]["same_pinned"]),
+        "by_version": {v: {"races": len(rs), "evaluated": len(ev), "hits": sum(1 for r in ev if r["realized"]["hit"]),
+                           "stake": sum(r["stake"] for r in kn), "payout": sum(r["realized"]["payout"] for r in kn)}
+                       for v in VERSIONS
+                       for rs in [[r for r in rows if r.get("version") == v]]
+                       for ev in [[r for r in rs if r["status"] == "evaluated"]]
+                       for kn in [[r for r in ev if r in known]]},
         "note": ("チャットで出した本線の参考券の記録の確認（observe-only）。的中・払戻は shadow で、正式成績・ROI・"
-                 "portfolio-shadow-v1・edge-v1 の判定には入れない。本線の正式な前向きの記録は portfolio-shadow-v1 の x_out_2。"),
+                 "portfolio-shadow-v1・edge-v1 の判定には入れない。portfolio-shadow-v1 は top_prob・x_out_2 の両方を前向きに記録している。"),
     }
     common.write_json(out_dir / "summary.json", summary)
     return summary
