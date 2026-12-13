@@ -344,6 +344,8 @@ def test_audit_keeps_a_known_invalid_record_out_of_the_warnings(repo: Path, monk
     s = ct.audit(repo, repo / "out", reference=_ref())
     assert s["warnings"] == [] and s["invalid_records"] == [] and s["valid_records"] == 0
     assert s["known_invalid_records"] == [{"record": rel, "problems": ["committed_after_post"], "reason": "テスト"}]
+    race = json.loads((repo / f"out/races/{RID}.json").read_text(encoding="utf-8"))
+    assert race["status"] == "no_valid_record" and s["evaluated"] == 0 and s["stake"] == 0 and s["payout"] == 0
     monkeypatch.setattr(ct, "KNOWN_INVALID", {rel: {"problems": ["engine_commit_differs"], "reason": "テスト"}})
     s = ct.audit(repo, repo / "out", reference=_ref())
     assert "invalid_records" in s["warnings"] and s["known_invalid_records"] == []

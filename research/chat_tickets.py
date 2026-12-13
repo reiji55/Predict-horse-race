@@ -542,7 +542,8 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if validate_all(args.repo) else 0
     summary = audit(args.repo, args.out)
     print(json.dumps({k: summary.get(k) for k in ("status", "warnings", "records", "valid_records", "evaluated",
-                                                  "hits", "invalid_records")}, ensure_ascii=False))
+                                                  "hits", "invalid_records", "known_invalid_records")},
+                     ensure_ascii=False))
     if summary.get("warnings"):
         for w in summary["warnings"]:
             logger.warning("chat tickets: %s", w)
