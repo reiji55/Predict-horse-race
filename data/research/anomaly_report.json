@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T19:17:50+09:00",
+  "generated_at": "2026-12-19T17:00:59+09:00",
   "version": "context-layers-v1",
   "status": "hypothesis_only",
   "rules": {
@@ -8,15 +8,15 @@
     "market_rank_min": 6
   },
   "summary": {
-    "races_scanned": 63,
-    "anomalies": 104,
+    "races_scanned": 66,
+    "anomalies": 108,
     "by_reason": {
-      "model_miss": 87,
-      "market_miss": 71
+      "model_miss": 89,
+      "market_miss": 75
     },
     "audit": {
-      "races": 63,
-      "with_manifest": 51,
+      "races": 66,
+      "with_manifest": 54,
       "derived_without_manifest": 12,
       "missing_prediction_snapshot": 0,
       "missing_context_snapshot": 4,
@@ -24,32 +24,32 @@
       "latest_win_freshness": {
         "unknown": 4,
         "very_late": 5,
-        "stale": 52,
+        "stale": 55,
         "target_window": 2
       },
       "basis_by_market_freshness": {
         "win": {
           "unknown": 4,
-          "stale": 58,
+          "stale": 61,
           "very_late": 1
         },
         "umaren": {
           "unknown": 12,
-          "stale": 50,
+          "stale": 53,
           "very_late": 1
         },
         "wide": {
           "unknown": 12,
-          "stale": 50,
+          "stale": 53,
           "very_late": 1
         },
         "sanrenpuku": {
           "unknown": 12,
-          "stale": 50,
+          "stale": 53,
           "very_late": 1
         }
       },
-      "body_weight_full_coverage": 26
+      "body_weight_full_coverage": 29
     }
   },
   "race_audits": [
@@ -12669,6 +12669,621 @@
         "reason": "insufficient_race_coverage"
       },
       "interpretation": "audit_only"
+    },
+    {
+      "race_id": "20261219-chukyo-11",
+      "venue": "中京",
+      "race_no": 11,
+      "race_name": "尾頭橋S",
+      "post_time": "15:20",
+      "evidence_source": "pre_race_manifest",
+      "manifest_recorded_at": "2026-12-19T15:10:27+09:00",
+      "present": {
+        "prediction_snapshot": true,
+        "context_snapshot": true,
+        "odds_observation": true
+      },
+      "hashes": {
+        "prediction": "61b1a9f11b6152f74c4ad734378f16194280be429111ddba76a8b6c93c85178b",
+        "context": "e8f064859a71f6214c355ec4cd06bf89a95272ad48289dfa85692575642f97fb",
+        "odds_latest": "e7b2a124e3647bb15bbe54b7ff30218d1265eafa061bbffee8e949cabb808cc0",
+        "odds_prediction_basis": "004c9004fe9a27a1c1b6c76a60ae7dd3fab0fd969e44011461b80eabc8266823"
+      },
+      "times": {
+        "prediction_frozen_at": "2026-12-19T12:51:09+09:00",
+        "context_observed_at": "2026-12-19T15:10:27+09:00",
+        "odds_latest_observed_at": "2026-12-19T15:10:06+09:00",
+        "odds_latest_source_time_win": "2026-12-19 14:15:09"
+      },
+      "odds_freshness_latest_win": {
+        "market": "win",
+        "status": "stale",
+        "freshness_basis": "source_time",
+        "source_time": "2026-12-19 14:15:09",
+        "minutes_to_post": 64.85,
+        "fresh": false,
+        "target_window": false
+      },
+      "fetch_attempts": {
+        "count": 6,
+        "latest": {
+          "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T151006_late.json",
+          "sha256": "5fc38f64f50a332516b72cae6357dc46f56ce992b11b363953c0538a91772448",
+          "phase": "late",
+          "observed_at": "2026-12-19T15:10:06+09:00",
+          "observed_minutes_to_post": 9.9,
+          "returned_source_time": "2026-12-19 14:15:09",
+          "market_scope": "win",
+          "result": "added",
+          "odds_sha256": "544d5a03bc183df0f911c3f6090c29c94cb1d472227d7e8feebab3571cbdc3df",
+          "observation_file": "20261219T151006_late.json",
+          "win_freshness": "stale"
+        }
+      },
+      "prediction_price_basis": {
+        "status": "linked",
+        "prediction_odds_match": true,
+        "observed_at": "2026-12-19T12:49:50+09:00",
+        "market_scope": "all"
+      },
+      "price_times_by_market": {
+        "win": {
+          "source_time": "2026-12-19 12:18:19",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "umaren": {
+          "source_time": "2026-12-19 12:18:19",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "wide": {
+          "source_time": "2026-12-19 12:18:19",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "sanrenpuku": {
+          "source_time": "2026-12-19 12:18:19",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        }
+      },
+      "card_price_evidence": [
+        {
+          "char": "kei",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "tetsu",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "gen",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "wide"
+          ]
+        },
+        {
+          "char": "chappy",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:18:19",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        }
+      ],
+      "otori_price_evidence": {
+        "legendary": false,
+        "card_present": false,
+        "otori_card_ev_recorded": false,
+        "prices_not_fresh": [],
+        "note": "記録のみ。EV の再計算や鳳ゲートの変更はしない"
+      },
+      "body_weight_current_coverage": 1.0,
+      "speed": {
+        "used": true,
+        "coverage": 0.9167,
+        "qualified_horses": 11,
+        "total_horses": 12,
+        "reason": "ok"
+      },
+      "interpretation": "audit_only"
+    },
+    {
+      "race_id": "20261219-hanshin-11",
+      "venue": "阪神",
+      "race_no": 11,
+      "race_name": "タンザナイトS",
+      "post_time": "15:30",
+      "evidence_source": "pre_race_manifest",
+      "manifest_recorded_at": "2026-12-19T15:10:27+09:00",
+      "present": {
+        "prediction_snapshot": true,
+        "context_snapshot": true,
+        "odds_observation": true
+      },
+      "hashes": {
+        "prediction": "13c702955bf59dc450b733e8f105c8fdf1e94d326a33a75bf816c5a297d8445a",
+        "context": "1baf54c30818c3903d84ce902f5ab425823ceb78876872354af68f5de59d5a3f",
+        "odds_latest": "b31166a0a1617507a44b5908b5c72fdd4a8b154094871e1223eebc189835bfeb",
+        "odds_prediction_basis": "2e60fa2bdf26aff8c7f897699ace1b30dcd339c5c1c3e3be7b26c4c92448896e"
+      },
+      "times": {
+        "prediction_frozen_at": "2026-12-19T12:51:09+09:00",
+        "context_observed_at": "2026-12-19T15:10:27+09:00",
+        "odds_latest_observed_at": "2026-12-19T15:10:14+09:00",
+        "odds_latest_source_time_win": "2026-12-19 14:25:49"
+      },
+      "odds_freshness_latest_win": {
+        "market": "win",
+        "status": "stale",
+        "freshness_basis": "source_time",
+        "source_time": "2026-12-19 14:25:49",
+        "minutes_to_post": 64.183,
+        "fresh": false,
+        "target_window": false
+      },
+      "fetch_attempts": {
+        "count": 6,
+        "latest": {
+          "path": "data/odds_history/20261219-hanshin-11/attempts/20261219T151014_late.json",
+          "sha256": "8fd4bce26e867f002dbe75eef788596f5ffb860fd26b2fd46719e11b7119e724",
+          "phase": "late",
+          "observed_at": "2026-12-19T15:10:14+09:00",
+          "observed_minutes_to_post": 19.767,
+          "returned_source_time": "2026-12-19 14:25:49",
+          "market_scope": "win",
+          "result": "added",
+          "odds_sha256": "e335f1418e6de5997dffd3e888d503ff5b5bf5f4ad83c842db3d35df362371c8",
+          "observation_file": "20261219T151014_late.json",
+          "win_freshness": "stale"
+        }
+      },
+      "prediction_price_basis": {
+        "status": "linked",
+        "prediction_odds_match": true,
+        "observed_at": "2026-12-19T12:50:41+09:00",
+        "market_scope": "all"
+      },
+      "price_times_by_market": {
+        "win": {
+          "source_time": "2026-12-19 12:27:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "umaren": {
+          "source_time": "2026-12-19 12:27:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "wide": {
+          "source_time": "2026-12-19 12:27:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "sanrenpuku": {
+          "source_time": "2026-12-19 12:27:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        }
+      },
+      "card_price_evidence": [
+        {
+          "char": "kei",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:27:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "tetsu",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:27:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "gen",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:27:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "wide"
+          ]
+        },
+        {
+          "char": "chappy",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:27:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:27:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        }
+      ],
+      "otori_price_evidence": {
+        "legendary": false,
+        "card_present": false,
+        "otori_card_ev_recorded": false,
+        "prices_not_fresh": [],
+        "note": "記録のみ。EV の再計算や鳳ゲートの変更はしない"
+      },
+      "body_weight_current_coverage": 1.0,
+      "speed": {
+        "used": false,
+        "coverage": 0.125,
+        "qualified_horses": 2,
+        "total_horses": 16,
+        "reason": "insufficient_race_coverage"
+      },
+      "interpretation": "audit_only"
+    },
+    {
+      "race_id": "20261219-nakayama-11",
+      "venue": "中山",
+      "race_no": 11,
+      "race_name": "ターコイズS",
+      "post_time": "15:45",
+      "evidence_source": "pre_race_manifest",
+      "manifest_recorded_at": "2026-12-19T15:10:27+09:00",
+      "present": {
+        "prediction_snapshot": true,
+        "context_snapshot": true,
+        "odds_observation": true
+      },
+      "hashes": {
+        "prediction": "eeed9e1713a9af951db95b5d8950287fedb2f6b6dfe4030f5c384af6b8a1f28a",
+        "context": "1f8c8eea66709abe9ee8093e7a12dda2ac34acc6d4ee46d1841a5ac25336fec6",
+        "odds_latest": "d2888ae74683e05840b25f47d6bcb524acbca9c4d0ccc8e3405eaf06797291d3",
+        "odds_prediction_basis": "1ac25dc0bb26a203fee05be3f513ef5859ea8b6f3d088de88cce53e7edc9b314"
+      },
+      "times": {
+        "prediction_frozen_at": "2026-12-19T12:51:09+09:00",
+        "context_observed_at": "2026-12-19T15:10:27+09:00",
+        "odds_latest_observed_at": "2026-12-19T15:10:23+09:00",
+        "odds_latest_source_time_win": "2026-12-19 14:40:39"
+      },
+      "odds_freshness_latest_win": {
+        "market": "win",
+        "status": "stale",
+        "freshness_basis": "source_time",
+        "source_time": "2026-12-19 14:40:39",
+        "minutes_to_post": 64.35,
+        "fresh": false,
+        "target_window": false
+      },
+      "fetch_attempts": {
+        "count": 6,
+        "latest": {
+          "path": "data/odds_history/20261219-nakayama-11/attempts/20261219T151023_late.json",
+          "sha256": "b620c8f2aa8468eb787552882c3e9f1278a8ed87c7d1ff82b72f889a08e877a0",
+          "phase": "late",
+          "observed_at": "2026-12-19T15:10:23+09:00",
+          "observed_minutes_to_post": 34.617,
+          "returned_source_time": "2026-12-19 14:40:39",
+          "market_scope": "win",
+          "result": "added",
+          "odds_sha256": "33e51a9a83c6318bc263bf2843af86e457b4bc9364035625f4f67837c5437092",
+          "observation_file": "20261219T151023_late.json",
+          "win_freshness": "stale"
+        }
+      },
+      "prediction_price_basis": {
+        "status": "linked",
+        "prediction_odds_match": true,
+        "observed_at": "2026-12-19T12:50:17+09:00",
+        "market_scope": "all"
+      },
+      "price_times_by_market": {
+        "win": {
+          "source_time": "2026-12-19 12:41:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "umaren": {
+          "source_time": "2026-12-19 12:41:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "wide": {
+          "source_time": "2026-12-19 12:41:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        },
+        "sanrenpuku": {
+          "source_time": "2026-12-19 12:41:14",
+          "fetch_status": "ok",
+          "freshness": "stale"
+        }
+      },
+      "card_price_evidence": [
+        {
+          "char": "kei",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:41:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "tetsu",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:41:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        },
+        {
+          "char": "gen",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:41:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "wide"
+          ]
+        },
+        {
+          "char": "chappy",
+          "market_ev_computed": true,
+          "pq_basis_win": {
+            "source_time": "2026-12-19 12:41:14",
+            "freshness": "stale"
+          },
+          "markets_used": {
+            "sanrenpuku": {
+              "bet_type": "3連複",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "wide": {
+              "bet_type": "ワイド",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            },
+            "umaren": {
+              "bet_type": "馬連",
+              "source_time": "2026-12-19 12:41:14",
+              "freshness": "stale"
+            }
+          },
+          "prices_not_fresh": [
+            "sanrenpuku",
+            "umaren",
+            "wide"
+          ]
+        }
+      ],
+      "otori_price_evidence": {
+        "legendary": false,
+        "card_present": false,
+        "otori_card_ev_recorded": false,
+        "prices_not_fresh": [],
+        "note": "記録のみ。EV の再計算や鳳ゲートの変更はしない"
+      },
+      "body_weight_current_coverage": 1.0,
+      "speed": {
+        "used": false,
+        "coverage": 0.0625,
+        "qualified_horses": 1,
+        "total_horses": 16,
+        "reason": "insufficient_race_coverage"
+      },
+      "interpretation": "audit_only"
     }
   ],
   "anomalies": [
@@ -22740,6 +23355,431 @@
           "last_odds": 21.9,
           "odds_ratio": 1.303571,
           "support_shift": -0.265108
+        },
+        "paddock": null,
+        "context_version": "context-layers-v1"
+      },
+      "interpretation": "hypothesis_only"
+    },
+    {
+      "race_id": "20261219-chukyo-11",
+      "venue": "中京",
+      "race_no": 11,
+      "race_name": "尾頭橋S",
+      "finish": 1,
+      "num": 2,
+      "name": "ミスタージーティー",
+      "model_rank": 4,
+      "market_rank": 9,
+      "pre_race_odds": 14.0,
+      "score": 74.4,
+      "reasons": [
+        "market_miss"
+      ],
+      "race_regime": {
+        "version": "race-regime-v1",
+        "label": "neutral",
+        "usable_horses": 12,
+        "field_size": 12,
+        "pair_coverage": 1.0,
+        "metrics": {
+          "market_top1_share": 0.305962,
+          "market_top3_share": 0.536979,
+          "market_entropy": 0.884303,
+          "model_market_tv": 0.299889,
+          "top3_overlap": 2,
+          "market_top3_indices": [
+            5,
+            0,
+            9
+          ],
+          "model_top3_indices": [
+            7,
+            9,
+            5
+          ]
+        },
+        "solid_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": false,
+          "top3_overlap": true
+        },
+        "open_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": true
+        },
+        "reason": "mixed_signals"
+      },
+      "context_observed_at": "2026-12-19T15:10:27+09:00",
+      "context": {
+        "body_weight": {
+          "current": 476.0,
+          "history": [
+            470.0,
+            478.0,
+            466.0,
+            474.0,
+            476.0
+          ],
+          "n_history": 5,
+          "last": 470.0,
+          "median": 474.0,
+          "change_from_last": 6.0,
+          "deviation_from_median": 2.0,
+          "deviation_pct": 0.004219,
+          "robust_z": 0.3372,
+          "unusual": false,
+          "quality": "usable"
+        },
+        "rest": {
+          "days": 76,
+          "bucket": "layoff"
+        },
+        "track_metrics": {
+          "venue": "中京",
+          "date": "2026-12-19",
+          "source_url": "https://www.jra.go.jp/keiba/baba/index3.html",
+          "cushion": null,
+          "moisture": {
+            "芝": {
+              "goal": 13.7,
+              "turn4": 12.3
+            },
+            "ダート": {
+              "goal": 8.9,
+              "turn4": 9.3
+            }
+          },
+          "course_usage": "B コース（Aコースから3メートル外に内柵を設置）",
+          "turf_state": "今週からBコースを使用します。コース内側にカバーしきれない軽微な傷みがあります。"
+        },
+        "odds_movement": {
+          "num": 2,
+          "first_odds": 12.9,
+          "last_odds": 16.1,
+          "odds_ratio": 1.248062,
+          "support_shift": -0.221592
+        },
+        "paddock": null,
+        "context_version": "context-layers-v1"
+      },
+      "interpretation": "hypothesis_only"
+    },
+    {
+      "race_id": "20261219-chukyo-11",
+      "venue": "中京",
+      "race_no": 11,
+      "race_name": "尾頭橋S",
+      "finish": 3,
+      "num": 5,
+      "name": "タマモキャリコ",
+      "model_rank": 7,
+      "market_rank": 6,
+      "pre_race_odds": 11.8,
+      "score": 71.6,
+      "reasons": [
+        "model_miss",
+        "market_miss"
+      ],
+      "race_regime": {
+        "version": "race-regime-v1",
+        "label": "neutral",
+        "usable_horses": 12,
+        "field_size": 12,
+        "pair_coverage": 1.0,
+        "metrics": {
+          "market_top1_share": 0.305962,
+          "market_top3_share": 0.536979,
+          "market_entropy": 0.884303,
+          "model_market_tv": 0.299889,
+          "top3_overlap": 2,
+          "market_top3_indices": [
+            5,
+            0,
+            9
+          ],
+          "model_top3_indices": [
+            7,
+            9,
+            5
+          ]
+        },
+        "solid_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": false,
+          "top3_overlap": true
+        },
+        "open_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": true
+        },
+        "reason": "mixed_signals"
+      },
+      "context_observed_at": "2026-12-19T15:10:27+09:00",
+      "context": {
+        "body_weight": {
+          "current": 430.0,
+          "history": [
+            430.0,
+            430.0,
+            426.0,
+            420.0,
+            424.0
+          ],
+          "n_history": 5,
+          "last": 430.0,
+          "median": 426.0,
+          "change_from_last": 0.0,
+          "deviation_from_median": 4.0,
+          "deviation_pct": 0.00939,
+          "robust_z": 0.6745,
+          "unusual": false,
+          "quality": "usable"
+        },
+        "rest": {
+          "days": 13,
+          "bucket": "quick_return"
+        },
+        "track_metrics": {
+          "venue": "中京",
+          "date": "2026-12-19",
+          "source_url": "https://www.jra.go.jp/keiba/baba/index3.html",
+          "cushion": null,
+          "moisture": {
+            "芝": {
+              "goal": 13.7,
+              "turn4": 12.3
+            },
+            "ダート": {
+              "goal": 8.9,
+              "turn4": 9.3
+            }
+          },
+          "course_usage": "B コース（Aコースから3メートル外に内柵を設置）",
+          "turf_state": "今週からBコースを使用します。コース内側にカバーしきれない軽微な傷みがあります。"
+        },
+        "odds_movement": {
+          "num": 5,
+          "first_odds": 10.0,
+          "last_odds": 13.8,
+          "odds_ratio": 1.38,
+          "support_shift": -0.322083
+        },
+        "paddock": null,
+        "context_version": "context-layers-v1"
+      },
+      "interpretation": "hypothesis_only"
+    },
+    {
+      "race_id": "20261219-hanshin-11",
+      "venue": "阪神",
+      "race_no": 11,
+      "race_name": "タンザナイトS",
+      "finish": 2,
+      "num": 16,
+      "name": "アクートゥス",
+      "model_rank": 4,
+      "market_rank": 13,
+      "pre_race_odds": 31.0,
+      "score": 73.8,
+      "reasons": [
+        "market_miss"
+      ],
+      "race_regime": {
+        "version": "race-regime-v1",
+        "label": "neutral",
+        "usable_horses": 16,
+        "field_size": 16,
+        "pair_coverage": 1.0,
+        "metrics": {
+          "market_top1_share": 0.303511,
+          "market_top3_share": 0.515393,
+          "market_entropy": 0.854612,
+          "model_market_tv": 0.127998,
+          "top3_overlap": 3,
+          "market_top3_indices": [
+            4,
+            11,
+            7
+          ],
+          "model_top3_indices": [
+            4,
+            11,
+            7
+          ]
+        },
+        "solid_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": true,
+          "top3_overlap": true
+        },
+        "open_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": false
+        },
+        "reason": "mixed_signals"
+      },
+      "context_observed_at": "2026-12-19T15:10:27+09:00",
+      "context": {
+        "body_weight": {
+          "current": 454.0,
+          "history": [
+            464.0,
+            452.0,
+            450.0,
+            450.0
+          ],
+          "n_history": 4,
+          "last": 464.0,
+          "median": 451.0,
+          "change_from_last": -10.0,
+          "deviation_from_median": 3.0,
+          "deviation_pct": 0.006652,
+          "robust_z": 2.0235,
+          "unusual": false,
+          "quality": "usable"
+        },
+        "rest": {
+          "days": 83,
+          "bucket": "layoff"
+        },
+        "track_metrics": {
+          "venue": "阪神",
+          "date": "2026-12-19",
+          "source_url": "https://www.jra.go.jp/keiba/baba/index2.html",
+          "cushion": null,
+          "moisture": {
+            "芝": {
+              "goal": 14.0,
+              "turn4": 15.0
+            },
+            "ダート": {
+              "goal": 9.8,
+              "turn4": 8.1
+            }
+          },
+          "course_usage": "A コース（内柵を最内に設置）",
+          "turf_state": "向正面直線から正面直線にかけて内柵沿いに傷みがあります。"
+        },
+        "odds_movement": {
+          "num": 16,
+          "first_odds": 29.8,
+          "last_odds": 28.4,
+          "odds_ratio": 0.95302,
+          "support_shift": 0.048119
+        },
+        "paddock": null,
+        "context_version": "context-layers-v1"
+      },
+      "interpretation": "hypothesis_only"
+    },
+    {
+      "race_id": "20261219-nakayama-11",
+      "venue": "中山",
+      "race_no": 11,
+      "race_name": "ターコイズS",
+      "finish": 2,
+      "num": 15,
+      "name": "ワタシマツワ",
+      "model_rank": 12,
+      "market_rank": 13,
+      "pre_race_odds": 41.4,
+      "score": 62.2,
+      "reasons": [
+        "model_miss",
+        "market_miss"
+      ],
+      "race_regime": {
+        "version": "race-regime-v1",
+        "label": "neutral",
+        "usable_horses": 15,
+        "field_size": 16,
+        "pair_coverage": 0.9375,
+        "metrics": {
+          "market_top1_share": 0.380428,
+          "market_top3_share": 0.607774,
+          "market_entropy": 0.789493,
+          "model_market_tv": 0.167781,
+          "top3_overlap": 2,
+          "market_top3_indices": [
+            11,
+            1,
+            13
+          ],
+          "model_top3_indices": [
+            11,
+            0,
+            1
+          ]
+        },
+        "solid_checks": {
+          "market_top3_share": false,
+          "market_entropy": true,
+          "model_market_tv": false,
+          "top3_overlap": true
+        },
+        "open_checks": {
+          "market_top3_share": false,
+          "market_entropy": false,
+          "model_market_tv": false
+        },
+        "reason": "mixed_signals"
+      },
+      "context_observed_at": "2026-12-19T15:10:27+09:00",
+      "context": {
+        "body_weight": {
+          "current": 428.0,
+          "history": [
+            430.0,
+            438.0,
+            428.0,
+            416.0,
+            420.0
+          ],
+          "n_history": 5,
+          "last": 430.0,
+          "median": 428.0,
+          "change_from_last": -2.0,
+          "deviation_from_median": 0.0,
+          "deviation_pct": 0.0,
+          "robust_z": 0.0,
+          "unusual": false,
+          "quality": "usable"
+        },
+        "rest": {
+          "days": 69,
+          "bucket": "layoff"
+        },
+        "track_metrics": {
+          "venue": "中山",
+          "date": "2026-12-19",
+          "source_url": "https://www.jra.go.jp/keiba/baba/",
+          "cushion": null,
+          "moisture": {
+            "芝": {
+              "goal": 11.8,
+              "turn4": 13.1
+            },
+            "ダート": {
+              "goal": 10.6,
+              "turn4": 12.5
+            }
+          },
+          "course_usage": "A コース（内柵を最内に設置）",
+          "turf_state": "3コーナーから4コーナーの内柵沿いに傷みがあります。"
+        },
+        "odds_movement": {
+          "num": 15,
+          "first_odds": 39.5,
+          "last_odds": 41.4,
+          "odds_ratio": 1.048101,
+          "support_shift": -0.04698
         },
         "paddock": null,
         "context_version": "context-layers-v1"
