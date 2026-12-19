@@ -1,0 +1,466 @@
+{
+  "version": "audit-manifest-v2",
+  "mode": "audit_only",
+  "race_id": "20261219-chukyo-11",
+  "post_time": "15:20",
+  "post_at": "2026-12-19T15:20:00+09:00",
+  "time_definitions": {
+    "observed_at": "こちら（GitHub Actions）がHTTP取得を終えた時刻。いつ取りに行ったかの証拠で、価格の時刻ではない",
+    "source_time": "provider returned official_datetime（netkeibaが返した official_datetime をそのまま保存）。価格の鮮度はこれで判定する",
+    "post_at": "発走予定時刻（JST）",
+    "frozen_at": "予想 snapshot のビルド時刻",
+    "recorded_at": "ファイルを書いた時刻（通常pipelineの観測なら raw 全体の構築完了、manifest なら manifest の作成）。価格の時刻でも HTTP 取得時刻でもない"
+  },
+  "source_time_caveat": "netkeiba の official_datetime が本当に『その券種の価格の更新時刻』を意味するかは、まだ完全には確かめていない。source_time = provider returned official_datetime として保存・監査しているだけ",
+  "proof_scope": "internal_hash_manifest",
+  "freshness_rules": {
+    "basis": "source_time",
+    "target_min_minutes": 5.0,
+    "target_max_minutes": 15.0,
+    "stale_after_minutes": 30.0
+  },
+  "recorded_at": "2026-12-19T15:10:27+09:00",
+  "phase": "late",
+  "pre_race": true,
+  "artifacts": {
+    "prediction": {
+      "path": "data/snapshots/20261219-chukyo-11.json",
+      "sha256": "61b1a9f11b6152f74c4ad734378f16194280be429111ddba76a8b6c93c85178b",
+      "frozen_at": "2026-12-19T12:51:09+09:00",
+      "minutes_to_post": 148.85,
+      "model_id": "win-v1-speed-guard",
+      "config_hash": "097972c4afa00737"
+    },
+    "context": {
+      "path": "data/context_snapshots/20261219-chukyo-11/20261219T151027_late.json",
+      "sha256": "e8f064859a71f6214c355ec4cd06bf89a95272ad48289dfa85692575642f97fb",
+      "phase": "late",
+      "observed_at": "2026-12-19T15:10:27+09:00",
+      "minutes_to_post": 9.55
+    },
+    "odds": {
+      "path": "data/odds_history/20261219-chukyo-11/20261219T151006_late.json",
+      "sha256": "e7b2a124e3647bb15bbe54b7ff30218d1265eafa061bbffee8e949cabb808cc0",
+      "phase": "late",
+      "observed_at": "2026-12-19T15:10:06+09:00",
+      "observed_at_basis": "win_http_completed",
+      "recorded_at": "2026-12-19T15:10:06+09:00",
+      "observed_minutes_to_post": 9.9,
+      "source_time": "2026-12-19 14:15:09",
+      "source_time_market": "win",
+      "market_scope": "win",
+      "rows": 12,
+      "markets": {
+        "win": {
+          "source_time": "2026-12-19 14:15:09",
+          "observed_at": "2026-12-19T15:10:06+09:00",
+          "observed_minutes_to_post": 9.9,
+          "fetch_status": "ok",
+          "rows": 12,
+          "freshness": {
+            "status": "stale",
+            "freshness_basis": "source_time",
+            "source_time": "2026-12-19 14:15:09",
+            "minutes_to_post": 64.85,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "umaren": {
+          "source_time": null,
+          "observed_at": null,
+          "observed_minutes_to_post": null,
+          "fetch_status": "not_fetched",
+          "rows": 0,
+          "freshness": {
+            "status": "not_in_scope",
+            "freshness_basis": "unavailable",
+            "reason": "not_fetched",
+            "source_time": null,
+            "minutes_to_post": null,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "wide": {
+          "source_time": null,
+          "observed_at": null,
+          "observed_minutes_to_post": null,
+          "fetch_status": "not_fetched",
+          "rows": 0,
+          "freshness": {
+            "status": "not_in_scope",
+            "freshness_basis": "unavailable",
+            "reason": "not_fetched",
+            "source_time": null,
+            "minutes_to_post": null,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "sanrenpuku": {
+          "source_time": null,
+          "observed_at": null,
+          "observed_minutes_to_post": null,
+          "fetch_status": "not_fetched",
+          "rows": 0,
+          "freshness": {
+            "status": "not_in_scope",
+            "freshness_basis": "unavailable",
+            "reason": "not_fetched",
+            "source_time": null,
+            "minutes_to_post": null,
+            "fresh": false,
+            "target_window": false
+          }
+        }
+      }
+    }
+  },
+  "odds_freshness": {
+    "market": "win",
+    "status": "stale",
+    "freshness_basis": "source_time",
+    "source_time": "2026-12-19 14:15:09",
+    "minutes_to_post": 64.85,
+    "fresh": false,
+    "target_window": false
+  },
+  "prediction_price_basis": {
+    "status": "linked",
+    "link_rule": "latest_pipeline_odds_observation_recorded_at_or_before_prediction_frozen_at",
+    "prediction_odds_match": true,
+    "odds": {
+      "path": "data/odds_history/20261219-chukyo-11/20261219T124950_pipeline.json",
+      "sha256": "004c9004fe9a27a1c1b6c76a60ae7dd3fab0fd969e44011461b80eabc8266823",
+      "phase": "pipeline",
+      "observed_at": "2026-12-19T12:49:50+09:00",
+      "observed_at_basis": "win_http_completed",
+      "recorded_at": "2026-12-19T12:50:57+09:00",
+      "observed_minutes_to_post": 150.167,
+      "source_time": "2026-12-19 12:18:19",
+      "source_time_market": "win",
+      "market_scope": "all",
+      "rows": 12,
+      "markets": {
+        "win": {
+          "source_time": "2026-12-19 12:18:19",
+          "observed_at": "2026-12-19T12:49:50+09:00",
+          "observed_minutes_to_post": 150.167,
+          "fetch_status": "ok",
+          "rows": 12,
+          "freshness": {
+            "status": "stale",
+            "freshness_basis": "source_time",
+            "source_time": "2026-12-19 12:18:19",
+            "minutes_to_post": 181.683,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "umaren": {
+          "source_time": "2026-12-19 12:18:19",
+          "observed_at": "2026-12-19T12:49:55+09:00",
+          "observed_minutes_to_post": 150.083,
+          "fetch_status": "ok",
+          "rows": 66,
+          "freshness": {
+            "status": "stale",
+            "freshness_basis": "source_time",
+            "source_time": "2026-12-19 12:18:19",
+            "minutes_to_post": 181.683,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "wide": {
+          "source_time": "2026-12-19 12:18:19",
+          "observed_at": "2026-12-19T12:49:59+09:00",
+          "observed_minutes_to_post": 150.017,
+          "fetch_status": "ok",
+          "rows": 66,
+          "freshness": {
+            "status": "stale",
+            "freshness_basis": "source_time",
+            "source_time": "2026-12-19 12:18:19",
+            "minutes_to_post": 181.683,
+            "fresh": false,
+            "target_window": false
+          }
+        },
+        "sanrenpuku": {
+          "source_time": "2026-12-19 12:18:19",
+          "observed_at": "2026-12-19T12:50:04+09:00",
+          "observed_minutes_to_post": 149.933,
+          "fetch_status": "ok",
+          "rows": 174,
+          "freshness": {
+            "status": "stale",
+            "freshness_basis": "source_time",
+            "source_time": "2026-12-19 12:18:19",
+            "minutes_to_post": 181.683,
+            "fresh": false,
+            "target_window": false
+          }
+        }
+      }
+    }
+  },
+  "card_price_evidence": {
+    "basis_status": "linked",
+    "markets": {
+      "win": {
+        "source_time": "2026-12-19 12:18:19",
+        "fetch_status": "ok",
+        "freshness": "stale"
+      },
+      "umaren": {
+        "source_time": "2026-12-19 12:18:19",
+        "fetch_status": "ok",
+        "freshness": "stale"
+      },
+      "wide": {
+        "source_time": "2026-12-19 12:18:19",
+        "fetch_status": "ok",
+        "freshness": "stale"
+      },
+      "sanrenpuku": {
+        "source_time": "2026-12-19 12:18:19",
+        "fetch_status": "ok",
+        "freshness": "stale"
+      }
+    },
+    "cards": [
+      {
+        "char": "kei",
+        "market_ev_computed": true,
+        "pq_basis_win": {
+          "source_time": "2026-12-19 12:18:19",
+          "freshness": "stale"
+        },
+        "markets_used": {
+          "wide": {
+            "bet_type": "ワイド",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "umaren": {
+            "bet_type": "馬連",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          }
+        },
+        "prices_not_fresh": [
+          "umaren",
+          "wide"
+        ]
+      },
+      {
+        "char": "tetsu",
+        "market_ev_computed": true,
+        "pq_basis_win": {
+          "source_time": "2026-12-19 12:18:19",
+          "freshness": "stale"
+        },
+        "markets_used": {
+          "sanrenpuku": {
+            "bet_type": "3連複",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "wide": {
+            "bet_type": "ワイド",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "umaren": {
+            "bet_type": "馬連",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          }
+        },
+        "prices_not_fresh": [
+          "sanrenpuku",
+          "umaren",
+          "wide"
+        ]
+      },
+      {
+        "char": "gen",
+        "market_ev_computed": true,
+        "pq_basis_win": {
+          "source_time": "2026-12-19 12:18:19",
+          "freshness": "stale"
+        },
+        "markets_used": {
+          "sanrenpuku": {
+            "bet_type": "3連複",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "wide": {
+            "bet_type": "ワイド",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          }
+        },
+        "prices_not_fresh": [
+          "sanrenpuku",
+          "wide"
+        ]
+      },
+      {
+        "char": "chappy",
+        "market_ev_computed": true,
+        "pq_basis_win": {
+          "source_time": "2026-12-19 12:18:19",
+          "freshness": "stale"
+        },
+        "markets_used": {
+          "sanrenpuku": {
+            "bet_type": "3連複",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "wide": {
+            "bet_type": "ワイド",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          },
+          "umaren": {
+            "bet_type": "馬連",
+            "source_time": "2026-12-19 12:18:19",
+            "freshness": "stale"
+          }
+        },
+        "prices_not_fresh": [
+          "sanrenpuku",
+          "umaren",
+          "wide"
+        ]
+      }
+    ],
+    "otori": {
+      "legendary": false,
+      "card_present": false,
+      "otori_card_ev_recorded": false,
+      "prices_not_fresh": [],
+      "note": "記録のみ。EV の再計算や鳳ゲートの変更はしない"
+    }
+  },
+  "fetch_attempts": {
+    "count": 6,
+    "latest": {
+      "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T151006_late.json",
+      "sha256": "5fc38f64f50a332516b72cae6357dc46f56ce992b11b363953c0538a91772448",
+      "phase": "late",
+      "observed_at": "2026-12-19T15:10:06+09:00",
+      "observed_minutes_to_post": 9.9,
+      "returned_source_time": "2026-12-19 14:15:09",
+      "market_scope": "win",
+      "result": "added",
+      "odds_sha256": "544d5a03bc183df0f911c3f6090c29c94cb1d472227d7e8feebab3571cbdc3df",
+      "observation_file": "20261219T151006_late.json",
+      "win_freshness": "stale"
+    },
+    "attempts": [
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T095025_pipeline.json",
+        "sha256": "013c16d060374fa706df9b46277fbefa465030467356284e84ee440975110fea",
+        "phase": "pipeline",
+        "observed_at": "2026-12-19T09:50:25+09:00",
+        "observed_minutes_to_post": 329.583,
+        "returned_source_time": "2026-12-19 09:18:23",
+        "market_scope": "all",
+        "result": "added",
+        "odds_sha256": "093979291da9811fed7a08ea39a2476340a9411dc535049f89851652d228aae8",
+        "observation_file": "20261219T095025_pipeline.json",
+        "win_freshness": "stale"
+      },
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T101507_late.json",
+        "sha256": "84b6197627ceea6f7bb0de969e851bb505d4070fd723c35803121493df7b73e4",
+        "phase": "late",
+        "observed_at": "2026-12-19T10:15:07+09:00",
+        "observed_minutes_to_post": 304.883,
+        "returned_source_time": "2026-12-19 09:18:23",
+        "market_scope": "win",
+        "result": "added",
+        "odds_sha256": "093979291da9811fed7a08ea39a2476340a9411dc535049f89851652d228aae8",
+        "observation_file": "20261219T101507_late.json",
+        "win_freshness": "stale"
+      },
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T103508_late.json",
+        "sha256": "503320f6a3898ef3d776b6e53c1327b2bd6dbc9f2220c872b915d4c41c229f04",
+        "phase": "late",
+        "observed_at": "2026-12-19T10:35:08+09:00",
+        "observed_minutes_to_post": 284.867,
+        "returned_source_time": "2026-12-19 10:15:29",
+        "market_scope": "win",
+        "result": "added",
+        "odds_sha256": "f38c6adb6290e4ab2f8878859e7965c125924b5d325fece7c2639ba6d94b4f71",
+        "observation_file": "20261219T103508_late.json",
+        "win_freshness": "stale"
+      },
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T105508_late.json",
+        "sha256": "0db2914c059d997203a7e788c6dd17f64535af92f8ca20c331f65a4e24bf7e09",
+        "phase": "late",
+        "observed_at": "2026-12-19T10:55:08+09:00",
+        "observed_minutes_to_post": 264.867,
+        "returned_source_time": "2026-12-19 10:15:29",
+        "market_scope": "win",
+        "result": "duplicate",
+        "odds_sha256": "f38c6adb6290e4ab2f8878859e7965c125924b5d325fece7c2639ba6d94b4f71",
+        "observation_file": "20261219T103508_late.json",
+        "win_freshness": "stale"
+      },
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T124950_pipeline.json",
+        "sha256": "d51e6a59c4a42f8d942503cf8fc9745a42961596de9265e8254d13471d92ee25",
+        "phase": "pipeline",
+        "observed_at": "2026-12-19T12:49:50+09:00",
+        "observed_minutes_to_post": 150.167,
+        "returned_source_time": "2026-12-19 12:18:19",
+        "market_scope": "all",
+        "result": "added",
+        "odds_sha256": "701431df434388955ece71f35bcc8daea06d5e0d9c8a54287f4f1d922e93dede",
+        "observation_file": "20261219T124950_pipeline.json",
+        "win_freshness": "stale"
+      },
+      {
+        "path": "data/odds_history/20261219-chukyo-11/attempts/20261219T151006_late.json",
+        "sha256": "5fc38f64f50a332516b72cae6357dc46f56ce992b11b363953c0538a91772448",
+        "phase": "late",
+        "observed_at": "2026-12-19T15:10:06+09:00",
+        "observed_minutes_to_post": 9.9,
+        "returned_source_time": "2026-12-19 14:15:09",
+        "market_scope": "win",
+        "result": "added",
+        "odds_sha256": "544d5a03bc183df0f911c3f6090c29c94cb1d472227d7e8feebab3571cbdc3df",
+        "observation_file": "20261219T151006_late.json",
+        "win_freshness": "stale"
+      }
+    ],
+    "note": "価格が前回と同じでも、実際に取りに行った回はすべて残す。returned_source_time は provider が返した単勝の official_datetime"
+  },
+  "context_completeness": {
+    "horse_rows": 12,
+    "body_weight_current": 12,
+    "body_weight_current_coverage": 1.0,
+    "track_metrics_present": true,
+    "odds_movement_horses": 12,
+    "paddock_observed": false,
+    "prediction_snapshot_present": true,
+    "context_snapshot_present": true,
+    "odds_snapshot_present": true
+  },
+  "speed": {
+    "used": true,
+    "coverage": 0.9167,
+    "qualified_horses": 11,
+    "total_horses": 12,
+    "reason": "ok"
+  }
+}
