@@ -1,0 +1,83 @@
+{
+  "schema": "market-mix-race-v1",
+  "race_id": "20261219-nakayama-11",
+  "race_day": "20261219",
+  "used_for_prediction": false,
+  "official_results_untouched": true,
+  "post_at": "2026-12-19T15:45:00+09:00",
+  "pinned": {
+    "commit": "c8ad51c11fbec387bb3b5e2fcd19a71549af9871",
+    "frozen_at": "2026-12-19T12:51:09+09:00"
+  },
+  "odds_timing_status": {
+    "trio": "pre_race_verified",
+    "win": "pre_race_verified"
+  },
+  "runners": {
+    "with_win_odds": 16,
+    "entries": 16,
+    "without_win_odds": []
+  },
+  "market_trio": {
+    "method": "residual_from_payout",
+    "listed": 217,
+    "unlisted": 343,
+    "residual_mass": 0.10245
+  },
+  "p_model": {
+    "source": {
+      "path": "data/shadow/model_evaluation/race-performance-v1/races/20261219-nakayama-11.json",
+      "blob_sha": "5086697e13f1eea122fecbe12bc6893c7c1679bf",
+      "frozen_at": "2026-12-19T12:51:09+09:00",
+      "model_id": "win-v1-speed-guard",
+      "config_hash": "097972c4afa00737",
+      "evaluation_config_hash": "c72cc7bf042615c6b9ef6907be794573309580aa89c302459a1290ca64d85618",
+      "snapshot_sha256": "eeed9e1713a9af951db95b5d8950287fedb2f6b6dfe4030f5c384af6b8a1f28a",
+      "capture": {
+        "matched": true,
+        "fidelity": true
+      },
+      "horses_with_p_model": 15
+    },
+    "values": {
+      "p_champion": {
+        "1": 0.111264,
+        "2": 0.079071,
+        "3": 0.030872,
+        "4": 0.050531,
+        "5": 0.027403,
+        "6": 0.017764,
+        "8": 0.032079,
+        "9": 0.013328,
+        "10": 0.039198,
+        "11": 0.019591,
+        "12": 0.432686,
+        "13": 0.013432,
+        "14": 0.063796,
+        "15": 0.017912,
+        "16": 0.051073
+      },
+      "p_challenger": {
+        "1": 0.098052,
+        "2": 0.108233,
+        "3": 0.035865,
+        "4": 0.058334,
+        "5": 0.03362,
+        "6": 0.01693,
+        "8": 0.043518,
+        "9": 0.015445,
+        "10": 0.04847,
+        "11": 0.020044,
+        "12": 0.392991,
+        "13": 0.013666,
+        "14": 0.052731,
+        "15": 0.015591,
+        "16": 0.04651
+      }
+    }
+  },
+  "status": "excluded",
+  "reason": "p_model_missing_runner",
+  "eligibility": "failed",
+  "role": "evaluation"
+}
