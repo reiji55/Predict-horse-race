@@ -1,18 +1,14 @@
 {
   "schema": "market-baseline-summary-v1",
-  "generated_at": "2026-12-20T17:01:08+09:00",
+  "generated_at": "2026-12-20T19:17:58+09:00",
   "config_version": "market-baseline-v1",
   "config_hash": "8c1eb540296256767a9fca6b827835baf0cffb1171d90f9c80261655b500f24f",
   "used_for_prediction": false,
   "official_results_untouched": true,
   "note": "市場だけの基準線（モデル不使用）。すべて発走前に固定した版のオッズで、時点が pre_race_verified のレースだけ。3連複の未収録組には残りの質量を Harville の形で配っている（近似）。少数標本なので有意性は判定しない。",
   "races": 73,
-  "evaluated": 54,
-  "pending_result": [
-    "20261220-chukyo-11",
-    "20261220-hanshin-11",
-    "20261220-nakayama-11"
-  ],
+  "evaluated": 57,
+  "pending_result": [],
   "excluded": {
     "no_prerace_commit": [
       "20260919-hanshin-11",
@@ -35,60 +31,60 @@
       "20261004-tokyo-11"
     ]
   },
-  "mean_win_logloss_market": 2.067269,
+  "mean_win_logloss_market": 2.103991,
   "models": {
     "market_trio": {
-      "races": 54,
-      "mean_trio_logloss": 5.103168,
-      "mean_top3_brier": 0.139051,
+      "races": 57,
+      "mean_trio_logloss": 5.181423,
+      "mean_top3_brier": 0.139796,
       "top5_hit_races": 8,
-      "median_actual_trio_rank": 33.0
+      "median_actual_trio_rank": 36
     },
     "harville": {
-      "races": 54,
-      "mean_trio_logloss": 5.130696,
-      "mean_top3_brier": 0.139505,
+      "races": 57,
+      "mean_trio_logloss": 5.204026,
+      "mean_top3_brier": 0.14006,
       "top5_hit_races": 7,
-      "median_actual_trio_rank": 36.5
+      "median_actual_trio_rank": 37
     },
     "discounted_harville": {
-      "races": 54,
-      "mean_trio_logloss": 5.141395,
-      "mean_top3_brier": 0.139668,
+      "races": 57,
+      "mean_trio_logloss": 5.204014,
+      "mean_top3_brier": 0.140002,
       "top5_hit_races": 7,
-      "median_actual_trio_rank": 36.0
+      "median_actual_trio_rank": 36
     }
   },
   "paired_vs_market_trio": {
     "harville": {
       "trio_logloss": {
-        "n": 54,
-        "mean_diff_vs_market_trio": 0.027528,
-        "se": 0.051192,
-        "model_better": 29,
-        "market_trio_better": 25
+        "n": 57,
+        "mean_diff_vs_market_trio": 0.022603,
+        "se": 0.048748,
+        "model_better": 31,
+        "market_trio_better": 26
       },
       "top3_brier": {
-        "n": 54,
-        "mean_diff_vs_market_trio": 0.000454,
-        "se": 0.00114,
-        "model_better": 27,
-        "market_trio_better": 27
+        "n": 57,
+        "mean_diff_vs_market_trio": 0.000264,
+        "se": 0.00109,
+        "model_better": 29,
+        "market_trio_better": 28
       }
     },
     "discounted_harville": {
       "trio_logloss": {
-        "n": 54,
-        "mean_diff_vs_market_trio": 0.038227,
-        "se": 0.060222,
-        "model_better": 28,
+        "n": 57,
+        "mean_diff_vs_market_trio": 0.022591,
+        "se": 0.058033,
+        "model_better": 31,
         "market_trio_better": 26
       },
       "top3_brier": {
-        "n": 54,
-        "mean_diff_vs_market_trio": 0.000618,
-        "se": 0.001241,
-        "model_better": 25,
+        "n": 57,
+        "mean_diff_vs_market_trio": 0.000206,
+        "se": 0.0012,
+        "model_better": 28,
         "market_trio_better": 29
       }
     }
@@ -103,8 +99,8 @@
     "primary_variant": "payout=0.75|shape=harville|cap=on",
     "variants": {
       "payout=0.725|shape=harville|cap=on": {
-        "mean_trio_logloss": 5.118261,
-        "mean_top3_brier": 0.138982,
+        "mean_trio_logloss": 5.191525,
+        "mean_top3_brier": 0.139673,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -117,8 +113,8 @@
         }
       },
       "payout=0.725|shape=harville|cap=off": {
-        "mean_trio_logloss": 5.115892,
-        "mean_top3_brier": 0.138829,
+        "mean_trio_logloss": 5.191258,
+        "mean_top3_brier": 0.13954,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -131,8 +127,8 @@
         }
       },
       "payout=0.725|shape=discounted_harville|cap=on": {
-        "mean_trio_logloss": 5.119823,
-        "mean_top3_brier": 0.138997,
+        "mean_trio_logloss": 5.195005,
+        "mean_top3_brier": 0.139688,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -145,8 +141,8 @@
         }
       },
       "payout=0.725|shape=discounted_harville|cap=off": {
-        "mean_trio_logloss": 5.116016,
-        "mean_top3_brier": 0.138833,
+        "mean_trio_logloss": 5.192124,
+        "mean_top3_brier": 0.139539,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -159,8 +155,8 @@
         }
       },
       "payout=0.725|shape=uniform|cap=on": {
-        "mean_trio_logloss": 5.149835,
-        "mean_top3_brier": 0.139156,
+        "mean_trio_logloss": 5.23449,
+        "mean_top3_brier": 0.139797,
         "better_than": {
           "harville": {
             "trio_logloss": false,
@@ -173,8 +169,8 @@
         }
       },
       "payout=0.725|shape=uniform|cap=off": {
-        "mean_trio_logloss": 5.144794,
-        "mean_top3_brier": 0.138981,
+        "mean_trio_logloss": 5.229714,
+        "mean_top3_brier": 0.13963,
         "better_than": {
           "harville": {
             "trio_logloss": false,
@@ -187,8 +183,8 @@
         }
       },
       "payout=0.75|shape=harville|cap=on": {
-        "mean_trio_logloss": 5.103168,
-        "mean_top3_brier": 0.139051,
+        "mean_trio_logloss": 5.181423,
+        "mean_top3_brier": 0.139796,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -201,8 +197,8 @@
         }
       },
       "payout=0.75|shape=harville|cap=off": {
-        "mean_trio_logloss": 5.102295,
-        "mean_top3_brier": 0.139068,
+        "mean_trio_logloss": 5.181154,
+        "mean_top3_brier": 0.139813,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -215,8 +211,8 @@
         }
       },
       "payout=0.75|shape=discounted_harville|cap=on": {
-        "mean_trio_logloss": 5.105926,
-        "mean_top3_brier": 0.139065,
+        "mean_trio_logloss": 5.185264,
+        "mean_top3_brier": 0.139807,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -229,8 +225,8 @@
         }
       },
       "payout=0.75|shape=discounted_harville|cap=off": {
-        "mean_trio_logloss": 5.102436,
-        "mean_top3_brier": 0.139072,
+        "mean_trio_logloss": 5.182035,
+        "mean_top3_brier": 0.139813,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -243,36 +239,36 @@
         }
       },
       "payout=0.75|shape=uniform|cap=on": {
-        "mean_trio_logloss": 5.135192,
-        "mean_top3_brier": 0.139163,
+        "mean_trio_logloss": 5.223394,
+        "mean_top3_brier": 0.139859,
         "better_than": {
           "harville": {
             "trio_logloss": false,
             "top3_brier": true
           },
           "discounted_harville": {
-            "trio_logloss": true,
+            "trio_logloss": false,
             "top3_brier": true
           }
         }
       },
       "payout=0.75|shape=uniform|cap=off": {
-        "mean_trio_logloss": 5.13149,
-        "mean_top3_brier": 0.139182,
+        "mean_trio_logloss": 5.219887,
+        "mean_top3_brier": 0.139877,
         "better_than": {
           "harville": {
             "trio_logloss": false,
             "top3_brier": true
           },
           "discounted_harville": {
-            "trio_logloss": true,
+            "trio_logloss": false,
             "top3_brier": true
           }
         }
       },
       "payout=0.775|shape=harville|cap=on": {
-        "mean_trio_logloss": 5.09895,
-        "mean_top3_brier": 0.139117,
+        "mean_trio_logloss": 5.181943,
+        "mean_top3_brier": 0.13991,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -285,8 +281,8 @@
         }
       },
       "payout=0.775|shape=harville|cap=off": {
-        "mean_trio_logloss": 5.10154,
-        "mean_top3_brier": 0.139136,
+        "mean_trio_logloss": 5.184421,
+        "mean_top3_brier": 0.139928,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -299,8 +295,8 @@
         }
       },
       "payout=0.775|shape=discounted_harville|cap=on": {
-        "mean_trio_logloss": 5.101661,
-        "mean_top3_brier": 0.139031,
+        "mean_trio_logloss": 5.185283,
+        "mean_top3_brier": 0.139826,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -313,8 +309,8 @@
         }
       },
       "payout=0.775|shape=discounted_harville|cap=off": {
-        "mean_trio_logloss": 5.103801,
-        "mean_top3_brier": 0.139015,
+        "mean_trio_logloss": 5.187311,
+        "mean_top3_brier": 0.13981,
         "better_than": {
           "harville": {
             "trio_logloss": true,
@@ -327,22 +323,22 @@
         }
       },
       "payout=0.775|shape=uniform|cap=on": {
-        "mean_trio_logloss": 5.132211,
-        "mean_top3_brier": 0.13905,
+        "mean_trio_logloss": 5.224553,
+        "mean_top3_brier": 0.139811,
         "better_than": {
           "harville": {
             "trio_logloss": false,
             "top3_brier": true
           },
           "discounted_harville": {
-            "trio_logloss": true,
+            "trio_logloss": false,
             "top3_brier": true
           }
         }
       },
       "payout=0.775|shape=uniform|cap=off": {
-        "mean_trio_logloss": 5.165369,
-        "mean_top3_brier": 0.138393,
+        "mean_trio_logloss": 5.255965,
+        "mean_top3_brier": 0.13919,
         "better_than": {
           "harville": {
             "trio_logloss": false,

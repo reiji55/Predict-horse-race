@@ -35,5 +35,130 @@
     "discounted_harville": 1.0,
     "market_trio": 1.0
   },
-  "status": "pending_result"
+  "top3": [
+    7,
+    8,
+    16
+  ],
+  "winner": 16,
+  "win_logloss_market": 3.300482,
+  "models": {
+    "market_trio": {
+      "p_actual_trio": 0.0009914,
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.175797,
+      "actual_trio_rank": 210,
+      "top5_hit": false,
+      "top5_prob_sum": 0.12495
+    },
+    "harville": {
+      "p_actual_trio": 0.0008759,
+      "trio_logloss": 7.040228,
+      "top3_brier": 0.171306,
+      "actual_trio_rank": 251,
+      "top5_hit": false,
+      "top5_prob_sum": 0.07305
+    },
+    "discounted_harville": {
+      "p_actual_trio": 0.0011349,
+      "trio_logloss": 6.781251,
+      "top3_brier": 0.165449,
+      "actual_trio_rank": 252,
+      "top5_hit": false,
+      "top5_prob_sum": 0.05446
+    }
+  },
+  "sensitivity": {
+    "payout=0.725|shape=harville|cap=on": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.173907,
+      "method": "residual_from_payout"
+    },
+    "payout=0.725|shape=harville|cap=off": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.174375,
+      "method": "residual_from_payout"
+    },
+    "payout=0.725|shape=discounted_harville|cap=on": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.173979,
+      "method": "residual_from_payout"
+    },
+    "payout=0.725|shape=discounted_harville|cap=off": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.174273,
+      "method": "residual_from_payout"
+    },
+    "payout=0.725|shape=uniform|cap=on": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.173261,
+      "method": "residual_from_payout"
+    },
+    "payout=0.725|shape=uniform|cap=off": {
+      "trio_logloss": 6.950286,
+      "top3_brier": 0.173261,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=harville|cap=on": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.175797,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=harville|cap=off": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.175832,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=discounted_harville|cap=on": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.175748,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=discounted_harville|cap=off": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.175752,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=uniform|cap=on": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.174946,
+      "method": "residual_from_payout"
+    },
+    "payout=0.75|shape=uniform|cap=off": {
+      "trio_logloss": 6.916385,
+      "top3_brier": 0.174946,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=harville|cap=on": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.177337,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=harville|cap=off": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.17735,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=discounted_harville|cap=on": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.177294,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=discounted_harville|cap=off": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.177294,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=uniform|cap=on": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.176718,
+      "method": "residual_from_payout"
+    },
+    "payout=0.775|shape=uniform|cap=off": {
+      "trio_logloss": 6.883595,
+      "top3_brier": 0.176718,
+      "method": "residual_from_payout"
+    }
+  },
+  "status": "evaluated"
 }
