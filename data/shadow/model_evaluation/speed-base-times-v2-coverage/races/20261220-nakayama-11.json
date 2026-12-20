@@ -1,0 +1,561 @@
+{
+  "schema": "model-eval-race-v1",
+  "race_id": "20261220-nakayama-11",
+  "post_time": "15:20",
+  "official_results_untouched": true,
+  "used_for_prediction": false,
+  "evaluation_version": "speed-v2-forward-eval-v2",
+  "evaluation_config_hash": "db464bf7f7b131077240928fec85cfa39ee27f3763bbfcd0049eceea18d5d4af",
+  "status": "evaluated",
+  "phase": "forward",
+  "frozen_at": "2026-12-20T12:50:57+09:00",
+  "config_hash": "097972c4afa00737",
+  "top3": [
+    16,
+    7,
+    8
+  ],
+  "sel_orders_paired": true,
+  "probability": {
+    "score_source": "capture_full_precision",
+    "temperature": 10.0,
+    "temperature_source": "capture",
+    "evaluation_set": {
+      "field_size": 16,
+      "scored_horses": 16,
+      "coverage": 1.0
+    },
+    "winner": 16,
+    "models": {
+      "champion": {
+        "log_loss": 3.221129,
+        "brier": 1.011437,
+        "p_winner": 0.03991
+      },
+      "challenger": {
+        "log_loss": 3.074391,
+        "brier": 1.003722,
+        "p_winner": 0.046218
+      }
+    },
+    "market": {
+      "status": "available",
+      "log_loss": 3.300482,
+      "brier": 1.017459,
+      "p_winner": 0.036865
+    },
+    "horses": [
+      {
+        "num": 1,
+        "y": 0,
+        "p_champion": 0.132307,
+        "p_challenger": 0.188384,
+        "p_q_market": 0.091528
+      },
+      {
+        "num": 2,
+        "y": 0,
+        "p_champion": 0.031628,
+        "p_challenger": 0.043232,
+        "p_q_market": 0.063198
+      },
+      {
+        "num": 3,
+        "y": 0,
+        "p_champion": 0.007956,
+        "p_challenger": 0.015602,
+        "p_q_market": 0.010703
+      },
+      {
+        "num": 4,
+        "y": 0,
+        "p_champion": 0.038276,
+        "p_challenger": 0.01498,
+        "p_q_market": 0.094797
+      },
+      {
+        "num": 5,
+        "y": 0,
+        "p_champion": 0.039846,
+        "p_challenger": 0.037451,
+        "p_q_market": 0.022305
+      },
+      {
+        "num": 6,
+        "y": 0,
+        "p_champion": 0.045888,
+        "p_challenger": 0.06094,
+        "p_q_market": 0.098308
+      },
+      {
+        "num": 7,
+        "y": 0,
+        "p_champion": 0.153974,
+        "p_challenger": 0.150792,
+        "p_q_market": 0.103415
+      },
+      {
+        "num": 8,
+        "y": 0,
+        "p_champion": 0.063649,
+        "p_challenger": 0.078397,
+        "p_q_market": 0.031852
+      },
+      {
+        "num": 9,
+        "y": 0,
+        "p_champion": 0.010662,
+        "p_challenger": 0.018544,
+        "p_q_market": 0.006647
+      },
+      {
+        "num": 10,
+        "y": 0,
+        "p_champion": 0.076504,
+        "p_challenger": 0.061799,
+        "p_q_market": 0.117102
+      },
+      {
+        "num": 11,
+        "y": 0,
+        "p_champion": 0.114757,
+        "p_challenger": 0.090518,
+        "p_q_market": 0.092592
+      },
+      {
+        "num": 12,
+        "y": 0,
+        "p_champion": 0.019724,
+        "p_challenger": 0.046185,
+        "p_q_market": 0.050398
+      },
+      {
+        "num": 13,
+        "y": 0,
+        "p_champion": 0.095192,
+        "p_challenger": 0.047138,
+        "p_q_market": 0.021291
+      },
+      {
+        "num": 14,
+        "y": 0,
+        "p_champion": 0.040607,
+        "p_challenger": 0.065744,
+        "p_q_market": 0.01422
+      },
+      {
+        "num": 15,
+        "y": 0,
+        "p_champion": 0.08912,
+        "p_challenger": 0.034077,
+        "p_q_market": 0.14478
+      },
+      {
+        "num": 16,
+        "y": 1,
+        "p_champion": 0.03991,
+        "p_challenger": 0.046218,
+        "p_q_market": 0.036865
+      }
+    ],
+    "status": "evaluated"
+  },
+  "models": {
+    "champion": {
+      "model_id": "win-v1-speed-guard",
+      "snapshot": {
+        "path": "data/snapshots/20261220-nakayama-11.json",
+        "sha256": "daf2050cba991ff4215eb5d0a19fac0090ebebca8801152309f7e1cf3bc51c12",
+        "frozen_at": "2026-12-20T12:50:57+09:00",
+        "base_times_hash": "ab7d639c51b21e3a",
+        "base_times_ref": null
+      },
+      "capture": {
+        "matched": true,
+        "fidelity": true
+      },
+      "ranking": {
+        "order_recall": {
+          "base": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.3333,
+            "count4": 1,
+            "at6": 0.3333,
+            "count6": 1
+          },
+          "top3": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.3333,
+            "count4": 1,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "kei_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.3333,
+            "count4": 1,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "tetsu_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.3333,
+            "count4": 1,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "gen_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.6667,
+            "count4": 2,
+            "at6": 0.6667,
+            "count6": 2
+          }
+        },
+        "card_selection_recall": {
+          "kei": {
+            "status": "available",
+            "selected_horses": [
+              1,
+              7,
+              11
+            ],
+            "count": 1,
+            "recall": 0.3333
+          },
+          "tetsu": {
+            "status": "available",
+            "selected_horses": [
+              1,
+              7,
+              11,
+              13
+            ],
+            "count": 1,
+            "recall": 0.3333
+          },
+          "gen": {
+            "status": "available",
+            "selected_horses": [
+              7,
+              8,
+              13,
+              14
+            ],
+            "count": 2,
+            "recall": 0.6667
+          }
+        }
+      },
+      "speed_quality": {
+        "surface": "芝",
+        "status": "available",
+        "used": false,
+        "qualified_horses": 4,
+        "total_horses": 16,
+        "coverage": 0.25,
+        "raw_available_horses": 5,
+        "reason": "insufficient_race_coverage"
+      },
+      "diversity": {
+        "active_chars": [
+          "kei",
+          "tetsu",
+          "gen"
+        ],
+        "passed_chars": [],
+        "missing_chars": [],
+        "axis_source": "ticket_template_index0",
+        "axes": {
+          "kei": 7,
+          "tetsu": 7,
+          "gen": 13
+        },
+        "axis_counts": {
+          "7": 2,
+          "13": 1
+        },
+        "max_axis_agreement": 2,
+        "axis_all_same": false,
+        "dominant_axis": 7,
+        "dominant_axis_exposure_yen": 1100,
+        "total_stake_yen": 1500,
+        "dominant_axis_exposure_ratio": 0.7333,
+        "pairwise_rank_spearman": {
+          "kei-tetsu": 0.926471,
+          "kei-gen": 0.629412,
+          "tetsu-gen": 0.808824
+        },
+        "bet_horse_jaccard": {
+          "kei-tetsu": 0.75,
+          "kei-gen": 0.166667,
+          "tetsu-gen": 0.333333
+        },
+        "redundant_pairs": [
+          "kei-tetsu"
+        ],
+        "redundancy_flag": true
+      },
+      "secondary": {
+        "status": "evaluated",
+        "fixed_three": {
+          "kei": {
+            "status": "bet",
+            "hit": false,
+            "spent": 500,
+            "payout": 0
+          },
+          "tetsu": {
+            "status": "bet",
+            "hit": false,
+            "spent": 500,
+            "payout": 0
+          },
+          "gen": {
+            "status": "bet",
+            "hit": false,
+            "spent": 500,
+            "payout": 0
+          }
+        },
+        "auto_chappy": {
+          "char": "chappy",
+          "status": "bet",
+          "hit": true,
+          "spent": 1000,
+          "payout": 6360
+        },
+        "conversion": {
+          "kei": {
+            "actual_top3_selected_count": 1,
+            "winning_pair_present_but_not_ticketed": false,
+            "winning_trio_selected_but_not_ticketed": false
+          },
+          "tetsu": {
+            "actual_top3_selected_count": 1,
+            "winning_pair_present_but_not_ticketed": false,
+            "winning_trio_selected_but_not_ticketed": false
+          },
+          "gen": {
+            "actual_top3_selected_count": 2,
+            "winning_pair_present_but_not_ticketed": true,
+            "winning_trio_selected_but_not_ticketed": false
+          }
+        },
+        "winning_coverage": {
+          "wide_pairs_covered": 0,
+          "wide_pairs_total": 3,
+          "umaren_covered": false,
+          "trio_covered": false
+        }
+      }
+    },
+    "challenger": {
+      "model_id": "speed-base-times-v2-coverage",
+      "snapshot": {
+        "path": "data/challengers/speed-base-times-v2-coverage/snapshots/20261220-nakayama-11.json",
+        "sha256": "7d0995c26619dfff92c5327d7629b9e3dcf88e31b6c46b5841cb7ec6e37b90d0",
+        "frozen_at": "2026-12-20T12:50:57+09:00",
+        "base_times_hash": "4174dc69c392cc30",
+        "base_times_ref": {
+          "artifact_id": "base-times-v2-coverage-20260928-r2",
+          "lookup_file": "data/reference/base_times/base-times-v2-coverage-20260928-r2.json",
+          "lookup_sha256": "e671fd8ab3a2785fa63a7ea53248e5d8ecde404ee8071b1fef713dda64d98b9f",
+          "cutoff_date": "2026-09-27",
+          "meta_content_sha256": "58834c0e30e7bb3ac7944696eb629f190dafabbd1a42d490d3bb651f78f7a5fa",
+          "method_version": "v1-median-class-offset",
+          "file_hash": "4174dc69c392cc30"
+        }
+      },
+      "capture": {
+        "matched": true,
+        "fidelity": true
+      },
+      "ranking": {
+        "order_recall": {
+          "base": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.6667,
+            "count4": 2,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "top3": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.3333,
+            "count4": 1,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "kei_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.6667,
+            "count4": 2,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "tetsu_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.6667,
+            "count4": 2,
+            "at6": 0.6667,
+            "count6": 2
+          },
+          "gen_sel": {
+            "status": "available",
+            "denominator": 3,
+            "at4": 0.6667,
+            "count4": 2,
+            "at6": 0.6667,
+            "count6": 2
+          }
+        },
+        "card_selection_recall": {
+          "kei": {
+            "status": "available",
+            "selected_horses": [
+              1,
+              7,
+              8
+            ],
+            "count": 2,
+            "recall": 0.6667
+          },
+          "tetsu": {
+            "status": "available",
+            "selected_horses": [
+              1,
+              7,
+              8,
+              14
+            ],
+            "count": 2,
+            "recall": 0.6667
+          },
+          "gen": {
+            "status": "available",
+            "selected_horses": [
+              7,
+              8,
+              13,
+              14
+            ],
+            "count": 2,
+            "recall": 0.6667
+          }
+        }
+      },
+      "speed_quality": {
+        "surface": "芝",
+        "status": "available",
+        "used": true,
+        "qualified_horses": 16,
+        "total_horses": 16,
+        "coverage": 1.0,
+        "raw_available_horses": 16,
+        "reason": "ok"
+      },
+      "diversity": {
+        "active_chars": [
+          "kei",
+          "tetsu",
+          "gen"
+        ],
+        "passed_chars": [],
+        "missing_chars": [],
+        "axis_source": "ticket_template_index0",
+        "axes": {
+          "kei": 1,
+          "tetsu": 1,
+          "gen": 8
+        },
+        "axis_counts": {
+          "1": 2,
+          "8": 1
+        },
+        "max_axis_agreement": 2,
+        "axis_all_same": false,
+        "dominant_axis": 1,
+        "dominant_axis_exposure_yen": 900,
+        "total_stake_yen": 1500,
+        "dominant_axis_exposure_ratio": 0.6,
+        "pairwise_rank_spearman": {
+          "kei-tetsu": 0.917647,
+          "kei-gen": 0.532353,
+          "tetsu-gen": 0.770588
+        },
+        "bet_horse_jaccard": {
+          "kei-tetsu": 0.75,
+          "kei-gen": 0.4,
+          "tetsu-gen": 0.6
+        },
+        "redundant_pairs": [
+          "kei-tetsu"
+        ],
+        "redundancy_flag": true
+      },
+      "secondary": {
+        "status": "evaluated",
+        "fixed_three": {
+          "kei": {
+            "status": "bet",
+            "hit": true,
+            "spent": 500,
+            "payout": 2330
+          },
+          "tetsu": {
+            "status": "bet",
+            "hit": false,
+            "spent": 500,
+            "payout": 0
+          },
+          "gen": {
+            "status": "bet",
+            "hit": false,
+            "spent": 500,
+            "payout": 0
+          }
+        },
+        "auto_chappy": {
+          "char": "chappy",
+          "status": "bet",
+          "hit": true,
+          "spent": 1000,
+          "payout": 6360
+        },
+        "conversion": {
+          "kei": {
+            "actual_top3_selected_count": 2,
+            "winning_pair_present_but_not_ticketed": false,
+            "winning_trio_selected_but_not_ticketed": false
+          },
+          "tetsu": {
+            "actual_top3_selected_count": 2,
+            "winning_pair_present_but_not_ticketed": true,
+            "winning_trio_selected_but_not_ticketed": false
+          },
+          "gen": {
+            "actual_top3_selected_count": 2,
+            "winning_pair_present_but_not_ticketed": true,
+            "winning_trio_selected_but_not_ticketed": false
+          }
+        },
+        "winning_coverage": {
+          "wide_pairs_covered": 1,
+          "wide_pairs_total": 3,
+          "umaren_covered": false,
+          "trio_covered": false
+        }
+      }
+    }
+  }
+}
