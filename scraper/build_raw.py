@@ -467,10 +467,20 @@ def build_race(list_entry: a_race_list.RaceListEntry, cache: dict[str, list[dict
 
 # ------------------------------------------------------------ 週単位の組み立て
 
-def leading_season(dates: list[str]) -> str:
-    """騎手・調教師リーディングの集計年。1月はその年の騎乗数が少なすぎるので前の年を使う。"""
-    first = datetime.date.fromisoformat(min(dates))
-    return str(first.year - 1 if first.month == 1 else first.year)
+def leading_season(week_id: str, dates: list[str]) -> str:
+    """
+    騎手・調教師リーディングの集計年。1月はその年の騎乗数が少なすぎるので前の年を使う。
+
+    同じ週の raw は1つの集計年を共有する（前回の成績の再利用も集計年で分かれる）ので、日付ごとではなく
+    **週（ISO 週の土曜日）**で決める。土日を別々に動かしても一緒に動かしても同じ年になる
+    （例：1/31 土・2/1 日の週はどちらも前の年）。週の名前が読めなければ最初の日付で決める。
+    """
+    try:
+        year, week = week_id.split("-W")
+        anchor = datetime.date.fromisocalendar(int(year), int(week), 6)
+    except (ValueError, AttributeError):
+        anchor = datetime.date.fromisoformat(min(dates))
+    return str(anchor.year - 1 if anchor.month == 1 else anchor.year)
 
 
 def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = None) -> dict:
@@ -487,7 +497,7 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
     n_runs = config.get("past_runs", 5)
 
     # 以前は "2026" に固定で、年が替わっても前の年の成績を使い続けていた。設定で決め打ちもできる
-    period = str(config.get("leading_period") or leading_season(dates))
+    period = str(config.get("leading_period") or leading_season(week_id, dates))
     existing_data: dict[str, Any] = {}
     existing_path = OUTPUT_DIR / f"{week_id}.json"
     if existing_path.exists():
