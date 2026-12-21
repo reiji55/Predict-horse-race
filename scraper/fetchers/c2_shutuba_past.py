@@ -108,8 +108,11 @@ def parse_past_cell(cell) -> dict[str, Any] | None:
     finish_text = _text(cell, ".Num")
     finish = int(finish_text) if finish_text.isdigit() else None
     note = None if (finish is not None or not finish_text) else finish_text  # 中止・除外など
-    venue = _DATE_RE.sub("", data01).replace(finish_text, "", 1).strip() if finish_text else None
-    venue = venue or None
+    # 末尾の着順だけ外す（replace だと中京の中止 "中京 中" の先頭の「中」が消えて "京 中" になっていた）
+    rest = _DATE_RE.sub("", data01).strip()
+    if finish_text and rest.endswith(finish_text):
+        rest = rest[: -len(finish_text)].strip()
+    venue = (rest or None) if finish_text else None
 
     data05 = _text(cell, ".Data05")          # "ダ1400 1:25.2 稍"
     dist_m = _DIST_RE.search(data05)
@@ -129,7 +132,8 @@ def parse_past_cell(cell) -> dict[str, Any] | None:
 
     data06 = _text(cell, ".Data06")          # "3-3 (39.1) 510(0)"
     last3f_m = _LAST3F_RE.search(data06)
-    last3f = float(last3f_m.group(1)) if last3f_m else None
+    # 中止・取消・除外の走は欄が "(0.0)" で埋まるが、走り切っていないので上がり・着差は無し
+    last3f = float(last3f_m.group(1)) if last3f_m and finish is not None else None
 
     # 同じ Data06 の末尾に "510(0)" のような当時の馬体重がある。
     # これまで捨てていたが、当日馬体重を「その馬自身の通常レンジ」と比較するため保存する。
@@ -142,7 +146,12 @@ def parse_past_cell(cell) -> dict[str, Any] | None:
     # "ハワイアンタイム (2.5)" の括弧内が着差。1着なら共通内部フォーマット仕様§2.5 に従い 0 に上書き
     data07 = _text(cell, ".Data07")
     margin_m = _MARGIN_RE.search(data07)
-    margin_sec = 0.0 if finish == 1 else (_to_float(margin_m.group(1)) if margin_m else None)
+    if finish is None:
+        margin_sec = None
+    elif finish == 1:
+        margin_sec = 0.0
+    else:
+        margin_sec = _to_float(margin_m.group(1)) if margin_m else None
 
     return {
         "date": date_str,

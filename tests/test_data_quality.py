@@ -28,6 +28,7 @@ def _raw() -> dict:
             "venue": "中山",
             "race_no": 11,
             "name": "テストS",
+            "going": "良",
             "entries": [_entry(i) for i in range(1, 6)],
             "combo_odds": {
                 "ワイド": {"1-2": [3.0, 4.0]},
@@ -178,8 +179,8 @@ def test_old_raw_without_collection_report_is_still_checked():
 
 def test_jockey_coverage_at_its_normal_level_does_not_warn():
     """
-    騎手成績は D が上位約100人しか載せないため、平常時でも 56〜92%（W38 実測）。
-    80% にすると毎回ほぼ全レースで鳴って警告が無視されるので、閾値を分けている。
+    騎手成績は全員分を取るようになっても、平常時に 77〜100%（W46〜W51 実測）。
+    80% にすると時々鳴って警告が無視されるので、閾値を 60% に分けている。
     """
     raw = _raw()
     entries = raw["races"][0]["entries"]
@@ -273,3 +274,24 @@ def test_raw_entries_all_scored_reports_no_mismatch():
     assert race["prediction"]["marks_coverage"] == 1.0
     assert race["prediction"]["unscored_runner_nums"] == []
     assert race["prediction"]["extra_mark_nums"] == []
+
+
+def test_low_jockey_coverage_like_the_old_top100_only_warns():
+    raw = _raw()
+    entries = raw["races"][0]["entries"]
+    for entry in entries[:3]:
+        entry["jockey_stats"] = None           # 2/5 = 40%：上位だけしか取れない状態に戻った
+    report = data_quality.build_report(raw, _predictions())
+    codes = {issue["code"] for issue in report["races"][0]["issues"]}
+    assert "low_jockey_stats_coverage" in codes
+
+
+def test_missing_going_warns():
+    """W44〜W51 のように馬場状態が黙って空になったら、警告で気づけること。"""
+    raw = _raw()
+    report = data_quality.build_report(raw, _predictions())
+    assert "going_missing" not in {i["code"] for i in report["races"][0]["issues"]}
+
+    raw["races"][0]["going"] = None
+    report = data_quality.build_report(raw, _predictions())
+    assert "going_missing" in {i["code"] for i in report["races"][0]["issues"]}

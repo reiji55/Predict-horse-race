@@ -467,6 +467,12 @@ def build_race(list_entry: a_race_list.RaceListEntry, cache: dict[str, list[dict
 
 # ------------------------------------------------------------ 週単位の組み立て
 
+def leading_season(dates: list[str]) -> str:
+    """騎手・調教師リーディングの集計年。1月はその年の騎乗数が少なすぎるので前の年を使う。"""
+    first = datetime.date.fromisoformat(min(dates))
+    return str(first.year - 1 if first.month == 1 else first.year)
+
+
 def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = None) -> dict:
     """
     週単位で raw データを組み立てる。
@@ -480,7 +486,8 @@ def build_week(week_id: str, dates: list[str], config: dict[str, Any] | None = N
     cache = load_week_cache(week_id)          # 土曜ぶんの past_runs を再利用する
     n_runs = config.get("past_runs", 5)
 
-    period = config.get("leading_period", "2026")
+    # 以前は "2026" に固定で、年が替わっても前の年の成績を使い続けていた。設定で決め打ちもできる
+    period = str(config.get("leading_period") or leading_season(dates))
     existing_data: dict[str, Any] = {}
     existing_path = OUTPUT_DIR / f"{week_id}.json"
     if existing_path.exists():

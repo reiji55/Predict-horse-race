@@ -151,11 +151,24 @@ def _parse_race_meta(soup: BeautifulSoup, race_source_ref: str) -> dict[str, Any
     dist = int(dist_m.group(1)) if dist_m else None
 
     # 天候・馬場状態（当日朝以降のページのみ存在。例："... / 天候:曇 / 馬場:稍"）
+    # 2026-10 末ごろから「天候:」「馬場:」の文字が無くなった：天候はアイコンの title、馬場は .Item03（芝）／.Item04（ダ）だけ
+    # （例："15:40発走 / 芝1600m 右 外 A / <span title="雨" class="Icon_Weather…"> <span class="Item03"> 稍</span>"）
     weather_m = re.search(r"天候:(\S+)", data01_text)
     weather = weather_m.group(1) if weather_m else None
+    if weather is None and data01_el is not None:
+        icon = data01_el.select_one("[class*=Icon_Weather]")
+        label = (icon.get("title") or icon.get("aria-label")) if icon else None
+        weather = str(label).strip() or None if label else None
 
     going_m = re.search(r"馬場:(\S+)", data01_text)
     going_raw = going_m.group(1) if going_m else None
+    if going_raw is None and data01_el is not None:
+        # 芝は .Item03、ダートは .Item04。枠の名前に頼らず、馬場の語になっている Item 枠を拾う
+        for item in data01_el.select("span[class*=Item]"):
+            token = item.get_text(strip=True).removeprefix("馬場:").strip()
+            if token in constants.GOING_NORMALIZE:
+                going_raw = token
+                break
     going = constants.GOING_NORMALIZE.get(going_raw, going_raw) if going_raw else None
 
     heads_m = re.search(r"(\d+)頭", data02_text)

@@ -631,3 +631,9 @@ def test_a_table_that_cannot_make_one_request_in_its_share_is_skipped():
     assert report["attempts"][0]["jockey"] == {"skipped": "time_budget"}
     assert fake.calls[0] == "trainer"                          # 1回目は調教師だけ頼む（騎手は次の回で残りを全部）
     assert "jockey" not in report["attempts"][0] or report["attempts"][0]["jockey"].get("skipped")
+
+
+def test_leading_season_follows_the_race_year():
+    assert build_raw.leading_season(["2026-12-26", "2026-12-27"]) == "2026"
+    assert build_raw.leading_season(["2027-01-05"]) == "2026"   # 1月は前の年
+    assert build_raw.leading_season(["2027-02-06", "2027-02-07"]) == "2027"

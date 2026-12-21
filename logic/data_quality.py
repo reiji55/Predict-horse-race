@@ -51,11 +51,12 @@ REQUIRED_COMBO_TYPES = ("ワイド", "馬連", "3連複")
 #   騎手 … D（騎手リーディング）は上位約100人しか載らないため、平常時でも 56〜92%（W38 実測・
 #          OPEN_QUESTIONS C-8）。80% にすると毎回ほぼ全レースで鳴り、警告が無視されるようになる。
 #          ここで拾いたいのは「D の取得そのものが失敗した」＝0%近辺なので、低めに置く
+#          PR #63（12/13）から全員分を取るので、W46〜W51 の平常は 77〜100%。上位だけに戻る不具合（約60%）も拾えるよう 0.6 に上げた
 COVERAGE_WARN = {
     "past_runs": 0.8,
     "win_odds": 0.8,
     "trainer_stats": 0.8,
-    "jockey_stats": 0.4,
+    "jockey_stats": 0.6,
 }
 
 
@@ -184,6 +185,12 @@ def build_report(raw: dict[str, Any], predictions: dict[str, Any]) -> dict[str, 
             _add(
                 issues, "warning", "incomplete_combo_odds",
                 f"式別オッズの券種カバレッジが {combo_cov:.0%} です",
+            )
+        if race.get("going") is None:
+            # W44〜W51 の8週、取得元のページの作りが変わって黙って空だった（適性・Top3・Chappy の「同じ馬場」が効かない）
+            _add(
+                issues, "warning", "going_missing",
+                "当日の馬場状態が取れていません（適性・Top3・Chappy の「同じ馬場」の項が効きません）",
             )
 
         prediction_info: dict[str, Any] | None = None

@@ -157,3 +157,33 @@ def test_past5_sample_has_no_unknown_class_except_nameless_rows(parsed):
     runs = [r for v in parsed.values() for r in v["past_runs"]]
     unknown = [r for r in runs if r["class"] is None]
     assert len(unknown) <= 2, f"クラス不明が多すぎる: {len(unknown)}/{len(runs)}"
+
+
+def _cell(data01: str, num: str, data06: str, data07: str):
+    """自作の最小の td.Past（構造だけ）。"""
+    from bs4 import BeautifulSoup
+    html = (
+        f'<td class="Past"><div class="Data01">{data01} <span class="Num">{num}</span></div>'
+        '<div class="Data02">3勝クラス</div><div class="Data03">16頭 5番 3人 騎手 57.0</div>'
+        '<div class="Data05">芝1600 1:33.5 良</div>'
+        f'<div class="Data06">{data06}</div><div class="Data07">{data07}</div></td>'
+    )
+    return BeautifulSoup(html, "html.parser").select_one("td.Past")
+
+
+def test_unfinished_run_has_no_margin_and_keeps_the_venue():
+    """中止・取消・除外の走は "(0.0)" を着差0（＝勝ち扱い）にしない。中京の「中」も消さない。"""
+    run = c2_shutuba_past.parse_past_cell(_cell("2026.12.06 中京", "中", "1-1 (0.0) 480(0)", "勝ち馬 (0.0)"))
+    assert run["venue"] == "中京"
+    assert run["finish"] is None
+    assert run["note"] == "中"
+    assert run["margin_sec"] is None
+    assert run["last3f"] is None
+
+
+def test_finished_run_still_has_margin_and_last3f():
+    run = c2_shutuba_past.parse_past_cell(_cell("2026.12.06 中京", "4", "3-3 (34.1) 480(0)", "勝ち馬 (0.3)"))
+    assert run["venue"] == "中京"
+    assert run["finish"] == 4
+    assert run["margin_sec"] == 0.3
+    assert run["last3f"] == 34.1
