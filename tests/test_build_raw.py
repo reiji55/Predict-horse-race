@@ -13,6 +13,7 @@ build_raw（スクレイパーのオーケストレーター）のテスト。
 """
 from __future__ import annotations
 
+import datetime
 import json
 import sys
 import tempfile
@@ -631,3 +632,23 @@ def test_a_table_that_cannot_make_one_request_in_its_share_is_skipped():
     assert report["attempts"][0]["jockey"] == {"skipped": "time_budget"}
     assert fake.calls[0] == "trainer"                          # 1回目は調教師だけ頼む（騎手は次の回で残りを全部）
     assert "jockey" not in report["attempts"][0] or report["attempts"][0]["jockey"].get("skipped")
+
+
+def test_leading_season_follows_the_race_year():
+    assert build_raw.leading_season("2026-W52", ["2026-12-26", "2026-12-27"]) == "2026"
+    assert build_raw.leading_season("2027-W01", ["2027-01-05"]) == "2026"   # 1月は前の年
+    assert build_raw.leading_season("2027-W05", ["2027-02-06", "2027-02-07"]) == "2027"
+
+
+def test_leading_season_is_shared_by_the_whole_week_across_a_month_boundary():
+    """1/31 土・2/1 日の週：土日を別々に動かしても一緒に動かしても同じ年（土曜が1月なので前の年）。"""
+    week = datetime.date(2026, 1, 31).isocalendar()
+    week_id = f"{week.year}-W{week.week:02d}"
+    together = build_raw.leading_season(week_id, ["2026-01-31", "2026-02-01"])
+    assert together == "2025"
+    assert build_raw.leading_season(week_id, ["2026-01-31"]) == together
+    assert build_raw.leading_season(week_id, ["2026-02-01"]) == together
+
+
+def test_leading_season_falls_back_to_the_first_date():
+    assert build_raw.leading_season("bad", ["2027-01-09"]) == "2026"

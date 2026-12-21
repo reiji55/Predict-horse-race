@@ -138,3 +138,52 @@ if __name__ == "__main__":
     test_weight_rule_recognises_all_four_jra_conditions()
     test_the_real_sample_is_a_handicap()
     print("すべてのテストが通りました。")
+
+
+def _race_data01_page(inner: str) -> str:
+    """自作の最小 HTML（構造だけ。2026-10 末からの出馬表の RaceData01 の形）。"""
+    return (
+        '<html><body><div class="RaceName">テスト</div><div class="RaceNum">11R</div>'
+        f'<div class="RaceData01">{inner}</div><div class="RaceData02"><span>16頭</span></div>'
+        "</body></html>"
+    )
+
+
+def test_going_and_weather_without_labels():
+    """「天候:」「馬場:」の文字が無い今の形：天候はアイコンの title、馬場は Item03（芝）／Item04（ダ）。"""
+    turf = _race_data01_page(
+        '15:40発走 /<span> 芝1600m</span> 右 外 A / '
+        '<span aria-label="雨" class="Icon_Weather02 Icon_W04" role="img" title="雨"></span>'
+        '<span class="Item03"> 稍</span><span class="Item05">/ 直線：中横風</span>'
+    )
+    race = parse_shutuba_html(turf, "202609050611")
+    assert race["going"] == "稍重"
+    assert race["weather"] == "雨"
+
+    dirt = _race_data01_page(
+        '15:11発走 /<span> ダ1400m</span> 左 / '
+        '<span class="Icon_Weather01 Icon_W01" title="晴"></span>'
+        '<span class="Item04"> 不</span><span class="Item05">/ 直線：弱横風</span>'
+    )
+    race = parse_shutuba_html(dirt, "202607040611")
+    assert race["going"] == "不良"
+    assert race["weather"] == "晴"
+
+
+def test_going_old_labels_still_parse():
+    """前の形（"天候:曇 / 馬場:稍"）も読めること。"""
+    race = parse_shutuba_html(
+        _race_data01_page("15:35発走 / 芝1800m (左) / 天候:曇 / 馬場:稍"), "202605030611"
+    )
+    assert race["going"] == "稍重"
+    assert race["weather"] == "曇"
+
+
+def test_going_absent_before_race_day():
+    """前日のページ（天候・馬場の枠が無い）では None のまま。距離の数字などを馬場と取り違えない。"""
+    race = parse_shutuba_html(
+        _race_data01_page('15:40発走 /<span> 芝1600m</span> 右 外 A<span class="Item05">/ 直線</span>'),
+        "202609050611",
+    )
+    assert race["going"] is None
+    assert race["weather"] is None

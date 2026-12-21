@@ -15,7 +15,7 @@
 │   ├── myomi.json             # 妙味メーター仕様§8
 │   ├── cards.json             # 買い目生成仕様§7
 │   ├── scraper.json           # メインレースの絞り込みルール等（OPEN_QUESTIONS B-2）
-│   ├── base_times.json        # スピード指数仕様§4（生成物・今は空プレースホルダー）
+│   ├── base_times.json        # スピード指数仕様§4（生成物・今は20コースだけ。芝は中山の4距離だけ）
 │   └── base_times.README.md
 ├── scraper/
 │   ├── common/
@@ -113,7 +113,9 @@ python3 tests/test_b_shutuba.py          # ※同上
 
 ## パイプラインを回す
 
-GitHub Actions の `週末3CARDS パイプライン` を workflow_dispatch で実行すると、下記が順に走る
+本番は Mac mini の launchd から入口 `~/Library/Application Support/weekend3cards/launcher.py` 経由で動く
+（2026-12-12 の PR #64 から。手順と時刻は `docs/RACEDAY_AUTO.md`）。GitHub Actions の
+`週末3CARDS パイプライン` は workflow_dispatch の非常用。中で順に走るのは下記
 （土日を別々に実行する運用。日曜ぶんは既存の `raw/{week_id}.json` にマージされる）。
 
 ```bash
@@ -134,8 +136,10 @@ python -m logic.build_predictions --week 2026-W27                # raw → data/
 対象レースは `config/scraper.json` の `main_race` で決まる（既定＝各開催場の11R）。
 `docs/samples/raw.sample.json` を `raw/` に置けば、スクレイピング無しで logic だけを試せる。
 
-> ⚠ `config/base_times.json` が空のままだと、スピード指数の usable 判定で全ての過去走が落ち、
-> **エラーにならないまま①が丸ごと効かなくなる**（警告ログは出る）。中身を入れるのが下記。
+> ⚠ `config/base_times.json` に無いコースの過去走は、スピード指数の usable 判定で落ち、
+> 使える走が足りないレースでは**エラーにならないまま①が丸ごと効かなくなる**（警告ログは出る）。
+> 今の表は20コース（芝は中山の4距離だけ）なので、**芝のレースではほぼ①が効いていない**（2026-12-20 の振り返り）。
+> 全コースを埋めた版は影のモデル speed-base-times-v2-coverage で記録中で、本番より良くはなっていない。
 
 ## 基準タイム表を作る
 
@@ -157,10 +161,4 @@ OP水準に正規化した**中央値**を採る（スピード指数仕様§4�
 
 ## 次のステップ
 
-**フェッチャーは A/B/B2/C/D/E/F すべて実装済み。ロジック・成績集計・UI接続も済み。** 残りは下記。
-
-1. **基準タイム表を実際に埋める**（スピード指数①の前提）。
-   スクリプトは実装済みだが `config/base_times.json` はまだ空
-2. **本番での疎通確認**（OPEN_QUESTIONS C-1）。Cookie無しでAJAX系APIが通るかは未検証
-3. PWA の仕上げ（画面は実データ表示済み。残るは GitHub Pages の有効化と、
-   manifest / Service Worker などPWAとしての体裁）
+残りの課題と決めたことは `docs/OPEN_QUESTIONS.md` と `docs/research/` にある。
