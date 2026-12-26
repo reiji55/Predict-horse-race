@@ -1,12 +1,12 @@
 {
   "schema": "market-audit-summary-v1",
-  "generated_at": "2026-12-20T19:17:56+09:00",
+  "generated_at": "2026-12-26T17:00:58+09:00",
   "note": "発走前の市場オッズ監査（observe-only）。raw は snapshot を発走前に最後に更新したコミットに固定して読む。3連複の確率は 0.75/オッズ の近似（approx）で、未収録の組は不明として扱う。全組で正規化した分布ではないので、和や条件付きの値を精密な確率として扱わない。予想・正式成績・UI には使わない。",
   "used_for_prediction": false,
   "official_results_untouched": true,
   "trio_payout_assumed": 0.75,
-  "races": 73,
-  "audited": 67,
+  "races": 75,
+  "audited": 69,
   "not_audited": [
     {
       "race_id": "20260919-hanshin-11",
@@ -92,7 +92,9 @@
       "20261219-nakayama-11",
       "20261220-chukyo-11",
       "20261220-hanshin-11",
-      "20261220-nakayama-11"
+      "20261220-nakayama-11",
+      "20261226-hanshin-11",
+      "20261226-nakayama-11"
     ],
     "unknown": [
       "20260920-hanshin-11",
@@ -164,56 +166,56 @@
   },
   "concentration": {
     "kei": {
-      "n": 67,
+      "n": 69,
       "mean_max_exposure_share": 0.75,
       "tickets_left_if_axis_out_counts": {
-        "1": 67
+        "1": 69
       },
       "trio_hit_prob_approx_n": 0,
       "trio_hit_prob_note": "3連複の券だけの近似（ワイド・馬連を含むカード全体の的中確率ではない）",
       "mean_trio_hit_prob_approx": null
     },
     "tetsu": {
-      "n": 67,
+      "n": 69,
       "mean_max_exposure_share": 1.0,
       "tickets_left_if_axis_out_counts": {
-        "0": 67
+        "0": 69
       },
-      "trio_hit_prob_approx_n": 55,
+      "trio_hit_prob_approx_n": 56,
       "trio_hit_prob_note": "3連複の券だけの近似（ワイド・馬連を含むカード全体の的中確率ではない）",
       "mean_trio_hit_prob_approx": 0.0068
     },
     "gen": {
-      "n": 67,
+      "n": 69,
       "mean_max_exposure_share": 1.0,
       "tickets_left_if_axis_out_counts": {
-        "0": 67
+        "0": 69
       },
       "trio_hit_prob_approx_n": 11,
       "trio_hit_prob_note": "3連複の券だけの近似（ワイド・馬連を含むカード全体の的中確率ではない）",
       "mean_trio_hit_prob_approx": 0.0132
     },
     "chappy": {
-      "n": 64,
+      "n": 66,
       "mean_max_exposure_share": 0.7778,
       "tickets_left_if_axis_out_counts": {
-        "2": 64
+        "2": 66
       },
       "trio_hit_prob_approx_n": 39,
       "trio_hit_prob_note": "3連複の券だけの近似（ワイド・馬連を含むカード全体の的中確率ではない）",
       "mean_trio_hit_prob_approx": 0.0502
     },
     "scenario_frame": {
-      "n": 32,
-      "mean_max_exposure_share": 0.7742,
+      "n": 34,
+      "mean_max_exposure_share": 0.7758,
       "tickets_left_if_axis_out_counts": {
         "0": 4,
-        "1": 19,
+        "1": 21,
         "2": 8
       },
-      "trio_hit_prob_approx_n": 23,
+      "trio_hit_prob_approx_n": 25,
       "trio_hit_prob_note": "3連複の券だけの近似（ワイド・馬連を含むカード全体の的中確率ではない）",
-      "mean_trio_hit_prob_approx": 0.0525
+      "mean_trio_hit_prob_approx": 0.0562
     }
   }
 }

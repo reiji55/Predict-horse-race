@@ -1,6 +1,6 @@
 {
   "schema": "portfolio-summary-v1",
-  "generated_at": "2026-12-20T19:18:02+09:00",
+  "generated_at": "2026-12-26T17:01:05+09:00",
   "config_version": "portfolio-v1",
   "config_hash": "239d0cc3cb31318fe6761706bfeb3f1682eae5b590e3e7278865850e1c8e8bcc",
   "engine": "market_trio",
@@ -8,10 +8,13 @@
   "used_for_prediction": false,
   "official_results_untouched": true,
   "note": "3連複ポートフォリオ層（observe-only、事前登録ではない）。確率は市場だけの分布で、モデルの優位性を含まない。的中確率は確率の和、期待回収は収録オッズのある組だけで測る市場の値で、構造上ほぼ払戻率になる。発走後の的中・払戻は反実仮想で、正式成績・ROI には入れない。展開のデータは無いので pace_unknown。",
-  "races": 73,
-  "used": 57,
+  "races": 75,
+  "used": 59,
   "errors": [],
-  "pending_result": [],
+  "pending_result": [
+    "20261226-hanshin-11",
+    "20261226-nakayama-11"
+  ],
   "excluded": {
     "no_prerace_commit": [
       "20260919-hanshin-11",
@@ -36,13 +39,13 @@
   },
   "strategies": {
     "top_prob": {
-      "races": 57,
-      "mean_p_hit": 0.18500333868107124,
-      "mean_p_hit_given_x_out": 0.0095752616874873,
-      "mean_p_hit_given_x_in": 0.31467141655038955,
-      "mean_tickets_without_x": 0.19298245614035087,
-      "mean_max_exposure": 4.807017543859649,
-      "mean_expected_return_market": 0.7511055574110792,
+      "races": 59,
+      "mean_p_hit": 0.18563592602061627,
+      "mean_p_hit_given_x_out": 0.009250676545538577,
+      "mean_p_hit_given_x_in": 0.3148120982130599,
+      "mean_tickets_without_x": 0.1864406779661017,
+      "mean_max_exposure": 4.813559322033898,
+      "mean_expected_return_market": 0.7510680808886698,
       "realized_counterfactual": {
         "races": 57,
         "hits": 8,
@@ -51,13 +54,13 @@
       }
     },
     "x_out_2": {
-      "races": 57,
-      "mean_p_hit": 0.16356062831121726,
-      "mean_p_hit_given_x_out": 0.08114029735274926,
-      "mean_p_hit_given_x_in": 0.22553832791977158,
+      "races": 59,
+      "mean_p_hit": 0.1638134312254517,
+      "mean_p_hit_given_x_out": 0.08105135983512093,
+      "mean_p_hit_given_x_in": 0.22546719632338585,
       "mean_tickets_without_x": 2.0,
-      "mean_max_exposure": 4.684210526315789,
-      "mean_expected_return_market": 0.7511055574110792,
+      "mean_max_exposure": 4.694915254237288,
+      "mean_expected_return_market": 0.7510680808886698,
       "realized_counterfactual": {
         "races": 57,
         "hits": 6,
@@ -66,13 +69,13 @@
       }
     },
     "exposure_cap_3": {
-      "races": 57,
-      "mean_p_hit": 0.14841640998557096,
-      "mean_p_hit_given_x_out": 0.04790296017903262,
-      "mean_p_hit_given_x_in": 0.22290106778969362,
+      "races": 59,
+      "mean_p_hit": 0.14871834005851514,
+      "mean_p_hit_given_x_out": 0.047709910580956354,
+      "mean_p_hit_given_x_in": 0.2229094104072393,
       "mean_tickets_without_x": 2.0,
       "mean_max_exposure": 3.0,
-      "mean_expected_return_market": 0.7511055574110792,
+      "mean_expected_return_market": 0.7510680808886698,
       "realized_counterfactual": {
         "races": 57,
         "hits": 5,
@@ -81,13 +84,13 @@
       }
     },
     "cap3_x_out_2": {
-      "races": 57,
-      "mean_p_hit": 0.14841640998557096,
-      "mean_p_hit_given_x_out": 0.04790296017903262,
-      "mean_p_hit_given_x_in": 0.22290106778969362,
+      "races": 59,
+      "mean_p_hit": 0.14871834005851514,
+      "mean_p_hit_given_x_out": 0.047709910580956354,
+      "mean_p_hit_given_x_in": 0.2229094104072393,
       "mean_tickets_without_x": 2.0,
       "mean_max_exposure": 3.0,
-      "mean_expected_return_market": 0.7511055574110792,
+      "mean_expected_return_market": 0.7510680808886698,
       "realized_counterfactual": {
         "races": 57,
         "hits": 5,
@@ -104,31 +107,31 @@
   },
   "constraint_cost_vs_top_prob": {
     "x_out_2": {
-      "races": 57,
-      "mean_delta_p_hit": -0.021442710369854,
-      "mean_delta_p_hit_given_x_out": 0.07156503566526197
+      "races": 59,
+      "mean_delta_p_hit": -0.02182249479516458,
+      "mean_delta_p_hit_given_x_out": 0.07180068328958236
     },
     "exposure_cap_3": {
-      "races": 57,
-      "mean_delta_p_hit": -0.036586928695500294,
-      "mean_delta_p_hit_given_x_out": 0.03832769849154532
+      "races": 59,
+      "mean_delta_p_hit": -0.036917585962101124,
+      "mean_delta_p_hit_given_x_out": 0.03845923403541778
     },
     "cap3_x_out_2": {
-      "races": 57,
-      "mean_delta_p_hit": -0.036586928695500294,
-      "mean_delta_p_hit_given_x_out": 0.03832769849154532
+      "races": 59,
+      "mean_delta_p_hit": -0.036917585962101124,
+      "mean_delta_p_hit_given_x_out": 0.03845923403541778
     }
   },
   "not_proven_optimal": [],
   "scenario_frame_v1": {
     "all_records": {
-      "races": 31,
-      "mean_p_hit": 0.04284236221530429,
-      "mean_p_hit_given_x_out": 0.028258897639740748,
-      "mean_p_hit_given_x_in": 0.05322321398414817,
-      "mean_tickets_without_x": 2.774193548387097,
-      "mean_max_exposure": 3.6451612903225805,
-      "mean_expected_return_market": 0.7499634142278868,
+      "races": 33,
+      "mean_p_hit": 0.04636376945996269,
+      "mean_p_hit_given_x_out": 0.028244996547764644,
+      "mean_p_hit_given_x_in": 0.05868434091379876,
+      "mean_tickets_without_x": 2.696969696969697,
+      "mean_max_exposure": 3.6666666666666665,
+      "mean_expected_return_market": 0.7499664630422296,
       "realized_counterfactual": {
         "races": 31,
         "hits": 2,
@@ -137,13 +140,13 @@
       }
     },
     "official_v1_valid_records": {
-      "races": 31,
-      "mean_p_hit": 0.04284236221530429,
-      "mean_p_hit_given_x_out": 0.028258897639740748,
-      "mean_p_hit_given_x_in": 0.05322321398414817,
-      "mean_tickets_without_x": 2.774193548387097,
-      "mean_max_exposure": 3.6451612903225805,
-      "mean_expected_return_market": 0.7499634142278868,
+      "races": 33,
+      "mean_p_hit": 0.04636376945996269,
+      "mean_p_hit_given_x_out": 0.028244996547764644,
+      "mean_p_hit_given_x_in": 0.05868434091379876,
+      "mean_tickets_without_x": 2.696969696969697,
+      "mean_max_exposure": 3.6666666666666665,
+      "mean_expected_return_market": 0.7499664630422296,
       "realized_counterfactual": {
         "races": 31,
         "hits": 2,
