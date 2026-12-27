@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-26T12:51:15+09:00",
+  "generated_at": "2026-12-27T09:50:37+09:00",
   "week_id": "2026-W52",
   "status": "warning",
   "publish_blocked": false,
   "blocking_reasons": [],
   "summary": {
-    "raw_races": 2,
-    "prediction_races": 2,
+    "raw_races": 4,
+    "prediction_races": 4,
     "critical_races": 0,
-    "warning_races": 2,
+    "warning_races": 3,
     "races_in_this_run": [
-      "20261226-hanshin-11",
-      "20261226-nakayama-11"
+      "20261227-hanshin-11",
+      "20261227-nakayama-11"
     ],
     "selected_this_run": 2,
     "built_this_run": 2,
@@ -25,36 +25,36 @@
   },
   "collection_report": {
     "requested_dates": [
-      "2026-12-26"
+      "2026-12-27"
     ],
     "selected": [
       {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "venue": "中山",
         "race_no": 11,
-        "source_ref": "202606050711"
+        "source_ref": "202606050811"
       },
       {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "venue": "阪神",
         "race_no": 11,
-        "source_ref": "202609050711"
+        "source_ref": "202609050811"
       }
     ],
     "built": [
       {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "venue": "中山",
         "race_no": 11,
-        "source_ref": "202606050711",
-        "race_id": "20261226-nakayama-11"
+        "source_ref": "202606050811",
+        "race_id": "20261227-nakayama-11"
       },
       {
-        "date": "2026-12-26",
+        "date": "2026-12-27",
         "venue": "阪神",
         "race_no": 11,
-        "source_ref": "202609050711",
-        "race_id": "20261226-hanshin-11"
+        "source_ref": "202609050811",
+        "race_id": "20261227-hanshin-11"
       }
     ],
     "failed": [],
@@ -102,10 +102,10 @@
             "ranked_rows": 237,
             "missing_ranks": [],
             "rank_conflicts": 0,
-            "requests": 13,
+            "requests": 4,
             "failed_requests": 0,
             "responses": {
-              "ok": 13
+              "ok": 4
             }
           }
         }
@@ -136,10 +136,10 @@
             "ranked_rows": 237,
             "missing_ranks": [],
             "rank_conflicts": 0,
-            "requests": 13,
+            "requests": 4,
             "failed_requests": 0,
             "responses": {
-              "ok": 13
+              "ok": 4
             }
           }
         }
@@ -149,7 +149,7 @@
         "trainer": 237
       },
       "time_budget_sec": 300.0,
-      "elapsed_sec": 106.1,
+      "elapsed_sec": 69.4,
       "entries": {
         "jockey": {
           "entries": 31,
@@ -226,6 +226,64 @@
         "cards": 4,
         "speed_used": false,
         "speed_coverage": 0.0,
+        "model_id": "win-v1-speed-guard"
+      },
+      "issues": [
+        {
+          "severity": "warning",
+          "code": "speed_guard_disabled",
+          "message": "speed guard によりスピード指数がレース全体でOFFです"
+        }
+      ]
+    },
+    {
+      "race_id": "20261227-hanshin-11",
+      "venue": "阪神",
+      "race_no": 11,
+      "name": "ギャラクシーS",
+      "status": "ok",
+      "raw": {
+        "entries": 15,
+        "past_runs_coverage": 1.0,
+        "win_odds_coverage": 1.0,
+        "jockey_stats_coverage": 1.0,
+        "trainer_stats_coverage": 1.0,
+        "combo_type_coverage": 1.0
+      },
+      "prediction": {
+        "marks": 15,
+        "marks_coverage": 1.0,
+        "unscored_runner_nums": [],
+        "extra_mark_nums": [],
+        "cards": 4,
+        "speed_used": true,
+        "speed_coverage": 0.7333,
+        "model_id": "win-v1-speed-guard"
+      },
+      "issues": []
+    },
+    {
+      "race_id": "20261227-nakayama-11",
+      "venue": "中山",
+      "race_no": 11,
+      "name": "有馬記念",
+      "status": "warning",
+      "raw": {
+        "entries": 16,
+        "past_runs_coverage": 1.0,
+        "win_odds_coverage": 1.0,
+        "jockey_stats_coverage": 1.0,
+        "trainer_stats_coverage": 1.0,
+        "combo_type_coverage": 1.0
+      },
+      "prediction": {
+        "marks": 16,
+        "marks_coverage": 1.0,
+        "unscored_runner_nums": [],
+        "extra_mark_nums": [],
+        "cards": 4,
+        "speed_used": false,
+        "speed_coverage": 0.0625,
         "model_id": "win-v1-speed-guard"
       },
       "issues": [
